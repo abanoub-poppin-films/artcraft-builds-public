@@ -77,24 +77,11 @@ def find_band(px, w, h, canvas):
     return top, bottom
 
 
-def faces(px, w, top, bottom, bar):
-    """Cell rectangles: the runs of the face colour in the band, merged down the rows.
+def segment(px, w, top, bottom, face_colour):
+    """Rectangles of `face_colour` inside the band, merged down the rows.
 
-    The face colour is whatever the band is mostly made of besides the bar, so this works for any
-    theme: the label's ink punches holes in a face and does not matter, because a hole is not a gap.
+    The label's ink punches holes in a face and does not matter, because a hole is not a gap.
     """
-    counts = Counter()
-    for y in range(top, bottom + 1, 2):
-        for x in range(0, w, 2):
-            c = px[x, y]
-            if not near(c, bar):
-                counts[c] += 1
-    if not counts:
-        return []
-    face_colour, seen = counts.most_common(1)[0]
-    if seen < 200:
-        return []
-
     rects = []
     for y in range(top, bottom + 1):
         run = None
@@ -124,6 +111,37 @@ def faces(px, w, top, bottom, bar):
         else:
             merged.append(r)
     return [tuple(m) for m in merged if (m[1] - m[0]) >= 12 and (m[3] - m[2]) >= 12]
+
+
+def plausible(cells, w):
+    """The rects that could be cells: not a strip of the whole band, not a gap between two of them."""
+    return [c for c in cells if 12 <= (c[1] - c[0]) <= 0.4 * w]
+
+
+def faces(px, w, top, bottom, bar):
+    """Cell rectangles, choosing which colour is the face rather than assuming.
+
+    On the first builds the bar's background was the band's dominant colour and the faces were the
+    minority, so "the colour that is not the bar" found them. On the build where the faces fill the
+    band it is the other way round: the dominant colour IS the face, the minority colour is the gap
+    between two cells, and the old rule segmented the gaps into two phantom cells 6.8 dp tall and
+    failed a bar that was 71 dp. Both are tried and the colour that yields more cell-shaped
+    rectangles wins; two strips cannot outscore seven cells.
+    """
+    counts = Counter()
+    for y in range(top, bottom + 1, 2):
+        for x in range(0, w, 2):
+            counts[px[x, y]] += 1
+    if not counts:
+        return []
+    best = []
+    for colour, seen in counts.most_common(3):
+        if seen < 200:
+            continue
+        cells = plausible(segment(px, w, top, bottom, colour), w)
+        if len(cells) > len(best):
+            best = cells
+    return best
 
 
 def main(argv):
