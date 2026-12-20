@@ -22,12 +22,20 @@ adb shell wm size || true
 adb shell wm density || true
 adb shell settings put system font_scale 1.0
 adb shell settings put secure immersive_mode_confirmations confirmed
+# The screen the gate is about: 1080 x 2400 at 352 dpi, which is 491 x 1091 dp. Set here, before the
+# app is installed or launched. The emulator's own default is 160 dpi, and at that density the app
+# lays out on a 1080 x 2400 dp surface - more than twice the phone this stands in for - so every dp
+# number taken from such a capture is wrong by the same factor. The next line is the one the verdict
+# quotes.
+adb shell wm size 1080x2400
+adb shell wm density 352
+echo "capture density: $(adb shell wm density | tr -d '\r' | tr '\n' ' ')"
 # Immersive, forced from the shell as well as asked for by the app. A run that loses it draws the
 # system taskbar or the navigation bar over the bottom of the screen, and the capture then shows
 # the system bar where the app's bar is: the measurer read that taskbar as the bar and reported
 # seven 8.6 dp strips. The app asks for this itself; setting it here means the capture is the app's
 # own pixels even on a run where that request does not land.
-adb shell settings put global policy_control "immersive.full=" || true
+adb shell settings put global policy_control "immersive.full=$PKG" || true
 
 # The screen geometry, measured rather than assumed: the ANR dialog and the bar's cells are both
 # placed from it.
@@ -92,6 +100,9 @@ adb shell dumpsys input 2>/dev/null | grep -i 'keyboardtype' | head -3 || true
 # The bar's geometry, measured from the screen rather than assumed: the two rows sit at the
 # bottom, so the action row (where More is) is about 190 px above the bottom edge and the
 # modifier row about 55 px. More is the last cell, so it is near the right edge.
+# The app's own log for this one tap: cleared immediately before it and dumped immediately after,
+# so a failure in the sheet can be read instead of guessed at.
+adb logcat -c
 adb shell input tap $((W0 - 80)) $((H0 - 100))
 sleep 3
 # A first tap on More must open the sheet. If Android raised "isn't responding" instead, that is
@@ -104,6 +115,7 @@ if adb shell dumpsys window 2>/dev/null | grep -qi 'not responding'; then
   echo "::error::tapping More raised an isn-t-responding dialog: the sheet did not open on the first tap"
   exit 1
 fi
+adb logcat -d > "$OUT/more-logcat.txt" || true
 adb exec-out screencap -p > "$OUT/2-more-sheet.png"
 
 # Close the sheet with its own X (top-right of the sheet), not BACK: BACK on the root screen
