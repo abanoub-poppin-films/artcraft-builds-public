@@ -1,0 +1,55 @@
+# Publish a visual check's capture where it can be opened without a session.
+#
+# A workflow artifact needs an authenticated GitHub session to download. The person deciding
+# whether a build is good enough, and any reviewer asked about it, should not need one: this copies
+# the capture into docs/screenshots/ on main, which anyone can open with a plain link.
+#
+#   Run id: the VISUAL CHECK run whose artifact you want (not the build run).
+#
+# The commit carries [skip ci], so publishing a screenshot never starts the 40-app build.
+
+name: Publish capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Visual check run id whose screenshots to publish'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download the capture
+        uses: actions/download-artifact@v4
+        with:
+          path: shots
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish it
+        run: |
+          set -euo pipefail
+          mkdir -p docs/screenshots
+          find shots -name '*.png' -exec cp -v {} docs/screenshots/ \;
+          find shots -name '*.txt' -exec cp -v {} docs/screenshots/ \;
+          ls -l docs/screenshots
+          if [ -z "$(ls -A docs/screenshots 2>/dev/null)" ]; then
+            echo "nothing to publish"
+            exit 0
+          fi
+          git config user.name "visual check"
+          git config user.email "visual-check@users.noreply.github.com"
+          git add -A docs/screenshots
+          git commit -m "capture from run ${{ inputs.run_id }} [skip ci]" || exit 0
+          git push
