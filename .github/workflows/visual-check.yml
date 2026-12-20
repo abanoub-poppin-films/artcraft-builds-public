@@ -100,7 +100,7 @@ jobs:
           target: default
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1080x2400
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1080x2400 -prop hw.keyboard=no
           script: |
             bash "$GITHUB_WORKSPACE/.ci/visual-check.sh" "${{ steps.apk.outputs.apk }}" screenshots
 
