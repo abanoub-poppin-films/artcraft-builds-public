@@ -97,9 +97,18 @@ adb exec-out screencap -p > "$OUT/1-start.png"
 # a hardware keyboard is attached, and an emulator usually claims one.
 adb shell dumpsys input 2>/dev/null | grep -i 'keyboardtype' | head -3 || true
 
-# The bar's geometry, measured from the screen rather than assumed: the two rows sit at the
-# bottom, so the action row (where More is) is about 190 px above the bottom edge and the
-# modifier row about 55 px. More is the last cell, so it is near the right edge.
+# The set below is what he would see, not what we would like him to see: full screen, no crop, no
+# annotation, in the order a thumb reaches them. Every coordinate is a fraction of the screen, so
+# the same script works at any density.
+
+# 2. A document open, nothing selected: the start screen's first preset card, which opens a file
+# directly rather than a dialog. The card sits left of centre at about 56% down.
+adb shell input tap $((W0 * 556 / 1000)) $((H0 * 563 / 1000))
+sleep 6
+adb exec-out screencap -p > "$OUT/2-canvas-no-selection.png"
+
+# The bar's geometry, measured from the screen rather than assumed: the action row sits at the
+# bottom edge, and More is its last cell, near the right edge.
 # The app's own log for this one tap: cleared immediately before it and dumped immediately after,
 # so a failure in the sheet can be read instead of guessed at.
 adb logcat -c
@@ -116,18 +125,18 @@ if adb shell dumpsys window 2>/dev/null | grep -qi 'not responding'; then
   exit 1
 fi
 adb logcat -d > "$OUT/more-logcat.txt" || true
-adb exec-out screencap -p > "$OUT/2-more-sheet.png"
 
-# Close the sheet with its own X (top-right of the sheet), not BACK: BACK on the root screen
-# closes the app, which is how an earlier run photographed the launcher instead of the editor.
-adb shell input tap $((W0 - 30)) $((H0 * 87 / 100))
+# 3. The sheet, fully open and scrolled to its top: a drag downwards inside it, so a sheet taller
+# than the screen shows its first row rather than its last.
+adb shell input swipe $((W0 / 2)) $((H0 * 40 / 100)) $((W0 / 2)) $((H0 * 85 / 100)) 400
 sleep 2
-adb shell input tap $((W0 / 6)) $((H0 - 100))
-sleep 1
-adb exec-out screencap -p > "$OUT/3-ctrl-latched.png"
-adb shell input tap $((W0 / 2)) $((H0 / 2))
-sleep 2
-adb exec-out screencap -p > "$OUT/4-ctrl-tap.png"
+adb exec-out screencap -p > "$OUT/3-more-sheet-top.png"
+
+# 5. The other surface the bar reaches: the sheet's own Menus row, which opens the app's whole menu
+# tree. No tool picker exists in this build, so there is no fourth surface to photograph.
+adb shell input tap $((W0 / 2)) $((H0 * 93 / 100))
+sleep 3
+adb exec-out screencap -p > "$OUT/5-menus.png"
 
 adb logcat -d > "$OUT/logcat.txt" || true
 adb shell wm size reset || true
