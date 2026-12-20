@@ -1,0 +1,133 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 8138dcf..46d3845 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -25,7 +25,7 @@
+ 
+ use craft::menu::MenuBarUi;
+ use craft::ui::buttons::Button;
+-use craft::ui::contract::{BodyCx, Gap, Pad, Props as _, Show, ShowContainer, Sizing};
++use craft::ui::contract::{BodyCx, Gap, Pad, Props as _, Show, ShowContainer};
+ use craft::ui::layout::measure_slot;
+ use craft::ui::layout_components::Row;
+ use craft::ui::runtime::env::Env;
+@@ -92,26 +92,12 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             for (label, command) in ACTIONS.iter().copied().take(shown) {
+                 let id = command_of(app, command);
+                 let enabled = crate::menus::enabled(app, id);
+-                let clicked = cell(ui, width, |ui| {
+-                    Button::new(label)
+-                        .tight()
+-                        .sizing(Sizing::Fill)
+-                        .variant(craft::ui::buttons::FILLED)
+-                        .show(ui)
+-                        .clicks > 0
+-                });
++                let clicked = cell(ui, width, label);
+                 if clicked && enabled {
+                     let _ = app.run(id, json!({}));
+                 }
+             }
+-            let clicked = cell(ui, width, |ui| {
+-                Button::new(MORE)
+-                    .tight()
+-                    .sizing(Sizing::Fill)
+-                    .variant(craft::ui::buttons::FILLED)
+-                    .show(ui)
+-                    .clicks > 0
+-            });
++            let clicked = cell(ui, width, MORE);
+             if clicked {
+                 SHEET_OPEN.store(!SHEET_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
+             }
+@@ -152,17 +138,15 @@ fn command_of<'a>(app: &VectorcraftApp, command: &'a str) -> &'a str {
+ /// rect, and a button clipped by that would be invisible, so the ceiling has a floor of 64 points -
+ /// taller than any button this bar draws, and still only a ceiling. What the row measures is what
+ /// the button inside actually took.
+-fn cell<R>(ui: &mut Ui, width: f32, body: impl FnOnce(&mut Ui) -> R) -> R {
+-    // A cell is a finger's target: 32 points, which at the app's 1.5 scale is 48 dp, in BOTH
+-    // directions. The button inside fills it (`Sizing::Fill`), so what is drawn is what is
+-    // hittable - the delivered build had a 21.8 dp face floating in a 70 dp slot, which is why he
+-    // asked whether those were buttons at all.
+-    ui.allocate_ui_with_layout(egui::vec2(width, TARGET), egui::Layout::top_down(egui::Align::Center), |ui| {
+-        ui.set_width(width);
+-        ui.set_min_height(TARGET);
+-        body(ui)
+-    })
+-    .inner
++fn cell(ui: &mut Ui, width: f32, label: &str) -> bool {
++    // A cell is a finger's target: `TARGET` points in both directions, which at the app's scale is
++    // 51 dp. `add_sized` allocates the rect and the button fills it.
++    //
++    // Asking the component to fill its container did not work, and the capture is why this is
++    // written the blunt way: with `Sizing::Fill` inside a 51 dp cell the face still measured
++    // 21.8 x 21.4 dp - the size of its own label, floating in a band that was correctly 51 dp. A
++    // target a finger can hit is the rect, not a request to fill one.
++    ui.add_sized(egui::vec2(width, TARGET), egui::Button::new(label)).clicked()
+ }
+ 
+ /// How many of [`ACTIONS`] the row shows on a band `band` wide: as many as leave every cell - the
+@@ -263,12 +247,19 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize)
+         .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
+         .default_width(band)
+         .show(ctx, |ui| {
++            // The sheet draws in its own layer, whose unit is a pixel rather than a point (the
++            // capture measured a row asked for `TARGET` at 34 px, against 112 px for the same
++            // number in the bar). The scale is read, not assumed.
++            let row_h = TARGET * ui.ctx().pixels_per_point().max(1.0);
+             // What the row could not hold, with the whole label: "Duplicate", not "Dup".
+             for (label, command) in ACTIONS.iter().copied().skip(shown) {
+                 let id = command_of(app, command);
+                 let text = if command == "object.group" && id == "object.ungroup" { "Ungroup" } else { label };
+                 let enabled = crate::menus::enabled(app, id);
+-                if ui.add_enabled(enabled, egui::Button::new(text).min_size(egui::vec2(row, TARGET))).clicked() {
++                let hit = ui
++                    .add_enabled_ui(enabled, |ui| ui.add_sized(egui::vec2(row, row_h), egui::Button::new(text)))
++                    .inner;
++                if hit.clicked() {
+                     let _ = app.run(id, json!({}));
+                     ran = true;
+                 }
+@@ -278,7 +269,10 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize)
+             // one. Delete sits below them because it is the one that cannot be taken back.
+             for (label, command) in [("Cut", "edit.cut"), ("Copy", "edit.copy")] {
+                 let enabled = crate::menus::enabled(app, command);
+-                if ui.add_enabled(enabled, egui::Button::new(label).min_size(egui::vec2(row, TARGET))).clicked() {
++                let hit = ui
++                    .add_enabled_ui(enabled, |ui| ui.add_sized(egui::vec2(row, row_h), egui::Button::new(label)))
++                    .inner;
++                if hit.clicked() {
+                     let _ = app.run(command, json!({}));
+                     ran = true;
+                 }
+@@ -287,23 +281,26 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize)
+             if DELETE_ASKED.load(Ordering::Relaxed) {
+                 ui.label("Delete the selection?");
+                 ui.horizontal(|ui| {
+-                    if ui.add(egui::Button::new("Delete").min_size(egui::vec2(row / 2.0, TARGET))).clicked() {
++                    if ui.add_sized(egui::vec2(row / 2.0, row_h), egui::Button::new("Delete")).clicked() {
+                         let _ = app.run("object.delete", json!({}));
+                         DELETE_ASKED.store(false, Ordering::Relaxed);
+                         ran = true;
+                     }
+-                    if ui.add(egui::Button::new("Cancel").min_size(egui::vec2(row / 2.0, TARGET))).clicked() {
++                    if ui.add_sized(egui::vec2(row / 2.0, row_h), egui::Button::new("Cancel")).clicked() {
+                         DELETE_ASKED.store(false, Ordering::Relaxed);
+                     }
+                 });
+             } else if ui
+-                .add_enabled(crate::menus::enabled(app, "object.delete"), egui::Button::new("Delete").min_size(egui::vec2(row, TARGET)))
++                .add_enabled_ui(crate::menus::enabled(app, "object.delete"), |ui| {
++                    ui.add_sized(egui::vec2(row, row_h), egui::Button::new("Delete"))
++                })
++                .inner
+                 .clicked()
+             {
+                 DELETE_ASKED.store(true, Ordering::Relaxed);
+             }
+             ui.separator();
+-            if ui.add(egui::Button::new("Menus").min_size(egui::vec2(row, TARGET))).clicked() {
++            if ui.add_sized(egui::vec2(row, row_h), egui::Button::new("Menus")).clicked() {
+                 MENU_OPEN.store(true, Ordering::Relaxed);
+                 SHEET_OPEN.store(false, Ordering::Relaxed);
+             }
