@@ -12,7 +12,7 @@ index a3d010db52..38ffb9ed2b 100644
              phone_shell::action_bar,
          );
 diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
-index fe8b56b897..6d1773c877 100644
+index fe8b56b897..43ba16a082 100644
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
 @@ -1,20 +1,27 @@
@@ -54,7 +54,7 @@ index fe8b56b897..6d1773c877 100644
  
  use craft::menu::MenuBarUi;
  use craft::ui::buttons::Button;
-@@ -31,83 +38,115 @@ use crate::VectorcraftApp;
+@@ -31,83 +38,129 @@ use crate::VectorcraftApp;
  /// ends above it.
  pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
  
@@ -133,14 +133,24 @@ index fe8b56b897..6d1773c877 100644
 +                let id = command_of(app, command);
 +                let enabled = crate::menus::enabled(app, id);
 +                let clicked = cell(ui, width, |ui| {
-+                    Button::new(label).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
++                    Button::new(label)
++                        .tight()
++                        .sizing(Sizing::Fill)
++                        .variant(craft::ui::buttons::FILLED)
++                        .show(ui)
++                        .clicks > 0
 +                });
 +                if clicked && enabled {
 +                    let _ = app.run(id, json!({}));
 +                }
 +            }
 +            let clicked = cell(ui, width, |ui| {
-+                Button::new(MORE).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
++                Button::new(MORE)
++                    .tight()
++                    .sizing(Sizing::Fill)
++                    .variant(craft::ui::buttons::FILLED)
++                    .show(ui)
++                    .clicks > 0
              });
 -            if clicked && enabled {
 -                let _ = app.run(id, json!({}));
@@ -194,9 +204,13 @@ index fe8b56b897..6d1773c877 100644
 +/// taller than any button this bar draws, and still only a ceiling. What the row measures is what
 +/// the button inside actually took.
 +fn cell<R>(ui: &mut Ui, width: f32, body: impl FnOnce(&mut Ui) -> R) -> R {
-+    let room = ui.available_height().max(64.0);
-+    ui.allocate_ui_with_layout(egui::vec2(width, room), egui::Layout::top_down(egui::Align::Center), |ui| {
++    // A cell is a finger's target: 32 points, which at the app's 1.5 scale is 48 dp, in BOTH
++    // directions. The button inside fills it (`Sizing::Fill`), so what is drawn is what is
++    // hittable - the delivered build had a 21.8 dp face floating in a 70 dp slot, which is why he
++    // asked whether those were buttons at all.
++    ui.allocate_ui_with_layout(egui::vec2(width, TARGET), egui::Layout::top_down(egui::Align::Center), |ui| {
          ui.set_width(width);
++        ui.set_min_height(TARGET);
          body(ui)
      })
      .inner
@@ -207,7 +221,7 @@ index fe8b56b897..6d1773c877 100644
  /// More cell included - at least a finger's target wide and every label room for its own text.
  ///
  /// The faces are measured in an invisible sizing pass (`measure_slot`), never assumed: the count
-@@ -115,9 +154,11 @@ fn cell<R>(ui: &mut Ui, width: f32, height: f32, body: impl FnOnce(&mut Ui) -> R
+@@ -115,9 +168,11 @@ fn cell<R>(ui: &mut Ui, width: f32, height: f32, body: impl FnOnce(&mut Ui) -> R
  /// than drawing one past the edge.
  fn fit(ui: &mut Ui, band: f32) -> usize {
      let gap = Env::of(ui).tokens.space.gap.tight;
@@ -220,7 +234,7 @@ index fe8b56b897..6d1773c877 100644
              measure_slot(ui, band, |ui| {
                  let _ = Button::new(*label).tight().show(ui);
              })
-@@ -145,19 +186,25 @@ pub fn reset_layout(app: &mut VectorcraftApp) {
+@@ -145,19 +200,25 @@ pub fn reset_layout(app: &mut VectorcraftApp) {
      app.ui.dock_workspace = std::sync::Arc::new(crate::panel_docking::default_workspace(&[]));
      app.ui.status_bar = false;
      app.ui.help_bar = false;
@@ -250,7 +264,7 @@ index fe8b56b897..6d1773c877 100644
          if Button::new(if open { "Close" } else { "Menu" }).tight().show(ui).clicks > 0 {
              MENU_OPEN.store(!open, Ordering::Relaxed);
          }
-@@ -178,8 +225,11 @@ static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
+@@ -178,8 +239,11 @@ static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
  /// Whether the More sheet is asking before it deletes.
  static DELETE_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
  
@@ -264,7 +278,7 @@ index fe8b56b897..6d1773c877 100644
  fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize) {
      use std::sync::atomic::Ordering;
  
-@@ -194,16 +244,27 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize)
+@@ -194,16 +258,27 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize)
          .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
          .default_width(band)
          .show(ctx, |ui| {

@@ -104,6 +104,11 @@ jobs:
           script: |
             bash "$GITHUB_WORKSPACE/.ci/visual-check.sh" "${{ steps.apk.outputs.apk }}" screenshots
 
+      - name: Measure the touch targets
+        # Not an eyeball: the cells' real size in dp, from the capture, failing under 48 in either
+        # direction. This is the check the 21.8 dp build needed and did not have.
+        run: python3 .ci/measure_targets.py screenshots/1-start.png --density 352
+
       - name: Upload the screenshots
         if: always()
         uses: actions/upload-artifact@v4

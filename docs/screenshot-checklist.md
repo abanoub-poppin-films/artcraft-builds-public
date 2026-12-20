@@ -33,6 +33,13 @@ wrong: report it rather than pass it.
 - [ ] At the app's own scale the cells are at least 48 dp (106 px) wide and 48 dp (106 px) tall,
       so a finger can hit them.
 
+- [ ] Every interactive target is at least 48 x 48 dp, measured from the capture, not assumed.
+      The bottom bar's cells are measured by `.ci/measure_targets.py <png> --density 352`, which
+      prints each cell's width x height in dp and fails the run when any is under 48. A cell that
+      only hugs its label is the defect this line exists for: the build of 20 December shipped
+      21.8 x 21.4 dp cells, and it took the user asking "are those buttons I could actually use?"
+      to catch it.
+
 ## 2. The reserved bands
 
 - [ ] The top safe inset (status bar and camera cutout) is an empty band: no button, no label and
