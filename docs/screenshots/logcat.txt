@@ -1,0 +1,1298 @@
+--------- beginning of main
+12-20 18:49:43.852   798   868 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-20 18:49:43.852   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.artcraft.vectorcraft
+12-20 18:49:43.855   798   868 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-20 18:49:43.856   798   868 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-20 18:49:43.859   798   868 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-20 18:49:43.859   798   868 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-20 18:49:43.860   798   868 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-20 18:49:43.860   798   868 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-20 18:49:43.865   798   868 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+--------- beginning of system
+12-20 18:49:43.865   504  2027 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10141; state: DISABLED
+12-20 18:49:43.866   504  2027 W ActivityTaskManager: callingPackage for (uid=2000, pid=2284) has no WPC
+12-20 18:49:43.866   504  2027 D CompatibilityChangeReporter: Compat change id reported: 244637991; UID 2000; state: ENABLED
+12-20 18:49:43.866   504  2027 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10141; state: DISABLED
+12-20 18:49:43.866   504  2027 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10141; state: DISABLED
+12-20 18:49:43.866   504  2027 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10141; state: DISABLED
+12-20 18:49:43.866   504  2027 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10141; state: DISABLED
+12-20 18:49:43.866   504  2027 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10141; state: DISABLED
+12-20 18:49:43.866   504  2027 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10141; state: DISABLED
+12-20 18:49:43.867   504  2027 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10141; state: DISABLED
+12-20 18:49:43.868   504   532 W PackageManager: Failed registering loading progress callback. Package is fully loaded.
+12-20 18:49:43.868   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:43.874   504  2027 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10141; state: ENABLED
+12-20 18:49:43.875   798   868 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 18:49:43.875   798   868 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 18:49:43.878   504  2027 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
+12-20 18:49:43.879   504  2027 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
+12-20 18:49:43.881   504  2027 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
+12-20 18:49:43.882   504  2027 V SplashScreenExceptionList: SplashScreen checking exception for package com.artcraft.vectorcraft (target sdk:35) -> false
+12-20 18:49:43.882   504  2027 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
+12-20 18:49:43.883   504  2027 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.artcraft.vectorcraft/.VectorCraftActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-20 18:49:43.883   798   847 V WindowManagerShell: Transition requested: android.os.BinderProxy@a53129e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.artcraft.vectorcraft/.VectorCraftActivity } baseActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} topActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} origActivity=null realActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} numActivities=1 lastActiveTime=28895 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@93f417f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d1dc54c com.artcraft.vectorcraft.VectorCraftActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-20 18:49:43.884   504   526 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
+12-20 18:49:43.884   504   532 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-20 18:49:43.885  1038  1038 D b/260135164: updateIconAlphaForHome - setIconsAlpha(0), isTaskbarPresent: true
+12-20 18:49:43.885  1038  1038 D b/260135164: updateIconAlphaForHome - setIconsAlpha(1), isTaskbarPresent: true
+12-20 18:49:43.886   504   534 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
+12-20 18:49:43.907   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:43.914   324   324 D Zygote  : Forked child process 2288
+12-20 18:49:43.915   504   534 I ActivityManager: Start proc 2288:com.artcraft.vectorcraft/u0a141 for next-top-activity {com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity}
+12-20 18:49:43.918   504   513 I system_server: Background concurrent copying GC freed 293085(10MB) AllocSpace objects, 14(312KB) LOS objects, 49% free, 16MB/33MB, paused 48us,58us total 142.421ms
+12-20 18:49:43.924   798   847 W Looper  : Slow dispatch took 40ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda1@e7369cd m=0
+12-20 18:49:43.924   798   867 D SplashScreenView: Build android.window.SplashScreenView{2eeb282 V.E...... ......ID 0,0-0,0}
+12-20 18:49:43.924   798   867 D SplashScreenView: Icon: view: android.widget.ImageView{c91cd93 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@96981d0 size: 160
+12-20 18:49:43.924   798   867 D SplashScreenView: Branding: view: android.view.View{e59d5c9 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-20 18:49:43.930   504   577 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
+12-20 18:49:43.932   504   585 I RoleService: Granting default roles...
+12-20 18:49:43.938   389   389 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-20 18:49:43.950  1038  1470 D EGL_emulation: app_time_stats: avg=600.08ms min=1.57ms max=3121.40ms count=6
+12-20 18:49:43.955   504   713 D CoreBackPreview: Window{e07f28 u0 Splash Screen com.artcraft.vectorcraft}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7447a79, mPriority=0, mIsAnimationCallback=false}
+12-20 18:49:43.972  1038  1038 D b/260135164: updateIconAlphaForHome - setIconsAlpha(0), isTaskbarPresent: true
+12-20 18:49:44.088  2288  2288 I aft.vectorcraft: Using CollectorTypeCC GC.
+12-20 18:49:44.092  2288  2288 W aft.vectorcraft: Unexpected CPU variant for x86: x86_64.
+12-20 18:49:44.092  2288  2288 W aft.vectorcraft: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-20 18:49:44.096   504   523 V WindowManager: Sent Transition #6 createdAt=12-20 18:49:43.877 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.artcraft.vectorcraft/.VectorCraftActivity } baseActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} topActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} origActivity=null realActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} numActivities=1 lastActiveTime=28895 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{4c60258 Task{54cf96b #8 type=standard I=com.artcraft.vectorcraft/.VectorCraftActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{515ffb1 com.artcraft.vectorcraft.VectorCraftActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-20 18:49:44.096   504   523 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-20 18:49:44.096   504   523 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{4c60258 Task{54cf96b #8 type=standard I=com.artcraft.vectorcraft/.VectorCraftActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x1749b6c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{22bfc96 Task{e2fb3ba #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x81aaaee sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-20 18:49:44.100   798   847 V WindowManagerShell: onTransitionReady android.os.BinderProxy@a53129e: {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@ba59d94} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xd717501 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fff603d} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xabb4fa6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-20 18:49:44.100   798   847 V WindowManagerShell: Playing animation for (#6)android.os.BinderProxy@a53129e@0
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@2bce68c
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@4f501d5
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@29eddea
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@23df8db
+12-20 18:49:44.100   798   847 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@a97df78
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@790e651
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@284eeb6
+12-20 18:49:44.100   798   847 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@ba59d94} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xd717501 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fff603d} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xabb4fa6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-20 18:49:44.100   798   847 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@a1947b7, appThread = android.app.IApplicationThread$Stub$Proxy@f277b24, debugName = QuickstepLaunchHome }}
+12-20 18:49:44.100   798   847 V WindowManagerShell:  Delegate animation for #6 to null
+12-20 18:49:44.100   798   847 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@d2c968d
+12-20 18:49:44.100   798   847 V WindowManagerShell: start default transition animation, info = {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@ba59d94} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xd717501 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@fff603d} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xabb4fa6 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-20 18:49:44.100   798   847 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@4194183 animAttr=0x13 type=OPEN isEntrance=false
+12-20 18:49:44.100   798   847 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@6a472df animAttr=0x12 type=OPEN isEntrance=true
+12-20 18:49:44.101  2288  2288 E aft.vectorcraft: Not starting debugger since process cannot load the jdwp agent.
+12-20 18:49:44.121   798   847 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@d2c968d
+12-20 18:49:44.152   798   847 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#6)android.os.BinderProxy@a53129e@0
+12-20 18:49:44.153   504   523 V WindowManager: Finish Transition #6: created at 12-20 18:49:43.877 collect-started=0.021ms request-sent=6.44ms started=45.411ms ready=150.51ms sent=217.032ms finished=275.927ms
+12-20 18:49:44.154   798   847 V WindowManagerShell: Track 0 became idle
+12-20 18:49:44.154   798   847 V WindowManagerShell: All active transition animations finished
+12-20 18:49:44.187  2288  2288 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-20 18:49:44.187  2288  2288 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-20 18:49:44.197   504  1059 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
+12-20 18:49:44.200  2288  2288 D nativeloader: Configuring clns-6 for other apk /data/app/~~kbyMEk_amrGRZGYMOfcwog==/com.artcraft.vectorcraft-wgaJ43OtHTo5DpFsvVrZ4g==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~kbyMEk_amrGRZGYMOfcwog==/com.artcraft.vectorcraft-wgaJ43OtHTo5DpFsvVrZ4g==/lib/x86_64:/data/app/~~kbyMEk_amrGRZGYMOfcwog==/com.artcraft.vectorcraft-wgaJ43OtHTo5DpFsvVrZ4g==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.artcraft.vectorcraft
+12-20 18:49:44.230  2288  2288 V GraphicsEnvironment: Currently set values for:
+12-20 18:49:44.230  2288  2288 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-20 18:49:44.231  2288  2288 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-20 18:49:44.237  2288  2288 V GraphicsEnvironment: ANGLE GameManagerService for com.artcraft.vectorcraft: false
+12-20 18:49:44.237  2288  2288 V GraphicsEnvironment: com.artcraft.vectorcraft is not listed in per-application setting
+12-20 18:49:44.237  2288  2288 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-20 18:49:44.242   504  1664 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2288
+12-20 18:49:44.250   950  1103 D IpClient/wlan0: addressUpdated: fec0::3d27:e51c:e9d2:34da/64 on ifindex 16 flags 0x00000001 scope 200
+12-20 18:49:44.252   950  1103 D IpClient/wlan0: addressUpdated: fec0::6e0:bad:436a:3a19/64 on ifindex 16 flags 0x00000900 scope 200
+12-20 18:49:44.270  2288  2308 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-20 18:49:44.274  2288  2308 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-20 18:49:44.279  2288  2308 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-20 18:49:44.314   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10108
+12-20 18:49:44.317   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.messaging
+12-20 18:49:44.320   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.323   504   597 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 18:49:44.329   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.camera2
+12-20 18:49:44.329   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.messaging
+12-20 18:49:44.329   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.332   798   868 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 18:49:44.334   798   868 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 18:49:44.337   798   868 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 18:49:44.338   798   868 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-20 18:49:44.340   798   868 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-20 18:49:44.341   798   868 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-20 18:49:44.345  1038  1038 D b/260135164: updateIconAlphaForHome - setIconsAlpha(0), isTaskbarPresent: true
+12-20 18:49:44.347  1038  1470 D EGL_emulation: app_time_stats: avg=514.72ms min=375.80ms max=653.64ms count=2
+12-20 18:49:44.356  2288  2288 I android-activity: Creating: Activity = 0x2b46, saved state size = 0
+12-20 18:49:44.356   798   868 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-20 18:49:44.358   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.camera2
+12-20 18:49:44.359   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.stk
+12-20 18:49:44.359   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.362  1038  1038 D b/267448330: provider: ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}, paddedSizes: [932.0x162.0, 2016.0x165.0], getMinMaxSizes: Rect(932, 162 - 2016, 165)
+12-20 18:49:44.363   798   868 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-20 18:49:44.364  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android: ARTCRAFT_VECTORCRAFT_SAF_BRIDGE_V1 ready; ARTCRAFT_VECTORCRAFT_ANDROID_SHELL_V2_MODIFIERS_FULLSCREEN; POPPIN_ANDROID_SHORTCUT_BAR_V1; ARTCRAFT_ANDROID_NATIVE_IME_V1
+12-20 18:49:44.370   504  1204 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10141; state: ENABLED
+12-20 18:49:44.370   504  1204 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10141; state: DISABLED
+12-20 18:49:44.370  1038  1038 D b/260135164: updateIconAlphaForHome - setIconsAlpha(0), isTaskbarPresent: true
+12-20 18:49:44.374   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.stk
+12-20 18:49:44.375   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.statementservice
+12-20 18:49:44.375   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.379  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android: settings directory: /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config
+12-20 18:49:44.380  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: system locale is en-US
+12-20 18:49:44.386   798   868 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-20 18:49:44.410   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.413   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.calendar
+12-20 18:49:44.413   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.415   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.rkpdapp
+12-20 18:49:44.415   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.417   798   868 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-20 18:49:44.417   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.417   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.statementservice
+12-20 18:49:44.418   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.419   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.418   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.calendar
+12-20 18:49:44.421   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.422   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.422   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.425   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.426   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.426   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.434   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.rkpdapp
+12-20 18:49:44.434   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.sdksetup
+12-20 18:49:44.434   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.438   798   868 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-20 18:49:44.440  1412  1412 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.artcraft.vectorcraft. Reason: package android.intent.action.PACKAGE_ADDED
+12-20 18:49:44.442   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.443   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.443   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.443   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.443   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.443   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.443   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.443   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.444   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.444   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.444   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.444   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.444   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.445   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.445   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.445   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.445  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: font folders: /system/fonts, /product/fonts, /storage/emulated/0/Fonts, /sdcard/Fonts, /data/user/0/com.artcraft.vectorcraft/files/fontconfig/faces, 
+12-20 18:49:44.446   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.446   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.446   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.446   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.446   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.447   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.447   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.448   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.448   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.448   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.449   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10107
+12-20 18:49:44.449   504   597 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 18:49:44.451   970   970 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-20 18:49:44.453   798   868 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 18:49:44.454   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 1001
+12-20 18:49:44.454   504   597 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 18:49:44.456   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10057
+12-20 18:49:44.456   798   868 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 18:49:44.457   504   597 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 18:49:44.457   798   868 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 18:49:44.458  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android: VectorCraft app-private storage: /storage/emulated/0/Android/media/com.artcraft.vectorcraft
+12-20 18:49:44.458  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::gpu_fallback: Using OpenGL ES backend on Android (Vulkan AHardwareBuffer interop is unstable on several Adreno drivers)
+12-20 18:49:44.461  2288  2288 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-20 18:49:44.461   798   868 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-20 18:49:44.462   798   868 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-20 18:49:44.463   798   868 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-20 18:49:44.465   389  1031 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=2288
+12-20 18:49:44.465   389   593 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-20 18:49:44.465   389   593 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (119 us)
+12-20 18:49:44.465   389  1031 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (112 us)
+12-20 18:49:44.465   389   593 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-20 18:49:44.465   389   593 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (24 us)
+12-20 18:49:44.466   389   593 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-20 18:49:44.466   389   593 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (57 us)
+12-20 18:49:44.466   504  2305 D CoreBackPreview: Window{d7d188b u0 com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c03a3b9, mPriority=0, mIsAnimationCallback=false}
+12-20 18:49:44.467   798   868 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-20 18:49:44.467   389  1031 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=2288
+12-20 18:49:44.467   389  1031 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (1767 us)
+12-20 18:49:44.467  2288  2311 W com.artcraft.vectorcraft: eframe::native::file_storage: Saving disabled: Failed to find path to data_dir.
+12-20 18:49:44.469   798   868 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-20 18:49:44.471   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.messaging/com.android.messaging.widget.BugleWidgetProvider} won't be persisted.
+12-20 18:49:44.471   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.messaging/com.android.messaging.widget.WidgetConversationProvider} won't be persisted.
+12-20 18:49:44.471   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.sdksetup
+12-20 18:49:44.471   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.carrierdefaultapp
+12-20 18:49:44.471   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.472   798   868 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-20 18:49:44.473   798   868 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-20 18:49:44.474   798   868 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-20 18:49:44.476   798   868 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 18:49:44.477   798   868 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 18:49:44.478   798   868 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 18:49:44.481   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.carrierdefaultapp
+12-20 18:49:44.481   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.inputmethod.latin
+12-20 18:49:44.482   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.487   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.inputmethod.latin
+12-20 18:49:44.487   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.cellbroadcastreceiver.module
+12-20 18:49:44.487   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.510   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.510   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.510   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.510   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.510   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.511   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.513   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.523   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.cellbroadcastreceiver.module
+12-20 18:49:44.524   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.settings
+12-20 18:49:44.524   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.535   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10099
+12-20 18:49:44.536   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10119
+12-20 18:49:44.536   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10110
+12-20 18:49:44.545   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10082
+12-20 18:49:44.545   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10109
+12-20 18:49:44.545   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10136
+12-20 18:49:44.546   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.settings
+12-20 18:49:44.546   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.providers.media.module
+12-20 18:49:44.546   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.586   441   451 W idmap2d : failed to parse idmap header of '/data/resource-cache/vendor@overlay@SystemUI__auto_generated_rro_vendor.apk@idmap'
+12-20 18:49:44.590   504   597 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 18:49:44.593   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.595  2288  2311 I com.artcraft.vectorcraft: wgpu_hal::gles::egl: EGL says it can present to the window but not natively
+12-20 18:49:44.596   441   451 W idmap2d : failed to find resource 'bool/config_show4GForLTE'
+12-20 18:49:44.596   441   451 E idmap2d : no resources were overlaid
+12-20 18:49:44.598   504  1661 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
+12-20 18:49:44.598   504  1661 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (35 us)
+12-20 18:49:44.598   504  1661 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
+12-20 18:49:44.598   504  1661 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (11 us)
+12-20 18:49:44.598   504  1661 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
+12-20 18:49:44.598   504  1661 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (9 us)
+12-20 18:49:44.599   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.600   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.602   504   597 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 18:49:44.614   798   868 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 18:49:44.616   504  1204 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10141; state: ENABLED
+12-20 18:49:44.616   504  1204 I ImeTracker: com.artcraft.vectorcraft:e887e81a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-20 18:49:44.616   504  1204 I ImeTracker: com.artcraft.vectorcraft:e887e81a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-20 18:49:44.629   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 1000
+12-20 18:49:44.630   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10120
+12-20 18:49:44.630   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10118
+12-20 18:49:44.632   800  2261 I PermissionControllerServiceImpl: Updating user sensitive for uid 10124
+12-20 18:49:44.639   798   868 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 18:49:44.639   798   868 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 18:49:44.640   798   866 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8aceafc
+12-20 18:49:44.642   504   777 W InputManager-JNI: Input channel object 'e07f28 Splash Screen com.artcraft.vectorcraft (client)' was disposed without first being removed with the input manager!
+12-20 18:49:44.642   798   868 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-20 18:49:44.644   504  1204 D CoreBackPreview: Window{e07f28 u0 Splash Screen com.artcraft.vectorcraft EXITING}: Setting back callback null
+12-20 18:49:44.644   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.644   798   868 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-20 18:49:44.644   798   868 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-20 18:49:44.645   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.645   798   868 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-20 18:49:44.647   800   822 I PermissionControllerServiceImpl: Updating user sensitive for uid 1002
+12-20 18:49:44.648   798   868 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-20 18:49:44.652   798   868 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-20 18:49:44.658  2288  2311 W com.artcraft.vectorcraft: egui_wgpu: Software rasterizer detected - loss of performance expected. backend: Gl, device_type: Cpu, name: "Android Emulator OpenGL ES Translator (Google SwiftShader)", driver_info: "OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)", subgroup_size: 4..=128, transient_saves_memory: None, limit_bucket: None
+12-20 18:49:44.661   798   868 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-20 18:49:44.662   798   868 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-20 18:49:44.666   504   523 I ActivityTaskManager: Displayed com.artcraft.vectorcraft/.VectorCraftActivity for user 0: +735ms
+12-20 18:49:44.667   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.systemui
+12-20 18:49:44.667   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.providers.media.module
+12-20 18:49:44.673   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.684   137   137 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+--------- beginning of kernel
+12-20 18:49:44.875     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 18:49:44.687  2288  2311 I Gralloc4: mapper 4.x is not supported
+12-20 18:49:44.693   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.693   798   868 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 18:49:44.700   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.703   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.704   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.705   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.calendar/com.android.calendar.widget.CalendarAppWidgetProvider} won't be persisted.
+12-20 18:49:44.705   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.messaging/com.android.messaging.widget.BugleWidgetProvider} won't be persisted.
+12-20 18:49:44.705   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.messaging/com.android.messaging.widget.WidgetConversationProvider} won't be persisted.
+12-20 18:49:44.705   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.systemui/com.android.systemui.people.widget.PeopleSpaceWidgetProvider} won't be persisted.
+12-20 18:49:44.706   798   798 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-20 18:49:44.706   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.707   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.707   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.709   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.711   504   597 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-20 18:49:44.714  2288  2311 W com.artcraft.vectorcraft: vectorcraft_text::font_folder: font folder not found (looked in /system/bin/fonts, /system/bin/../Resources/fonts, /system/bin/../share/vectorcraft/fonts); text uses the other fonts
+12-20 18:49:44.713  2288  2288 W android_main: type=1400 audit(0.0:16): avc:  denied  { read } for  name="memory.limit_in_bytes" dev="cgroup" ino=10 scontext=u:r:untrusted_app:s0:c141,c256,c512,c768 tcontext=u:object_r:cgroup:s0 tclass=file permissive=0 app=com.artcraft.vectorcraft
+12-20 18:49:44.913     0     0 I logd    : start watching /data/system/packages.list ...
+12-20 18:49:44.914     0     0 I logd    : ReadPackageList, total packages: 149
+12-20 18:49:44.723   800   822 I PermissionControllerServiceImpl: Updating user sensitive for uid 10129
+12-20 18:49:44.727   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.permissioncontroller
+12-20 18:49:44.728   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.730   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.systemui
+12-20 18:49:44.747   504   571 D CompatibilityChangeReporter: Compat change id reported: 178209446; UID 10141; state: ENABLED
+12-20 18:49:44.747   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.747   798   868 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-20 18:49:44.748   798   868 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-20 18:49:44.749   798   868 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 18:49:44.749  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.749   798   868 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-20 18:49:44.750  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.751  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.751   798   868 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-20 18:49:44.751  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.751  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.751  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.755   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.756  1038  1038 D b/260135164: updateIconAlphaForHome - setIconsAlpha(0), isTaskbarPresent: true
+12-20 18:49:44.757   504   532 E system_server: No package ID 7f found for resource ID 0x7f08025b.
+12-20 18:49:44.757   504   532 E system_server: No package ID 7f found for resource ID 0x7f1315be.
+12-20 18:49:44.757   504   532 E system_server: No package ID 7f found for resource ID 0x7f08025a.
+12-20 18:49:44.757   504   532 E system_server: No package ID 7f found for resource ID 0x7f13067c.
+12-20 18:49:44.757   504   532 E system_server: No package ID 7f found for resource ID 0x7f080259.
+12-20 18:49:44.757   504   532 E system_server: No package ID 7f found for resource ID 0x7f130e50.
+12-20 18:49:44.758   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.758   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.759   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.calendar/com.android.calendar.widget.CalendarAppWidgetProvider} won't be persisted.
+12-20 18:49:44.759   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.messaging/com.android.messaging.widget.BugleWidgetProvider} won't be persisted.
+12-20 18:49:44.759   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.messaging/com.android.messaging.widget.WidgetConversationProvider} won't be persisted.
+12-20 18:49:44.759   504   532 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.android.systemui/com.android.systemui.people.widget.PeopleSpaceWidgetProvider} won't be persisted.
+12-20 18:49:44.760   798   868 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-20 18:49:44.763   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.bluetooth
+12-20 18:49:44.763   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.763   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.permissioncontroller
+12-20 18:49:44.764   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.764   798   868 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-20 18:49:44.765   798   868 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-20 18:49:44.765   798   868 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-20 18:49:44.765   798   868 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-20 18:49:44.765   798   868 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-20 18:49:44.767  1412  1841 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.771   995   995 D CarrierSvcBindHelper: onPackageModified: com.android.devicelockcontroller
+12-20 18:49:44.771   995   995 D CarrierSvcBindHelper: No carrier app for: 0
+12-20 18:49:44.772   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.bluetooth
+12-20 18:49:44.781   995  1275 D ImsResolver: maybeAddedImsService, packageName: com.android.devicelockcontroller
+12-20 18:49:44.787   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.793  1038  1038 D b/267448330: provider: ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}, paddedSizes: [932.0x162.0, 2016.0x165.0], getMinMaxSizes: Rect(932, 162 - 2016, 165)
+12-20 18:49:44.793   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.795   504   532 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-20 18:49:44.796  1038  1038 D b/267448330: provider: ComponentInfo{com.android.quicksearchbox/com.android.quicksearchbox.SearchWidgetProvider}, paddedSizes: [932.0x162.0, 2016.0x165.0], getMinMaxSizes: Rect(932, 162 - 2016, 165)
+12-20 18:49:44.798  1038  1078 I ImeTracker: com.android.launcher3:9004fb10: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-20 18:49:44.798  1038  1078 I ImeTracker: com.android.launcher3:9004fb10: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-20 18:49:44.809  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.814  1412  2341 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.814  1412  2341 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 18:49:44.814  1412  2341 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 18:49:44.815  1412  2341 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 18:49:44.819  1412  2341 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.824  1412  1841 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.824  1412  1660 E StorageManager: Failed to open /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp to set project id.: No such file or directory
+12-20 18:49:44.825  1412  1660 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.825  1412  1660 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.lambda$onFileCreatedForFuse$16(MediaProvider.java:1968)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.$r8$lambda$2xymPekDQJh5Kd8JDQRtxlL1z1s(MediaProvider.java:0)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda13.run(R8$$SyntheticClass:0)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.825  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.827  1412  1841 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.827  1412  1841 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 18:49:44.827  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 18:49:44.827  1412  1841 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 18:49:44.830  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:44.830  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onInsert$0(MediaProvider.java:916)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$fpXVCCb4tNgN0rBFXazZWCUznbc(MediaProvider.java:0)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.830  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.832  1412  1841 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.837  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::mcp_http: MCP server listening on 127.0.0.1:27880
+12-20 18:49:44.838  1412  2359 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.842  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::mcp_http: MCP connection details written to /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/mcp.json
+12-20 18:49:44.845  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:44.845  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.845  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.847  1412  1660 E StorageManager: Failed to open /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/anchor_class.tmp to set project id.: No such file or directory
+12-20 18:49:44.848  1412  1660 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/anchor_class.tmp
+12-20 18:49:44.848  1412  1660 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/anchor_class.tmp
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.lambda$onFileCreatedForFuse$16(MediaProvider.java:1968)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.$r8$lambda$2xymPekDQJh5Kd8JDQRtxlL1z1s(MediaProvider.java:0)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda13.run(R8$$SyntheticClass:0)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.848  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.849  1412  1660 E StorageManager: Failed to open /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp to set project id.: No such file or directory
+12-20 18:49:44.849  1412  1660 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.849  1412  1660 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.lambda$onFileCreatedForFuse$16(MediaProvider.java:1968)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.$r8$lambda$2xymPekDQJh5Kd8JDQRtxlL1z1s(MediaProvider.java:0)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda13.run(R8$$SyntheticClass:0)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.849  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:44.849  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onInsert$0(MediaProvider.java:916)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$fpXVCCb4tNgN0rBFXazZWCUznbc(MediaProvider.java:0)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.849  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.852  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:44.852  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.852  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.857  1412  1660 E StorageManager: Failed to open /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/theme_class.tmp to set project id.: No such file or directory
+12-20 18:49:44.857  1412  1660 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/theme_class.tmp
+12-20 18:49:44.857  1412  1660 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/theme_class.tmp
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.lambda$onFileCreatedForFuse$16(MediaProvider.java:1968)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.$r8$lambda$2xymPekDQJh5Kd8JDQRtxlL1z1s(MediaProvider.java:0)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda13.run(R8$$SyntheticClass:0)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.857  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.889  2288  2311 W com.artcraft.vectorcraft: vectorcraft_ui_egui::app: POPPIN rotation probe: screen [10000.0 10000.0], ui scale 1, views []
+12-20 18:49:44.908  1038  1079 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=2 removedPackages=[] removedComponents=[{com.android.inputmethod.latin/com.android.inputmethod.latin.setup.SetupActivity}]]
+12-20 18:49:44.919  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:44.920  1412  1841 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.920  1412  1841 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 18:49:44.920  1412  1841 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 18:49:44.920  1412  1841 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 18:49:44.929  1412  1660 E StorageManager: Failed to open /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp to set project id.: No such file or directory
+12-20 18:49:44.930  1412  1660 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.930  1412  1660 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.lambda$onFileCreatedForFuse$16(MediaProvider.java:1968)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.$r8$lambda$2xymPekDQJh5Kd8JDQRtxlL1z1s(MediaProvider.java:0)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda13.run(R8$$SyntheticClass:0)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.930  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:44.930  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onInsert$0(MediaProvider.java:916)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$fpXVCCb4tNgN0rBFXazZWCUznbc(MediaProvider.java:0)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.930  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.932  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:44.932  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:44.932  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:44.957   504   525 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-20 18:49:44.958   504   525 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=0, duration=4383, is_ringtone=0, album_artist=null, resolution=null, orientation=null, artist=Unknown, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1702767290, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=1, bitrate=96000, cd_track_number=null, xmp=[], year=null, _data=/product/media/audio/notifications/Vega.ogg, _size=29310, album=notifications, genre=null, is_alarm=0, title=Vega, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForLastInsertedRowId(Native Method)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.executeForLastInsertedRowId(SQLiteConnection.java:961)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteSession.executeForLastInsertedRowId(SQLiteSession.java:790)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteStatement.executeInsert(SQLiteStatement.java:89)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.DatabaseUtils.executeInsert(DatabaseUtils.java:488)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:611)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1(SQLiteQueryBuilder.java:575)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$z6PmNgi8nEawad46M5nyYc14aRM(SQLiteQueryBuilder.java:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda4.apply(R8$$SyntheticClass:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:574)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$20(MediaProvider.java:4846)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.$r8$lambda$A8_bSAcDGkyGiCcvRo57xoMQkf8(MediaProvider.java:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda39.apply(R8$$SyntheticClass:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertAllowingUpsert(MediaProvider.java:4836)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertFile(MediaProvider.java:4818)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertInternal(MediaProvider.java:5287)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insert(MediaProvider.java:4980)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProviderOperation.applyInternal(ContentProviderOperation.java:375)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProviderOperation.apply(ContentProviderOperation.java:347)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2653)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:5339)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2644)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2246)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:957)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.maybeApplyPending(ModernMediaScanner.java:947)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:853)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:338)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:454)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:417)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:406)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:252)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1939)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:204)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:172)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:95)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: Failed to apply ContentProviderOperation(type=insert uri=content://media/internal/file values={instance_id=null, compilation=null, disc_number=null, duration=1000, is_ringtone=0, album_artist=null, resolution=null, orientation=null, artist=pdx, author=null, height=null, is_drm=0, is_audiobook=0, date_modified=1702767290, writer=null, composer=null, _modifier=3, is_recording=0, datetaken=null, mime_type=audio/ogg, is_notification=1, bitrate=80000, cd_track_number=2dB214a, xmp=[], year=null, _data=/product/media/audio/notifications/arcturus.ogg, _size=7908, album=notifications, genre=null, is_alarm=0, title=Arcturus, track=null, width=null, is_music=0, document_id=null, is_podcast=0, capture_framerate=null, num_tracks=1, original_document_id=null, media_type=2} exceptionAllowed)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForLastInsertedRowId(Native Method)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteConnection.executeForLastInsertedRowId(SQLiteConnection.java:961)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteSession.executeForLastInsertedRowId(SQLiteSession.java:790)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.database.sqlite.SQLiteStatement.executeInsert(SQLiteStatement.java:89)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.DatabaseUtils.executeInsert(DatabaseUtils.java:488)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:611)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$insert$1(SQLiteQueryBuilder.java:575)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$z6PmNgi8nEawad46M5nyYc14aRM(SQLiteQueryBuilder.java:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda4.apply(R8$$SyntheticClass:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.util.SQLiteQueryBuilder.insert(SQLiteQueryBuilder.java:574)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.lambda$insertAllowingUpsert$20(MediaProvider.java:4846)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.$r8$lambda$A8_bSAcDGkyGiCcvRo57xoMQkf8(MediaProvider.java:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda39.apply(R8$$SyntheticClass:0)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertAllowingUpsert(MediaProvider.java:4836)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertFile(MediaProvider.java:4818)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insertInternal(MediaProvider.java:5287)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.insert(MediaProvider.java:4980)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProviderOperation.applyInternal(ContentProviderOperation.java:375)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProviderOperation.apply(ContentProviderOperation.java:347)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2653)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:5339)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2644)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2246)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:957)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.maybeApplyPending(ModernMediaScanner.java:947)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:853)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:338)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:454)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.runInternal(ModernMediaScanner.java:417)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:406)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:252)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1939)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:204)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:172)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:95)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:396)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:387)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-20 18:49:44.991  1412  1877 W ModernMediaScanner: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 18:49:44.999  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-cjk (U+4E2D) to 5 families that lacked it
+12-20 18:49:45.000  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-hangul (U+AC00) to 5 families that lacked it
+12-20 18:49:45.012  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-emoji (U+1F600) to 5 families that lacked it
+12-20 18:49:45.012  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-arabic (U+0627) to 5 families that lacked it
+12-20 18:49:45.012  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-hebrew (U+05D0) to 5 families that lacked it
+12-20 18:49:45.013  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-devanagari (U+0915) to 5 families that lacked it
+12-20 18:49:45.014  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-bengali (U+0995) to 5 families that lacked it
+12-20 18:49:45.014  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-tamil (U+0B95) to 5 families that lacked it
+12-20 18:49:45.015  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-telugu (U+0C15) to 5 families that lacked it
+12-20 18:49:45.016  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-kannada (U+0C95) to 5 families that lacked it
+12-20 18:49:45.016  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-malayalam (U+0D15) to 5 families that lacked it
+12-20 18:49:45.017  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-gujarati (U+0A95) to 5 families that lacked it
+12-20 18:49:45.017  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-gurmukhi (U+0A15) to 5 families that lacked it
+12-20 18:49:45.017  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-oriya (U+0B15) to 5 families that lacked it
+12-20 18:49:45.019  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-sinhala (U+0D9A) to 5 families that lacked it
+12-20 18:49:45.019  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-thai (U+0E01) to 5 families that lacked it
+12-20 18:49:45.019  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-lao (U+0E81) to 5 families that lacked it
+12-20 18:49:45.020  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-khmer (U+1780) to 5 families that lacked it
+12-20 18:49:45.020  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-myanmar
+12-20 18:49:45.021  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-ethiopic
+12-20 18:49:45.021  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-georgian
+12-20 18:49:45.021  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-armenian
+12-20 18:49:45.028  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-cyrillic (U+0414) to 5 families that lacked it
+12-20 18:49:45.029  2288  2311 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-symbols
+12-20 18:49:45.063  1412  1877 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 225 items in 3379ms, 221 inserts 4 updates 0 deletes
+12-20 18:49:45.066   504  2335 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 1000; state: ENABLED
+12-20 18:49:45.068  1412  1877 W MediaProvider: Didn't find any volume for getVolume(/product/media/audio/ringtones/Ring_Synth_04.ogg)
+12-20 18:49:45.068  1412  1877 I MediaProvider: Open with lower FS for /product/media/audio/ringtones/Ring_Synth_04.ogg. Uid: 10120
+12-20 18:49:45.072  1412  1877 W MediaProvider: Didn't find any volume for getVolume(/product/media/audio/notifications/pixiedust.ogg)
+12-20 18:49:45.072  1412  1877 I MediaProvider: Open with lower FS for /product/media/audio/notifications/pixiedust.ogg. Uid: 10120
+12-20 18:49:45.076  1412  1877 W MediaProvider: Didn't find any volume for getVolume(/product/media/audio/alarms/Alarm_Classic.ogg)
+12-20 18:49:45.076  1412  1877 I MediaProvider: Open with lower FS for /product/media/audio/alarms/Alarm_Classic.ogg. Uid: 10120
+12-20 18:49:45.080  1412  1877 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:45.086  1412  1877 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:45.091  1412  1877 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:45.094  1412  1877 I MediaProvider: Scanned external_primary due to REASON_MOUNTED, found 25 items in 17ms, 3 inserts 5 updates 0 deletes
+12-20 18:49:45.095  1412  1877 I MediaProvider: End Intent { act=com.android.providers.media.action.SCAN_VOLUME (has extras) }
+12-20 18:49:45.095  1412  1877 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///... flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-20 18:49:45.095  1412  1877 I MediaProvider: Volume MediaVolume name: [external_primary] id: [emulated;0] user: [UserHandle{0}] path: [/storage/emulated/0] externallyManaged: [false] mPublicVolume: [false] already attached
+12-20 18:49:45.095  1412  1877 I MediaProvider: End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///... flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-20 18:49:45.096   504   777 D CompatibilityChangeReporter: Compat change id reported: 261072174; UID 1000; state: ENABLED
+12-20 18:49:45.096   504   777 D OomAdjuster: Not killing cached processes
+12-20 18:49:45.449   798   798 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.466   995  1011 W System  : A resource failed to call AbstractCursor.close. 
+12-20 18:49:45.578  2230  2230 I AidlLazyServiceRegistrar: Process has 1 (of 1 available) client(s) in use after notification android.hardware.drm.IDrmFactory/clearkey has clients: 1
+12-20 18:49:45.769     0     0 I servicemanager: Notifying android.hardware.drm.IDrmFactory/clearkey they do (previously: don't) have clients when service is guaranteed to be in use
+12-20 18:49:45.773     0     0 I servicemanager: Notifying android.hardware.drm.IDrmFactory/clearkey they don't (previously: do) have clients when we now have no record of a client
+12-20 18:49:45.582  2230  2230 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification android.hardware.drm.IDrmFactory/clearkey has clients: 0
+12-20 18:49:45.582  2230  2230 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-20 18:49:45.777     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
+12-20 18:49:45.585  2259  2263 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
+12-20 18:49:45.585  2259  2263 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-20 18:49:45.781     0     0 I servicemanager: Unregistering android.hardware.drm.IDrmFactory/clearkey
+12-20 18:49:45.783     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-20 18:49:45.590  2230  2230 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-20 18:49:45.785     0     0 I servicemanager: Unregistering artd
+12-20 18:49:45.786     0     0 I init    : Service 'vendor.drm-clearkey-service' (pid 2230) exited with status 0 oneshot service took 2.889000 seconds in background
+12-20 18:49:45.790     0     0 I init    : Sending signal 9 to service 'vendor.drm-clearkey-service' (pid 2230) process group...
+12-20 18:49:45.792     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
+12-20 18:49:45.795     0     0 I libprocessgroup: Successfully killed process cgroup uid 1013 pid 2230 in 2ms
+12-20 18:49:45.602  2259  2263 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-20 18:49:45.800     0     0 I init    : Service 'artd' (pid 2259) exited with status 0 oneshot service took 2.158000 seconds in background
+12-20 18:49:45.803     0     0 I init    : Sending signal 9 to service 'artd' (pid 2259) process group...
+12-20 18:49:45.806     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 2259 in 0ms
+12-20 18:49:45.740  2288  2311 W com.artcraft.vectorcraft: vectorcraft_ui_egui::app: POPPIN rotation probe: screen [1080.0 2316.0], ui scale 1, views []
+12-20 18:49:45.959   970   970 D AvrcpBrowsablePlayerConnector: Received a message: msg.what=2
+12-20 18:49:45.959   970   970 V AvrcpBrowsablePlayerConnector: Timed out waiting for players
+12-20 18:49:45.959   970   970 I AvrcpBrowsablePlayerConnector: Successfully connected to 0 browsable players.
+12-20 18:49:45.959   970   970 I MediaPlayerList: init: Browsable Player list size is 0
+12-20 18:49:45.976   504   577 W BroadcastLoopers: Found previously unknown looper Thread[appscheduling.default,5,main]
+12-20 18:49:46.265   504   533 I ActivityManager: reportOnUserCompletedEvent(0): stored=10, eligible=111
+12-20 18:49:46.265   504   533 D SystemServerTimingAsync: ssm.CompletedEventUser-0
+12-20 18:49:46.265   504   533 I SystemServiceManager: Calling onCompletedEventUser 0
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.FileIntegrityService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.FileIntegrityService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.DeviceIdentifiersPolicyService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.DeviceIdentifiersPolicyService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.uri.UriGrantsManagerService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.uri.UriGrantsManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.powerstats.PowerStatsService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.powerstats.PowerStatsService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.permission.access.AccessCheckingService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.permission.access.AccessCheckingService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.am.ActivityManagerService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.am.ActivityManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.DataLoaderManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.DataLoaderManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.power.PowerManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.power.PowerManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.power.ThermalManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.power.ThermalManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.power.hint.HintManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.power.hint.HintManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.recoverysystem.RecoverySystemService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.recoverysystem.RecoverySystemService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.lights.LightsService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.lights.LightsService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.display.DisplayManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.display.DisplayManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.verify.domain.DomainVerificationService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.verify.domain.DomainVerificationService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.PackageInstallerService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.PackageInstallerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.UserManagerService$LifeCycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.UserManagerService$LifeCycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.om.OverlayManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.resources.ResourcesManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.resources.ResourcesManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sensorprivacy.SensorPrivacyService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sensorprivacy.SensorPrivacyService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sensors.SensorService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sensors.SensorService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.SystemConfigService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.SystemConfigService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.BatteryService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.BatteryService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.UsageStatsService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.CachedDeviceStateService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.CachedDeviceStateService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.BinderCallsStatsService$LifeCycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.BinderCallsStatsService$LifeCycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.LooperStatsService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.LooperStatsService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.rollback.RollbackManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.rollback.RollbackManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.NativeTombstoneManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.NativeTombstoneManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.BugreportManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.os.BugreportManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.gpu.GpuService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.gpu.GpuService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.rkp.RemoteProvisioningService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.rkp.RemoteProvisioningService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.cpu.CpuMonitorService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.cpu.CpuMonitorService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.KeyChainSystemService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.KeyChainSystemService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.BinaryTransparencyService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.BinaryTransparencyService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.telecom.TelecomLoaderService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.telecom.TelecomLoaderService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.accounts.AccountManagerService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.accounts.AccountManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.content.ContentService$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.content.ContentService$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.deviceconfig.DeviceConfigInit$Lifecycle
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.deviceconfig.DeviceConfigInit$Lifecycle took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.DropBoxManagerService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.DropBoxManagerService took to complete: 0ms
+12-20 18:49:46.266   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.role.RoleService
+12-20 18:49:46.266   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.role.RoleService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.vibrator.VibratorManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.vibrator.VibratorManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.tare.InternalResourceService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.tare.InternalResourceService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.alarm.AlarmManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.alarm.AlarmManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.devicestate.DeviceStateManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.devicestate.DeviceStateManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.camera.CameraServiceProxy
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.camera.CameraServiceProxy took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.bluetooth.BluetoothService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.bluetooth.BluetoothService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.connectivity.IpConnectivityMetrics
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.connectivity.IpConnectivityMetrics took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.net.watchlist.NetworkWatchlistService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.net.watchlist.NetworkWatchlistService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.PinnerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.PinnerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.integrity.AppIntegrityManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.integrity.AppIntegrityManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.logcat.LogcatManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.logcat.LogcatManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.inputmethod.InputMethodManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.inputmethod.InputMethodManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.accessibility.AccessibilityManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.accessibility.AccessibilityManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.StorageManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.StorageManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.StorageStatsService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usage.StorageStatsService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.UiModeManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.UiModeManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.locales.LocaleManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.locales.LocaleManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.grammaticalinflection.GrammaticalInflectionService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.grammaticalinflection.GrammaticalInflectionService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.apphibernation.AppHibernationService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.apphibernation.AppHibernationService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.locksettings.LockSettingsService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.locksettings.LockSettingsService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.testharness.TestHarnessModeService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.testharness.TestHarnessModeService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.DeviceIdleController
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.DeviceIdleController took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.devicepolicy.DevicePolicyManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.devicepolicy.DevicePolicyManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.texttospeech.TextToSpeechManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.texttospeech.TextToSpeechManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.ambientcontext.AmbientContextManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.ambientcontext.AmbientContextManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wearable.WearableSensingManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wearable.WearableSensingManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.speech.SpeechRecognitionManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.speech.SpeechRecognitionManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.searchui.SearchUiManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.searchui.SearchUiManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.smartspace.SmartspaceManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.smartspace.SmartspaceManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.textservices.TextServicesManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.textservices.TextServicesManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.textclassifier.TextClassificationManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.textclassifier.TextClassificationManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.NetworkScoreService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.NetworkScoreService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.NetworkStatsServiceInitializer
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.NetworkStatsServiceInitializer took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wifi.WifiService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wifi.WifiService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wifi.scanner.WifiScanningService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wifi.scanner.WifiScanningService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wifi.p2p.WifiP2pService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wifi.p2p.WifiP2pService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.ConnectivityServiceInitializer
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.ConnectivityServiceInitializer took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.notification.NotificationManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.notification.NotificationManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.storage.DeviceStorageMonitorService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.storage.DeviceStorageMonitorService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.timedetector.TimeDetectorService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.timedetector.TimeDetectorService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.location.LocationManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.location.LocationManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.timezonedetector.TimeZoneDetectorService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.timezonedetector.TimeZoneDetectorService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.location.altitude.AltitudeService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.location.altitude.AltitudeService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.timezonedetector.location.LocationTimeZoneManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.timezonedetector.location.LocationTimeZoneManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.search.SearchManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.search.SearchManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wallpaper.WallpaperManagerService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wallpaper.WallpaperManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wallpapereffectsgeneration.WallpaperEffectsGenerationManagerService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wallpapereffectsgeneration.WallpaperEffectsGenerationManagerService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.audio.AudioService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.audio.AudioService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.soundtrigger_middleware.SoundTriggerMiddlewareService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.DockObserver
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.DockObserver took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.midi.MidiService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.midi.MidiService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.adb.AdbService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.adb.AdbService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usb.UsbService$Lifecycle
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.usb.UsbService$Lifecycle took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.twilight.TwilightService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.twilight.TwilightService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.display.color.ColorDisplayService
+12-20 18:49:46.267   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.display.color.ColorDisplayService took to complete: 0ms
+12-20 18:49:46.267   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.job.JobSchedulerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.job.JobSchedulerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.soundtrigger.SoundTriggerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.soundtrigger.SoundTriggerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.trust.TrustManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.trust.TrustManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.backup.BackupManagerService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.backup.BackupManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appwidget.AppWidgetService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appwidget.AppWidgetService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.voiceinteraction.VoiceInteractionManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.voiceinteraction.VoiceInteractionManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.GestureLauncherService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.GestureLauncherService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.SensorNotificationService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.SensorNotificationService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.emergency.EmergencyAffordanceService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.emergency.EmergencyAffordanceService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.blob.BlobStoreManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.blob.BlobStoreManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.dreams.DreamManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.dreams.DreamManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.print.PrintManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.print.PrintManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.AttestationVerificationManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.security.AttestationVerificationManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.companion.CompanionDeviceManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.companion.CompanionDeviceManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.companion.virtual.VirtualDeviceManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.companion.virtual.VirtualDeviceManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.restrictions.RestrictionsManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.restrictions.RestrictionsManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.MediaSessionService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.MediaSessionService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.MediaResourceMonitorService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.MediaResourceMonitorService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.sensors.face.FaceService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.sensors.face.FaceService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.sensors.fingerprint.FingerprintService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.sensors.fingerprint.FingerprintService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.BiometricService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.BiometricService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.AuthService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.biometrics.AuthService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.ShortcutService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.ShortcutService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.LauncherAppsService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.LauncherAppsService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.CrossProfileAppsService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.CrossProfileAppsService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.people.PeopleService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.people.PeopleService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.metrics.MediaMetricsManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.metrics.MediaMetricsManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.BackgroundInstallControlService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.BackgroundInstallControlService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.projection.MediaProjectionManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.projection.MediaProjectionManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.slice.SliceManagerService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.slice.SliceManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.stats.StatsCompanion$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.stats.StatsCompanion$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.scheduling.RebootReadinessManagerService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.scheduling.RebootReadinessManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.stats.pull.StatsPullAtomService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.stats.pull.StatsPullAtomService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.stats.bootstrap.StatsBootstrapAtomService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.stats.bootstrap.StatsBootstrapAtomService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.incident.IncidentCompanionService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.incident.IncidentCompanionService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sdksandbox.SdkSandboxManagerService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.sdksandbox.SdkSandboxManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.adservices.AdServicesManagerService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.adservices.AdServicesManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.ondevicepersonalization.OnDevicePersonalizationSystemService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.ondevicepersonalization.OnDevicePersonalizationSystemService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.MmsServiceBroker
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.MmsServiceBroker took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.autofill.AutofillManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.autofill.AutofillManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.credentials.CredentialManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.credentials.CredentialManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.selectiontoolbar.SelectionToolbarManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.selectiontoolbar.SelectionToolbarManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.clipboard.ClipboardService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.clipboard.ClipboardService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appbinding.AppBindingService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appbinding.AppBindingService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.tracing.TracingServiceProxy
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.tracing.TracingServiceProxy took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.policy.PermissionPolicyService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.policy.PermissionPolicyService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.StagingManager$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.StagingManager$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.app.GameManagerService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.app.GameManagerService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.safetycenter.SafetyCenterService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.safetycenter.SafetyCenterService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appsearch.AppSearchModule$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.appsearch.AppSearchModule$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.MediaCommunicationService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.media.MediaCommunicationService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.compat.overrides.AppCompatOverridesService$Lifecycle
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.compat.overrides.AppCompatOverridesService$Lifecycle took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.healthconnect.HealthConnectManagerService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.healthconnect.HealthConnectManagerService took to complete: 0ms
+12-20 18:49:46.268   504  2371 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.devicelock.DeviceLockService
+12-20 18:49:46.268   504  2371 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.devicelock.DeviceLockService took to complete: 0ms
+12-20 18:49:46.269   504  2372 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.Installer
+12-20 18:49:46.269   504  2372 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.pm.Installer took to complete: 0ms
+12-20 18:49:46.269   504   533 V SystemServerTimingAsync: ssm.CompletedEventUser-0 took to complete: 4ms
+12-20 18:49:46.434   504  2335 D WifiNl80211Manager: Scan result ready event
+12-20 18:49:46.434   504  2335 D WifiNative: Scan result ready event
+12-20 18:49:46.722  1679  1679 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10061; state: ENABLED
+12-20 18:49:46.723  1679  1679 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10061; state: ENABLED
+12-20 18:49:46.723   504  2335 D CompatibilityChangeReporter: Compat change id reported: 253665015; UID 10061; state: ENABLED
+12-20 18:49:46.723   504  2335 D CompatibilityChangeReporter: Compat change id reported: 194532703; UID 10061; state: ENABLED
+12-20 18:49:46.885   504  1907 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-20 18:49:47.708   970   970 D AvrcpBrowsablePlayerConnector: Received a message: msg.what=2
+12-20 18:49:47.708   970   970 V AvrcpBrowsablePlayerConnector: Timed out waiting for players
+12-20 18:49:47.708   970   970 I AvrcpBrowsablePlayerConnector: Successfully connected to 0 browsable players.
+12-20 18:49:47.708   970   970 I MediaPlayerList: init: Browsable Player list size is 0
+12-20 18:49:48.452   798   798 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 18:49:48.763   504   584 D ActivityManager: freezing 1435 com.android.sdksetup
+12-20 18:49:48.797   504   584 D ActivityManager: freezing 1443 com.android.music
+12-20 18:49:48.848  2377  2377 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 18:49:48.848  2377  2377 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 18:49:48.849   389   610 W ServiceManagerCppClient: Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=2377
+12-20 18:49:48.849   389   610 D PermissionCache: checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (207 us)
+12-20 18:49:48.894   137   137 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 18:49:48.894  2377  2378 I Gralloc4: mapper 4.x is not supported
+12-20 18:49:49.086     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 18:49:49.067  1412  1841 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:49.071  1412  1844 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:49.071  1412  1844 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 18:49:49.071  1412  1844 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 18:49:49.073  1412  1844 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 18:49:49.085  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:49.085  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:49.085  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:49.245  2288  2311 D EGL_emulation: app_time_stats: avg=586.21ms min=156.46ms max=2654.81ms count=6
+12-20 18:49:49.369   323  2388 I resolv  : GetAddrInfoHandler::run: {101 101 101 983141 10141 0}
+12-20 18:49:49.373   323  2390 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-20 18:49:49.373   323  2389 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-20 18:49:49.383   323  2390 I resolv  : res_nsend: used send_dg 48 terrno: 0
+12-20 18:49:49.383   323  2390 I resolv  : doQuery: rcode=0, ancount=1, return value=48
+12-20 18:49:49.383   323  2389 I resolv  : res_nsend: used send_dg 97 terrno: 0
+12-20 18:49:49.383   323  2389 I resolv  : doQuery: rcode=0, ancount=0, return value=97
+12-20 18:49:49.384  2288  2387 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
+12-20 18:49:49.525  1005  1005 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.android.settings>
+12-20 18:49:49.618  1495  1495 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10073; state: ENABLED
+12-20 18:49:49.618  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 18:49:49.637  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-20 18:49:49.877  1005  1005 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.android.settings>
+12-20 18:49:50.073  2288  2387 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10141; state: ENABLED
+12-20 18:49:50.328  2288  2399 D ProfileInstaller: Installing profile for com.artcraft.vectorcraft
+12-20 18:49:50.777   504   584 D ActivityManager: freezing 1784 com.android.carrierconfig
+12-20 18:49:50.970  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 18:49:51.087  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 18:49:51.087  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 18:49:51.105  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 18:49:51.110  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 18:49:51.210  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-20 18:49:51.276   504   584 D ActivityManager: freezing 1787 com.android.quicksearchbox
+12-20 18:49:51.456   798   798 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 18:49:51.611   950  1103 D DhcpClient: Received packet: 02:15:b2:00:00:00 OFFER, ip /10.0.2.16, mask /255.255.255.0, DNS servers: /10.0.2.3 , gateways [/10.0.2.2], lease time 86400, domain null
+12-20 18:49:51.611   950  1103 D DhcpClient: Received packet: 02:15:b2:00:00:00 ACK: your new IP /10.0.2.16, netmask /255.255.255.0, gateways [/10.0.2.2] DNS servers: /10.0.2.3 , lease time 86400
+12-20 18:49:51.942   504   584 D ActivityManager: freezing 1625 com.android.printspooler
+12-20 18:49:52.203   504   584 D ActivityManager: freezing 1264 com.android.cellbroadcastreceiver
+12-20 18:49:52.309  2427  2427 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 18:49:52.309  2427  2427 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 18:49:52.322   137   137 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 18:49:52.322  2427  2428 I Gralloc4: mapper 4.x is not supported
+12-20 18:49:52.515     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 18:49:52.478  1412  1844 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:52.480  1412  2363 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:52.480  1412  2363 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 18:49:52.480  1412  2363 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 18:49:52.480  1412  2363 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 18:49:52.486  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:52.486  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:52.486  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:52.506   504   584 D ActivityManager: freezing 2173 com.android.carrierdefaultapp
+12-20 18:49:52.656  2288  2311 D EGL_emulation: app_time_stats: avg=568.45ms min=171.47ms max=2476.53ms count=6
+12-20 18:49:53.384   798   798 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-20 18:49:54.304   155   911 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-20 18:49:54.870     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 441) process group...
+12-20 18:49:54.677   504   517 W OverlayManager: service 'idmap' died
+12-20 18:49:54.877     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 441 in 5ms
+12-20 18:49:54.878     0     0 I init    : Control message: Processed ctl.stop for 'idmap2d' from pid: 504 (system_server)
+12-20 18:49:54.688  1412  2363 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 18:49:54.880     0     0 I init    : Service 'idmap2d' (pid 441) received signal 9
+12-20 18:49:54.691  1412  2367 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 18:49:54.691  1412  2367 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 18:49:54.691  1412  2367 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 18:49:54.692  1412  2367 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 18:49:54.694  1412  1660 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000022
+12-20 18:49:54.694  1412  1660 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000022
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 18:49:54.694  1412  1660 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 18:49:54.743   504   785 D OomAdjuster: Not killing cached processes
+12-20 18:49:54.789   388   394 W GpuWork : Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
+12-20 18:49:54.855  2288  2311 D EGL_emulation: app_time_stats: avg=549.69ms min=186.48ms max=1619.82ms count=4
+12-20 18:49:54.913   504   525 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-20 18:49:55.097  1495  1495 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-20 18:49:55.635   504   584 D ActivityManager: freezing 1742 com.android.externalstorage
+12-20 18:49:55.918  2446  2446 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 18:49:55.918  2446  2446 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 18:49:55.927   137   137 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 18:49:55.928  2446  2447 I Gralloc4: mapper 4.x is not supported
+12-20 18:49:56.120     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 18:49:56.234  2288  2311 D EGL_emulation: app_time_stats: avg=229.80ms min=156.91ms max=520.37ms count=6
+12-20 18:49:56.720  1005  1021 W ndroid.settings: Cleared Reference was only reachable from finalizer (only reported once)
+12-20 18:49:56.990  1345  1367 W putmethod.latin: Cleared Reference was only reachable from finalizer (only reported once)
+12-20 18:49:57.300  1038  1049 W droid.launcher3: Cleared Reference was only reachable from finalizer (only reported once)
+12-20 18:49:57.333   504  1204 D WifiNl80211Manager: Scan result ready event
+12-20 18:49:57.333   504  1204 D WifiNative: Scan result ready event
+12-20 18:49:57.462   798   798 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 18:49:57.639   504   768 I SdkSandboxManager: Reconciling sdk data package directories for 0
+12-20 18:49:58.304  2455  2455 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 18:49:58.304  2455  2455 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 18:49:58.317   137   137 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 18:49:58.507     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 18:49:58.317  2455  2456 I Gralloc4: mapper 4.x is not supported
