@@ -95,74 +95,9 @@ jobs:
           target: default
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1080x2400
           script: |
-            set -euo pipefail
-            adb wait-for-device
-            # The boot is complete when this property flips, not when adb answers.
-            timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 2; done'
-            # His screen: 1080 x 2400 at density 352, and no font scaling on top of the app's own.
-            adb shell wm size 1080x2400
-            adb shell wm density 352
-            adb shell settings put system font_scale 1.0
-            adb shell settings put secure immersive_mode_confirmations confirmed
-            adb shell wm size || true
-            adb shell wm density || true
-
-            adb install -r -g "${{ steps.apk.outputs.apk }}"
-            # First launch opens the system "All files access" page instead of the editor: the app
-            # asks for MANAGE_EXTERNAL_STORAGE and Android takes it there. Grant the app op from
-            # the shell before starting, so the app draws its own UI instead of Settings.
-            adb shell appops set com.artcraft.vectorcraft MANAGE_EXTERNAL_STORAGE allow || true
-            adb logcat -c
-            adb shell am start -W -n com.artcraft.vectorcraft/.VectorCraftActivity
-
-            # Wait for the app's own window, not a fixed sleep: the first frame comes after the
-            # fonts and the theme load, and a settings page can still be on top. If the app never
-            # takes focus the step fails here with what is actually focused, rather than uploading
-            # a photograph of Android Settings as if it were the app.
-            focus=""
-            for i in $(seq 1 30); do
-              focus="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" || true)"
-              case "$focus" in
-                *com.artcraft.vectorcraft*) break ;;
-                *) sleep 2 ;;
-              esac
-            done
-            echo "focus: $focus"
-            case "$focus" in
-              *com.artcraft.vectorcraft*) ;;
-              *) echo "::error::The app never took focus; focused window: $focus"; adb exec-out screencap -p > screenshots/0-what-was-on-screen.png; exit 1 ;;
-            esac
-            sleep 6
-            adb exec-out screencap -p > screenshots/1-start.png
-
-            # The bar's geometry, measured from the screen rather than assumed: the two rows sit at
-            # the bottom, so the action row (where More is) is about 190 px above the bottom edge and
-            # the modifier row about 55 px. More is the last cell, so it is near the right edge.
-            size="$(adb shell wm size | tr -d "\r" | tail -n1 | awk -F' ' '{print $NF}')"
-            W="${size%x*}"
-            H="${size#*x}"
-            echo "capture geometry: ${W}x${H}"
-
-            # The action row's last cell (More).
-            adb shell input tap $((W - 80)) $((H - 190))
-            sleep 3
-            adb exec-out screencap -p > screenshots/2-more-sheet.png
-
-            # Close the sheet, latch Ctrl (bottom row, reading start), then tap the canvas.
-            adb shell input keyevent KEYCODE_BACK
-            sleep 1
-            adb shell input tap 80 $((H - 55))
-            sleep 1
-            adb exec-out screencap -p > screenshots/3-ctrl-latched.png
-            adb shell input tap $((W / 2)) $((H / 2))
-            sleep 2
-            adb exec-out screencap -p > screenshots/4-ctrl-tap.png
-
-            adb logcat -d > screenshots/logcat.txt || true
-            adb shell wm size reset || true
-            adb shell wm density reset || true
+            bash "$GITHUB_WORKSPACE/.ci/visual-check.sh" "${{ steps.apk.outputs.apk }}" screenshots
 
       - name: Upload the screenshots
         if: always()
