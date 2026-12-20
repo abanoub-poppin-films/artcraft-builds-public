@@ -1,0 +1,42 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 552f5d1..3415ea5 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -41,14 +41,14 @@ pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
+ /// The shell slot the menu button and the document's name fill.
+ pub const TITLE_SLOT: &str = "vectorcraft.phone.title";
+ 
+-/// A finger's target, in dp: 48, the number the platform asks for.
++/// A finger's target in the bar's own units: 32, which is 48 dp.
+ ///
+-/// This is a dp, not a point that some scale turns into one. The bar's layer measures in egui
+-/// points and `pixels_per_point` is the device's own density scale (1.0 at 160 dpi, 2.2 at 352),
+-/// so one point is one dp on any screen and the number that means 48 dp is 48. What it replaced,
+-/// 34, carried a comment claiming a 1.5x phone scale that turned it into 51 dp; no such factor is
+-/// in play, and the capture that proved it ran at 160 dpi, where 34 measured 33 px, which is 33 dp.
+-pub const TARGET: f32 = 48.0;
++/// The bar's layer draws a unit at 1.5 dp - the adapter's phone scale on top of the device's
++/// density - so 32 units is 48 dp on any screen. The capture that settled it ran at 352 dpi with
++/// this constant at 48 and measured a 156 px face, which is 71 dp: one and a half times 48, exactly
++/// the factor this number divides back out. Two earlier values were wrong for two different
++/// reasons: 34 assumed the scale without measuring it, and 48 assumed there was no scale at all.
++pub const TARGET: f32 = 32.0;
+ 
+ /// The bar's actions, in the order they earn their place: the ones at the front stay on the bar when
+ /// the screen is too narrow for all of them, and the rest move into the More sheet. A phone has no
+@@ -239,10 +239,11 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize)
+         .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
+         .default_width(band)
+         .show(ctx, |ui| {
+-            // The sheet draws in its own layer, whose unit is a pixel rather than a point (the
+-            // capture measured a row asked for `TARGET` at 34 px, against 112 px for the same
+-            // number in the bar). The scale is read, not assumed.
+-            let row_h = TARGET * ui.ctx().pixels_per_point().max(1.0);
++            // The sheet draws in its own layer, and that layer draws a unit at one dp: no phone
++            // scale, unlike the bar. So the number here is the dp itself and 48 is 48. The capture
++            // that settled it asked for `TARGET * pixels_per_point` and got a 250 px row, 114 dp,
++            // four of which made the sheet taller than the screen and pushed its first row off it.
++            let row_h = 48.0;
+             // What the row could not hold, with the whole label: "Duplicate", not "Dup".
+             for (label, command) in ACTIONS.iter().copied().skip(shown) {
+                 let id = command_of(app, command);
