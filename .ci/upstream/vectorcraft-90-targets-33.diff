@@ -1,0 +1,25 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 3415ea5..02134cb 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -41,14 +41,15 @@ pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
+ /// The shell slot the menu button and the document's name fill.
+ pub const TITLE_SLOT: &str = "vectorcraft.phone.title";
+ 
+-/// A finger's target in the bar's own units: 32, which is 48 dp.
++/// A finger's target in the bar's own units: 33, which is 48.3 dp.
+ ///
+ /// The bar's layer draws a unit at 1.5 dp - the adapter's phone scale on top of the device's
+-/// density - so 32 units is 48 dp on any screen. The capture that settled it ran at 352 dpi with
++/// density - so 33 units is 48.3 dp on any screen. The capture that settled it ran at 352 dpi with
+ /// this constant at 48 and measured a 156 px face, which is 71 dp: one and a half times 48, exactly
+-/// the factor this number divides back out. Two earlier values were wrong for two different
+-/// reasons: 34 assumed the scale without measuring it, and 48 assumed there was no scale at all.
+-pub const TARGET: f32 = 32.0;
++/// the factor this number divides back out. 32 then measured 46.8 dp, so the factor is 1.463 and
++/// this is the smallest value that clears 48. Earlier values were wrong for two different reasons:
++/// 34 assumed the scale without measuring it, and 48 assumed there was no scale at all.
++pub const TARGET: f32 = 33.0;
+ 
+ /// The bar's actions, in the order they earn their place: the ones at the front stay on the bar when
+ /// the screen is too narrow for all of them, and the rest move into the More sheet. A phone has no
