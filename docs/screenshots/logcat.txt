@@ -1,596 +1,252 @@
 --------- beginning of main
-12-20 20:32:08.764   801   873 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
-12-20 20:32:08.765   801   873 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
-12-20 20:32:08.765   801   873 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
-12-20 20:32:08.765  1002  1302 D ImsResolver: maybeAddedImsService, packageName: com.artcraft.vectorcraft
-12-20 20:32:08.767   801   873 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
-12-20 20:32:08.767   801   873 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
-12-20 20:32:08.767   801   873 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
-12-20 20:32:08.768   801   873 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
-12-20 20:32:08.770   801   873 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
-12-20 20:32:08.770   801   873 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
-12-20 20:32:08.770   801   873 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-20 21:23:35.215  1509  1890 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 21:23:35.217  1509  1905 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 21:23:35.217  1509  1905 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 21:23:35.217  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 21:23:35.218  1509  1905 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 21:23:35.221  1509  1787 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
+12-20 21:23:35.221  1509  1787 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 21:23:35.221  1509  1787 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 21:23:35.345  1577  1577 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 21:23:35.417  1577  1577 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 21:23:35.443  1577  1577 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-20 21:23:35.450  2319  2347 D EGL_emulation: app_time_stats: avg=608.12ms min=184.98ms max=2640.61ms count=6
+12-20 21:23:35.518   387   394 W GpuWork : Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
+12-20 21:23:35.638  1577  1577 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 21:23:35.654  1577  1577 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 21:23:35.661  1577  1577 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
+12-20 21:23:35.667   324  2424 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
+12-20 21:23:35.668   324  2425 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-20 21:23:35.669   324  2426 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-20 21:23:35.673   324  2425 I resolv  : res_nsend: used send_dg 97 terrno: 0
+12-20 21:23:35.673   324  2425 I resolv  : doQuery: rcode=0, ancount=0, return value=97
+12-20 21:23:35.675   324  2426 I resolv  : res_nsend: used send_dg 48 terrno: 0
+12-20 21:23:35.676   324  2426 I resolv  : doQuery: rcode=0, ancount=1, return value=48
+12-20 21:23:35.676  2319  2418 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
 --------- beginning of system
-12-20 20:32:08.773   509   541 W PackageManager: Failed registering loading progress callback. Package is fully loaded.
-12-20 20:32:08.784   509   541 W VoiceInteractionManager: no available voice recognition services found for user 0
-12-20 20:32:08.790   509  1618 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10141; state: DISABLED
-12-20 20:32:08.791   509  1618 W ActivityTaskManager: callingPackage for (uid=2000, pid=2322) has no WPC
-12-20 20:32:08.791   509  1618 D CompatibilityChangeReporter: Compat change id reported: 244637991; UID 2000; state: ENABLED
-12-20 20:32:08.793   509  1618 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10141; state: DISABLED
-12-20 20:32:08.794   509  1618 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10141; state: DISABLED
-12-20 20:32:08.797  1037  1060 W droid.launcher3: Cleared Reference was only reachable from finalizer (only reported once)
-12-20 20:32:08.799   509  1618 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10141; state: ENABLED
-12-20 20:32:08.807   509  1618 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10141; state: DISABLED
-12-20 20:32:08.807   509  1618 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10141; state: DISABLED
-12-20 20:32:08.807   509  1618 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10141; state: ENABLED
-12-20 20:32:08.815   509  1618 V SplashScreenExceptionList: SplashScreen checking exception for package com.artcraft.vectorcraft (target sdk:35) -> false
-12-20 20:32:08.815   509  1618 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10141; state: ENABLED
-12-20 20:32:08.817   509  1618 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.artcraft.vectorcraft/.VectorCraftActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-20 20:32:08.822   509   533 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10141; state: DISABLED
-12-20 20:32:08.822   509   543 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10141; state: ENABLED
-12-20 20:32:08.823  1037  1037 D b/260135164: updateIconAlphaForHome - setIconsAlpha(0), isTaskbarPresent: true
-12-20 20:32:08.823  1037  1037 D b/260135164: updateIconAlphaForHome - setIconsAlpha(1), isTaskbarPresent: true
-12-20 20:32:08.828  1037  1037 D b/260135164: updateIconAlphaForHome - setIconsAlpha(0), isTaskbarPresent: true
-12-20 20:32:08.836   326   326 D Zygote  : Forked child process 2325
-12-20 20:32:08.837   509   541 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-20 20:32:08.839   801   849 V WindowManagerShell: Transition requested: android.os.BinderProxy@67f2f2a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.artcraft.vectorcraft/.VectorCraftActivity } baseActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} topActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} origActivity=null realActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} numActivities=1 lastActiveTime=32528 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@902111b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{cf9b2b8 com.artcraft.vectorcraft.VectorCraftActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-20 20:32:08.861   388   388 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
-12-20 20:32:08.872   509   543 I ActivityManager: Start proc 2325:com.artcraft.vectorcraft/u0a141 for next-top-activity {com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity}
-12-20 20:32:08.872   509   543 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
-12-20 20:32:08.893   801   871 D SplashScreenView: Build android.window.SplashScreenView{93188c9 V.E...... ......ID 0,0-0,0}
-12-20 20:32:08.893   801   871 D SplashScreenView: Icon: view: android.widget.ImageView{63aabce V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@6a81aef size: 160
-12-20 20:32:08.893   801   871 D SplashScreenView: Branding: view: android.view.View{1a279fc G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
-12-20 20:32:08.895   509   522 I system_server: Background concurrent copying GC freed 479188(21MB) AllocSpace objects, 50(1032KB) LOS objects, 50% free, 17MB/34MB, paused 39us,66us total 192.993ms
-12-20 20:32:08.896   509   543 W ActivityManager: Slow operation: 75ms so far, now at startProcess: done updating pids map
-12-20 20:32:08.906   509   585 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10141; state: ENABLED
-12-20 20:32:08.921   509   527 D CoreBackPreview: Window{b4e717e u0 Splash Screen com.artcraft.vectorcraft}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c560a9f, mPriority=0, mIsAnimationCallback=false}
-12-20 20:32:09.012   509   541 W VoiceInteractionManager: no available voice recognition services found for user 0
-12-20 20:32:09.020  1037  1493 D EGL_emulation: app_time_stats: avg=1425.56ms min=148.18ms max=2702.93ms count=2
-12-20 20:32:09.105  2325  2325 I aft.vectorcraft: Using CollectorTypeCC GC.
-12-20 20:32:09.106  2325  2325 W aft.vectorcraft: Unexpected CPU variant for x86: x86_64.
-12-20 20:32:09.106  2325  2325 W aft.vectorcraft: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
-12-20 20:32:09.115  2325  2325 E aft.vectorcraft: Not starting debugger since process cannot load the jdwp agent.
-12-20 20:32:09.126   801   849 V WindowManagerShell: onTransitionReady android.os.BinderProxy@67f2f2a: {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a83bc83} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xdde0c94 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@dd95e00} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xdd8a33d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
-12-20 20:32:09.126   801   849 V WindowManagerShell: Playing animation for (#6)android.os.BinderProxy@67f2f2a@0
-12-20 20:32:09.127   801   849 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@c9d57cd
-12-20 20:32:09.127   801   849 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@54d0882
-12-20 20:32:09.127   801   849 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@f06b93
-12-20 20:32:09.127   801   849 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@dd6c7d0
-12-20 20:32:09.127   509   530 V WindowManager: Sent Transition #6 createdAt=12-20 20:32:08.800 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.artcraft.vectorcraft/.VectorCraftActivity } baseActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} topActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} origActivity=null realActivity=ComponentInfo{com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity} numActivities=1 lastActiveTime=32528 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{3b8ae97 Task{4687a46 #8 type=standard I=com.artcraft.vectorcraft/.VectorCraftActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a9e8884 com.artcraft.vectorcraft.VectorCraftActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
-12-20 20:32:09.127   509   530 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
-12-20 20:32:09.127   509   530 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{3b8ae97 Task{4687a46 #8 type=standard I=com.artcraft.vectorcraft/.VectorCraftActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x91ab1bb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{d30886d Task{5d8e10c #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xed851df sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
-12-20 20:32:09.173   801   849 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
-12-20 20:32:09.173   801   849 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@34a3c9
-12-20 20:32:09.173   801   849 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@6c72ace
-12-20 20:32:09.173   801   849 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@b2c2def
-12-20 20:32:09.173   801   849 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a83bc83} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xdde0c94 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@dd95e00} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xdd8a33d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
-12-20 20:32:09.173   801   849 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@da890fc, appThread = android.app.IApplicationThread$Stub$Proxy@bdab385, debugName = QuickstepLaunchHome }}
-12-20 20:32:09.173   801   849 V WindowManagerShell:  Delegate animation for #6 to null
-12-20 20:32:09.173   801   849 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@caf25da
-12-20 20:32:09.173   801   849 V WindowManagerShell: start default transition animation, info = {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@a83bc83} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xdde0c94 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@dd95e00} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xdd8a33d sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
-12-20 20:32:09.174   801   849 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@8fa47e animAttr=0x13 type=OPEN isEntrance=false
-12-20 20:32:09.180   801   849 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@17d8a8a animAttr=0x12 type=OPEN isEntrance=true
-12-20 20:32:09.180   801   849 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@caf25da
-12-20 20:32:09.180   801   849 W Looper  : Slow dispatch took 54ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@504ed18 m=0
-12-20 20:32:09.217   801   861 W Looper  : Slow delivery took 36ms wmshell.anim h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@be67371 m=0
-12-20 20:32:09.228   801   861 W Looper  : Drained
-12-20 20:32:09.228   801   849 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#6)android.os.BinderProxy@67f2f2a@0
-12-20 20:32:09.372   509   573 W ActivityManager: Slow operation: 248ms so far, now at attachApplicationLocked: immediately before bindApplication
-12-20 20:32:09.373   509   530 V WindowManager: Finish Transition #6: created at 12-20 20:32:08.800 collect-started=0.027ms request-sent=16.586ms started=50.448ms ready=323.017ms sent=324.929ms finished=572.972ms
-12-20 20:32:09.377   801   849 V WindowManagerShell: Track 0 became idle
-12-20 20:32:09.377   801   849 V WindowManagerShell: All active transition animations finished
-12-20 20:32:09.377   801   849 W Looper  : Slow dispatch took 149ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda7@e9ccc73 m=0
-12-20 20:32:09.379   509   573 W ActivityManager: Slow operation: 256ms so far, now at attachApplicationLocked: immediately after bindApplication
-12-20 20:32:09.380   509   573 W ActivityManager: Slow operation: 257ms so far, now at attachApplicationLocked: after updateLruProcessLocked
-12-20 20:32:09.396   509   533 W system_server: Long monitor contention with owner binder:509_3 (573) at void com.android.server.am.ActivityManagerService.finishAttachApplicationInner(long, int, int)(ActivityManagerService.java:4940) waiters=0 in void com.android.server.am.ProcessRecord.setRunningRemoteAnimation(boolean) for 271ms
-12-20 20:32:09.396   509   542 W system_server: Long monitor contention with owner binder:509_3 (573) at void com.android.server.am.ActivityManagerService.finishAttachApplicationInner(long, int, int)(ActivityManagerService.java:4940) waiters=1 in void com.android.server.am.BroadcastQueueModernImpl.updateRunningList() for 205ms
-12-20 20:32:09.398   801   801 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
-12-20 20:32:09.402  2325  2325 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10141; state: ENABLED
-12-20 20:32:09.402  2325  2325 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10141; state: ENABLED
-12-20 20:32:09.409   801   801 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
-12-20 20:32:09.412   509   573 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10141; state: ENABLED
-12-20 20:32:09.415  2325  2325 D nativeloader: Configuring clns-6 for other apk /data/app/~~stQV76Y2dYNZWhmciLI9cQ==/com.artcraft.vectorcraft-H64OiHsOwMOypQKIoQvIeQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~stQV76Y2dYNZWhmciLI9cQ==/com.artcraft.vectorcraft-H64OiHsOwMOypQKIoQvIeQ==/lib/x86_64:/data/app/~~stQV76Y2dYNZWhmciLI9cQ==/com.artcraft.vectorcraft-H64OiHsOwMOypQKIoQvIeQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.artcraft.vectorcraft
-12-20 20:32:09.421  2325  2325 V GraphicsEnvironment: Currently set values for:
-12-20 20:32:09.421  2325  2325 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
-12-20 20:32:09.421  2325  2325 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
-12-20 20:32:09.421  2325  2325 V GraphicsEnvironment: ANGLE GameManagerService for com.artcraft.vectorcraft: false
-12-20 20:32:09.421  2325  2325 V GraphicsEnvironment: com.artcraft.vectorcraft is not listed in per-application setting
-12-20 20:32:09.421  2325  2325 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
-12-20 20:32:09.426   509   915 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10141. pid: 2325
-12-20 20:32:09.452  2325  2352 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
-12-20 20:32:09.454  2325  2352 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-20 20:32:09.476  2325  2325 I android-activity: Creating: Activity = 0x2b46, saved state size = 0
-12-20 20:32:09.478  2325  2352 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-20 20:32:09.479  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android: ARTCRAFT_VECTORCRAFT_SAF_BRIDGE_V1 ready; ARTCRAFT_VECTORCRAFT_ANDROID_SHELL_V2_MODIFIERS_FULLSCREEN; POPPIN_ANDROID_SHORTCUT_BAR_V1; ARTCRAFT_ANDROID_NATIVE_IME_V1
-12-20 20:32:09.482   509  1637 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10141; state: ENABLED
-12-20 20:32:09.482   509  1637 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10141; state: DISABLED
-12-20 20:32:09.485  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android: settings directory: /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config
-12-20 20:32:09.485  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: system locale is en-US
-12-20 20:32:09.500  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: font folders: /system/fonts, /product/fonts, /storage/emulated/0/Fonts, /sdcard/Fonts, /data/user/0/com.artcraft.vectorcraft/files/fontconfig/faces, 
-12-20 20:32:09.502  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android: VectorCraft app-private storage: /storage/emulated/0/Android/media/com.artcraft.vectorcraft
-12-20 20:32:09.502  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::gpu_fallback: Using OpenGL ES backend on Android (Vulkan AHardwareBuffer interop is unstable on several Adreno drivers)
-12-20 20:32:09.510  2325  2325 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10141; state: DISABLED
-12-20 20:32:09.514   509   915 D CoreBackPreview: Window{415d9aa u0 com.artcraft.vectorcraft/com.artcraft.vectorcraft.VectorCraftActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@756a138, mPriority=0, mIsAnimationCallback=false}
-12-20 20:32:09.517   388   780 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
-12-20 20:32:09.517   388   780 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (129 us)
-12-20 20:32:09.517   388   780 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
-12-20 20:32:09.517   388   780 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (38 us)
-12-20 20:32:09.517   388   780 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
-12-20 20:32:09.517   388   780 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (36 us)
-12-20 20:32:09.518  2325  2354 W com.artcraft.vectorcraft: eframe::native::file_storage: Saving disabled: Failed to find path to data_dir.
-12-20 20:32:09.524  2325  2354 I com.artcraft.vectorcraft: wgpu_hal::gles::egl: EGL says it can present to the window but not natively
-12-20 20:32:09.528   509   915 W ServiceManagerCppClient: Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10141 pid=0
-12-20 20:32:09.528   509   915 D PermissionCache: checking android.permission.ROTATE_SURFACE_FLINGER for uid=10141 => denied (35 us)
-12-20 20:32:09.528   509   915 W ServiceManagerCppClient: Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10141 pid=0
-12-20 20:32:09.528   509   915 D PermissionCache: checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10141 => denied (13 us)
-12-20 20:32:09.528   509   915 W ServiceManagerCppClient: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10141 pid=0
-12-20 20:32:09.528   509   915 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10141 => denied (11 us)
-12-20 20:32:09.534  1037  1081 I ImeTracker: com.android.launcher3:c4ee4100: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
-12-20 20:32:09.535   509   790 I ImeTracker: com.android.launcher3:c4ee4100: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-20 20:32:09.548   509   530 I ActivityTaskManager: Displayed com.artcraft.vectorcraft/.VectorCraftActivity for user 0: +755ms
-12-20 20:32:09.570   509  1618 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10141; state: ENABLED
-12-20 20:32:09.570   509  1618 I ImeTracker: com.artcraft.vectorcraft:70af212d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-12-20 20:32:09.570   509  1618 I ImeTracker: com.artcraft.vectorcraft:70af212d: onCancelled at PHASE_SERVER_SHOULD_HIDE
-12-20 20:32:09.573   801   868 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@85770b
-12-20 20:32:09.574   509  1618 D CoreBackPreview: Window{b4e717e u0 Splash Screen com.artcraft.vectorcraft EXITING}: Setting back callback null
-12-20 20:32:09.574   509  1618 W InputManager-JNI: Input channel object 'b4e717e Splash Screen com.artcraft.vectorcraft (client)' was disposed without first being removed with the input manager!
-12-20 20:32:09.592  2325  2354 W com.artcraft.vectorcraft: egui_wgpu: Software rasterizer detected - loss of performance expected. backend: Gl, device_type: Cpu, name: "Android Emulator OpenGL ES Translator (Google SwiftShader)", driver_info: "OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)", subgroup_size: 4..=128, transient_saves_memory: None, limit_bucket: None
-12-20 20:32:09.608   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-20 20:32:09.608  2325  2354 I Gralloc4: mapper 4.x is not supported
+12-20 21:23:35.960   504   588 D ActivityManager: freezing 1238 com.android.cellbroadcastreceiver
+12-20 21:23:36.374   504   588 D ActivityManager: freezing 2060 com.android.carrierdefaultapp
+12-20 21:23:36.433   504   588 D ActivityManager: freezing 1490 com.android.printspooler
+12-20 21:23:36.672  2319  2429 D ProfileInstaller: Installing profile for com.artcraft.vectorcraft
+12-20 21:23:36.685  2319  2418 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10141; state: ENABLED
+12-20 21:23:38.198   504  1969 W OverlayManager: service 'idmap' died
 --------- beginning of kernel
-12-20 20:32:09.787     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
-12-20 20:32:09.626  2325  2325 W android_main: type=1400 audit(0.0:16): avc:  denied  { read } for  name="memory.limit_in_bytes" dev="cgroup" ino=10 scontext=u:r:untrusted_app:s0:c141,c256,c512,c768 tcontext=u:object_r:cgroup:s0 tclass=file permissive=0 app=com.artcraft.vectorcraft
-12-20 20:32:09.638  2325  2354 W com.artcraft.vectorcraft: vectorcraft_text::font_folder: font folder not found (looked in /system/bin/fonts, /system/bin/../Resources/fonts, /system/bin/../share/vectorcraft/fonts); text uses the other fonts
-12-20 20:32:09.811     0     0 I logd    : start watching /data/system/packages.list ...
-12-20 20:32:09.817     0     0 I logd    : ReadPackageList, total packages: 149
-12-20 20:32:09.677   509  1618 D CompatibilityChangeReporter: Compat change id reported: 178209446; UID 10141; state: ENABLED
-12-20 20:32:09.679  1459  1777 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.679  1459  1777 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.680  1459  1777 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.680  1459  1777 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.685  1459  1778 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.690  1459  1698 E StorageManager: Failed to open /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/shell_layout.tmp to set project id.: No such file or directory
-12-20 20:32:09.690  1459  1698 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/shell_layout.tmp
-12-20 20:32:09.690  1459  1698 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/shell_layout.tmp
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.lambda$onFileCreatedForFuse$16(MediaProvider.java:1968)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.$r8$lambda$2xymPekDQJh5Kd8JDQRtxlL1z1s(MediaProvider.java:0)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$$ExternalSyntheticLambda13.run(R8$$SyntheticClass:0)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:09.690  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:09.697  1459  2145 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.699  1459  1777 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:09.699  1459  1777 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
-12-20 20:32:09.699  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
-12-20 20:32:09.700  1459  1777 I MediaProvider: Retrying database update after deleting conflicting entry
-12-20 20:32:09.703  1459  1698 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
-12-20 20:32:09.703  1459  1698 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:09.703  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:09.703  1459  1777 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.708  1459  1777 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.711  1459  1777 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:09.711  1459  1777 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
-12-20 20:32:09.711  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
-12-20 20:32:09.712  1459  1777 I MediaProvider: Retrying database update after deleting conflicting entry
-12-20 20:32:09.715  1459  1698 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
-12-20 20:32:09.715  1459  1698 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:09.715  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:09.715  1459  1777 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.719  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::mcp_http: MCP server listening on 127.0.0.1:27880
-12-20 20:32:09.720  1459  2145 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.720  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::mcp_http: MCP connection details written to /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/mcp.json
-12-20 20:32:09.753  2325  2354 W com.artcraft.vectorcraft: vectorcraft_ui_egui::app: POPPIN rotation probe: screen [10000.0 10000.0], ui scale 1, views []
-12-20 20:32:09.774  1459  2369 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:09.776  1459  1777 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:09.776  1459  1777 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
-12-20 20:32:09.776  1459  1777 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
-12-20 20:32:09.777  1459  1777 I MediaProvider: Retrying database update after deleting conflicting entry
-12-20 20:32:09.780  1459  1698 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
-12-20 20:32:09.780  1459  1698 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:09.780  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:09.833  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-cjk (U+4E2D) to 5 families that lacked it
-12-20 20:32:09.834  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-hangul (U+AC00) to 5 families that lacked it
-12-20 20:32:09.843  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-emoji (U+1F600) to 5 families that lacked it
-12-20 20:32:09.843  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-arabic (U+0627) to 5 families that lacked it
-12-20 20:32:09.844  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-hebrew (U+05D0) to 5 families that lacked it
-12-20 20:32:09.845  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-devanagari (U+0915) to 5 families that lacked it
-12-20 20:32:09.846  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-bengali (U+0995) to 5 families that lacked it
-12-20 20:32:09.847  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-tamil (U+0B95) to 5 families that lacked it
-12-20 20:32:09.848  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-telugu (U+0C15) to 5 families that lacked it
-12-20 20:32:09.848  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-kannada (U+0C95) to 5 families that lacked it
-12-20 20:32:09.849  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-malayalam (U+0D15) to 5 families that lacked it
-12-20 20:32:09.849  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-gujarati (U+0A95) to 5 families that lacked it
-12-20 20:32:09.849  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-gurmukhi (U+0A15) to 5 families that lacked it
-12-20 20:32:09.850  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-oriya (U+0B15) to 5 families that lacked it
-12-20 20:32:09.850  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-sinhala (U+0D9A) to 5 families that lacked it
-12-20 20:32:09.851  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-thai (U+0E01) to 5 families that lacked it
-12-20 20:32:09.851  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-lao (U+0E81) to 5 families that lacked it
-12-20 20:32:09.851  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-khmer (U+1780) to 5 families that lacked it
-12-20 20:32:09.851  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-myanmar
-12-20 20:32:09.851  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-ethiopic
-12-20 20:32:09.852  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-georgian
-12-20 20:32:09.852  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-armenian
-12-20 20:32:09.857  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: added system fallback font artcraft-cyrillic (U+0414) to 5 families that lacked it
-12-20 20:32:09.857  2325  2354 I com.artcraft.vectorcraft: vectorcraft_android::system_fonts: Android: no system font found for artcraft-symbols
-12-20 20:32:09.939   976   976 D AvrcpBrowsablePlayerConnector: Received a message: msg.what=2
-12-20 20:32:09.939   976   976 V AvrcpBrowsablePlayerConnector: Timed out waiting for players
-12-20 20:32:09.939   976   976 I AvrcpBrowsablePlayerConnector: Successfully connected to 0 browsable players.
-12-20 20:32:09.939   976   976 I MediaPlayerList: init: Browsable Player list size is 0
-12-20 20:32:10.023   801   801 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
-12-20 20:32:10.070   509   585 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10065; state: ENABLED
-12-20 20:32:10.613  2325  2354 W com.artcraft.vectorcraft: vectorcraft_ui_egui::app: POPPIN rotation probe: screen [1080.0 2316.0], ui scale 1, views []
-12-20 20:32:10.893   509   592 D ActivityManager: freezing 1513 com.android.music
-12-20 20:32:11.032   509   592 D ActivityManager: freezing 1514 com.android.sdksetup
-12-20 20:32:11.678  1490  1490 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10073; state: ENABLED
-12-20 20:32:11.679  1490  1490 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
-12-20 20:32:11.818   509  1817 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-12-20 20:32:11.853  2303  2303 I AidlLazyServiceRegistrar: Process has 0 (of 1 available) client(s) in use after notification artd has clients: 0
-12-20 20:32:11.853  2303  2303 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
-12-20 20:32:12.032     0     0 I servicemanager: Notifying artd they don't (previously: do) have clients when we now have no record of a client
-12-20 20:32:12.034     0     0 I servicemanager: Unregistering artd
-12-20 20:32:12.035     0     0 I BpBinder: onLastStrongRef automatically unlinking death recipients:
-12-20 20:32:11.855  2303  2303 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
-12-20 20:32:12.038     0     0 I init    : Service 'artd' (pid 2303) exited with status 0 oneshot service took 3.504000 seconds in background
-12-20 20:32:12.040     0     0 I init    : Sending signal 9 to service 'artd' (pid 2303) process group...
-12-20 20:32:12.041     0     0 I libprocessgroup: Successfully killed process cgroup uid 1082 pid 2303 in 0ms
-12-20 20:32:12.243   509   592 D ActivityManager: freezing 1774 com.android.quicksearchbox
-12-20 20:32:12.247  1006  1006 E FrameTracker: force finish cuj, time out: J<IME_INSETS_ANIMATION::1@0@com.android.settings>
-12-20 20:32:12.371   957  1145 D DhcpClient: Received packet: 02:15:b2:00:00:00 OFFER, ip /10.0.2.16, mask /255.255.255.0, DNS servers: /10.0.2.3 , gateways [/10.0.2.2], lease time 86400, domain null
-12-20 20:32:12.373   957  1145 D DhcpClient: Received packet: 02:15:b2:00:00:00 ACK: your new IP /10.0.2.16, netmask /255.255.255.0, gateways [/10.0.2.2] DNS servers: /10.0.2.3 , lease time 86400
-12-20 20:32:12.457   509   585 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10059; state: ENABLED
-12-20 20:32:13.027   801   801 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
-12-20 20:32:13.601  1490  1490 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
-12-20 20:32:13.663   509   592 D ActivityManager: freezing 1354 com.android.carrierconfig
-12-20 20:32:13.733  2388  2388 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-20 20:32:13.733  2388  2388 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-20 20:32:13.734   388   780 W ServiceManagerCppClient: Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=2388
-12-20 20:32:13.734   388   780 D PermissionCache: checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (347 us)
-12-20 20:32:13.777   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-20 20:32:13.777  2388  2389 I Gralloc4: mapper 4.x is not supported
-12-20 20:32:13.955     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
-12-20 20:32:13.837  1490  1490 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-20 20:32:13.857  1490  1490 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-20 20:32:13.871  1490  1490 I ProvidersCache: Updating roots due to change on user 0at content://com.android.externalstorage.documents
-12-20 20:32:13.953  1459  2145 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:13.957  1459  2369 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:13.957  1459  2369 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
-12-20 20:32:13.957  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
-12-20 20:32:13.959  1459  2369 I MediaProvider: Retrying database update after deleting conflicting entry
-12-20 20:32:13.962  1459  1698 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
-12-20 20:32:13.962  1459  1698 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:13.962  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:13.998   509   592 D ActivityManager: freezing 1269 com.android.cellbroadcastreceiver
-12-20 20:32:14.144  2325  2354 D EGL_emulation: app_time_stats: avg=717.37ms min=147.88ms max=2920.03ms count=5
-12-20 20:32:14.379   801   801 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
-12-20 20:32:14.485   325  2414 I resolv  : GetAddrInfoHandler::run: {100 100 100 983140 10141 0}
-12-20 20:32:14.486   325  2415 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
-12-20 20:32:14.486   325  2416 I resolv  : res_nmkquery: (QUERY, IN, A)
-12-20 20:32:14.491   325  2415 I resolv  : res_nsend: used send_dg 116 terrno: 0
-12-20 20:32:14.491   325  2415 I resolv  : doQuery: rcode=0, ancount=0, return value=116
-12-20 20:32:14.501   325  2416 I resolv  : res_nsend: used send_dg 48 terrno: 0
-12-20 20:32:14.502   325  2416 I resolv  : doQuery: rcode=0, ancount=1, return value=48
-12-20 20:32:14.503  2325  2413 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
-12-20 20:32:14.609   509   592 D ActivityManager: freezing 1650 com.android.printspooler
-12-20 20:32:15.033  2325  2418 D ProfileInstaller: Installing profile for com.artcraft.vectorcraft
-12-20 20:32:15.206  2325  2413 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10141; state: ENABLED
-12-20 20:32:15.829   976   976 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
-12-20 20:32:15.830  1002  1002 D CarrierSvcBindHelper: onPackageModified: com.android.statementservice
-12-20 20:32:15.830   976   976 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
-12-20 20:32:15.831  1002  1002 D CarrierSvcBindHelper: No carrier app for: 0
-12-20 20:32:15.832   801   801 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
-12-20 20:32:15.833   509   604 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
-12-20 20:32:15.835   509   541 W VoiceInteractionManager: no available voice recognition services found for user 0
-12-20 20:32:15.836   806  2326 I PermissionControllerServiceImpl: Updating user sensitive for uid 10058
-12-20 20:32:15.840   801   873 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
-12-20 20:32:15.840   801   873 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
-12-20 20:32:15.841   801   873 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
-12-20 20:32:15.841   801   873 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
-12-20 20:32:15.842   801   873 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
-12-20 20:32:15.842   801   873 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
-12-20 20:32:15.842   801   873 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
-12-20 20:32:15.842   801   873 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
-12-20 20:32:15.843   801   873 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
-12-20 20:32:15.843   801   873 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
-12-20 20:32:15.843   801   873 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
-12-20 20:32:15.848  1002  1302 D ImsResolver: maybeAddedImsService, packageName: com.android.statementservice
-12-20 20:32:16.349     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 453) process group...
-12-20 20:32:16.171   509   527 W OverlayManager: service 'idmap' died
-12-20 20:32:16.356     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 453 in 5ms
-12-20 20:32:16.357     0     0 I init    : Control message: Processed ctl.stop for 'idmap2d' from pid: 509 (system_server)
-12-20 20:32:16.359     0     0 I init    : Service 'idmap2d' (pid 453) received signal 9
-12-20 20:32:16.232   386   394 W GpuWork : Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
-12-20 20:32:16.368   509   592 D ActivityManager: freezing 1849 com.android.carrierdefaultapp
-12-20 20:32:16.468   509   532 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
-12-20 20:32:17.241  2430  2430 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-20 20:32:17.241  2430  2430 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-20 20:32:17.252   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-20 20:32:17.253  2430  2431 I Gralloc4: mapper 4.x is not supported
-12-20 20:32:17.430     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
-12-20 20:32:17.411  1459  2369 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:17.413  1459  2145 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:17.413  1459  2145 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
-12-20 20:32:17.413  1459  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
-12-20 20:32:17.414  1459  2145 I MediaProvider: Retrying database update after deleting conflicting entry
-12-20 20:32:17.416  1459  1698 E StorageManager: Failed to open /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp to set project id.: No such file or directory
-12-20 20:32:17.416  1459  1698 W MediaProvider: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:17.416  1459  1698 W MediaProvider: java.io.IOException: Failed to update quota type for /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at android.os.storage.StorageManager.updateExternalStorageFileQuotaType(StorageManager.java:2551)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForFileInternal(MediaProvider.java:882)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:857)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onInsert$0(MediaProvider.java:916)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$fpXVCCb4tNgN0rBFXazZWCUznbc(MediaProvider.java:0)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda1.run(R8$$SyntheticClass:0)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:17.416  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:17.417  1459  1698 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
-12-20 20:32:17.417  1459  1698 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:17.417  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:17.549  2325  2354 D EGL_emulation: app_time_stats: avg=851.27ms min=168.90ms max=2871.76ms count=4
-12-20 20:32:17.673  1490  1490 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
-12-20 20:32:18.301  1006  1018 W ndroid.settings: Cleared Reference was only reachable from finalizer (only reported once)
-12-20 20:32:18.934  1385  1396 W putmethod.latin: Cleared Reference was only reachable from finalizer (only reported once)
-12-20 20:32:19.033   801   801 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
-12-20 20:32:19.199   156   927 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
-12-20 20:32:19.199   509   585 D OomAdjuster: Not killing cached processes
-12-20 20:32:19.375   509   573 D WifiNl80211Manager: Scan result ready event
-12-20 20:32:19.375   509   573 D WifiNative: Scan result ready event
-12-20 20:32:19.582  1459  1778 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 20:32:19.585  1459  2369 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 20:32:19.585  1459  2369 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
-12-20 20:32:19.585  1459  2369 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
-12-20 20:32:19.587  1459  2369 I MediaProvider: Retrying database update after deleting conflicting entry
-12-20 20:32:19.588  1459  1698 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
-12-20 20:32:19.588  1459  1698 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 20:32:19.588  1459  1698 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 20:32:19.727  2325  2354 D EGL_emulation: app_time_stats: avg=544.51ms min=157.89ms max=1693.78ms count=4
-12-20 20:32:19.797   509   771 I SdkSandboxManager: Reconciling sdk data package directories for 0
-12-20 20:32:19.856   509   592 D ActivityManager: freezing 1912 com.android.externalstorage
-12-20 20:32:20.064  1494  1524 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
-12-20 20:32:20.064  1494  1524 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
-12-20 20:32:20.064  1494  1524 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
-12-20 20:32:20.064  1494  1524 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
-12-20 20:32:20.064  1494  1524 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
-12-20 20:32:20.064  1494  1524 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
-12-20 20:32:20.064  1494  1524 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
-12-20 20:32:20.064  1494  1524 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
-12-20 20:32:20.065  1494  1524 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
-12-20 20:32:20.065  1494  1524 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
-12-20 20:32:20.065  1494  1524 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
-12-20 20:32:20.809  2453  2453 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-20 20:32:20.809  2453  2453 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-20 20:32:21.004     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
-12-20 20:32:20.827   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-20 20:32:20.827  2453  2454 I Gralloc4: mapper 4.x is not supported
-12-20 20:32:21.116  2325  2354 D EGL_emulation: app_time_stats: avg=347.05ms min=149.67ms max=925.38ms count=4
-12-20 20:32:22.037   801   801 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
-12-20 20:32:23.196  2462  2462 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
-12-20 20:32:23.197  2462  2462 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
-12-20 20:32:23.206   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
-12-20 20:32:23.384     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
-12-20 20:32:23.209  2462  2463 I Gralloc4: mapper 4.x is not supported
+12-20 21:23:38.394     0     0 I init    : Sending signal 9 to service 'idmap2d' (pid 440) process group...
+12-20 21:23:38.401     0     0 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 440 in 5ms
+12-20 21:23:38.402     0     0 I init    : Control message: Processed ctl.stop for 'idmap2d' from pid: 504 (system_server)
+12-20 21:23:38.404     0     0 I init    : Service 'idmap2d' (pid 440) received signal 9
+12-20 21:23:38.692     0     0 I logd    : logdr: UID=2000 GID=2000 PID=2433 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-20 21:23:38.554  2438  2438 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 21:23:38.555  2438  2438 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 21:23:38.568   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 21:23:38.568  2438  2439 I Gralloc4: mapper 4.x is not supported
+12-20 21:23:38.762     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 21:23:38.603   504   525 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-20 21:23:38.767  1509  1905 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 21:23:38.770  1509  1890 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 21:23:38.770  1509  1890 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 21:23:38.770  1509  1890 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 21:23:38.771  1509  1890 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 21:23:38.776  1509  1787 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
+12-20 21:23:38.776  1509  1787 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 21:23:38.776  1509  1787 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 21:23:39.123  1577  1577 I ProvidersCache: Updating roots due to change on user 0at content://com.android.providers.media.documents/root
+12-20 21:23:39.150  2319  2347 D EGL_emulation: app_time_stats: avg=925.03ms min=217.02ms max=2839.71ms count=4
+12-20 21:23:40.126   504   778 D OomAdjuster: Not killing cached processes
+12-20 21:23:40.323  2319  2347 D EGL_emulation: app_time_stats: avg=391.02ms min=380.74ms max=400.46ms count=3
+12-20 21:23:40.390   988  1005 W ndroid.settings: Cleared Reference was only reachable from finalizer (only reported once)
+12-20 21:23:40.549   154   912 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-20 21:23:41.180  1509  2445 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 21:23:41.182  1509  2145 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 21:23:41.182  1509  2145 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 21:23:41.182  1509  2145 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 21:23:41.182  1509  2145 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 21:23:41.184  1509  1787 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
+12-20 21:23:41.184  1509  1787 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 21:23:41.184  1509  1787 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 21:23:41.202   504   588 D ActivityManager: freezing 1936 com.android.externalstorage
+12-20 21:23:41.388   504   581 D ActivityManager: sync unfroze 1936 com.android.externalstorage for 10
+12-20 21:23:41.556  2319  2347 D EGL_emulation: app_time_stats: avg=1232.87ms min=1232.87ms max=1232.87ms count=1
+12-20 21:23:41.572   504  1918 D WifiNl80211Manager: Scan result ready event
+12-20 21:23:41.572   504  1918 D WifiNative: Scan result ready event
+12-20 21:23:41.887   794   794 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 21:23:42.017   504   763 I SdkSandboxManager: Reconciling sdk data package directories for 0
+12-20 21:23:42.136  1502  1539 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-20 21:23:42.136  1502  1539 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
+12-20 21:23:42.136  1502  1539 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-20 21:23:42.136  1502  1539 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-20 21:23:42.136  1502  1539 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-20 21:23:42.136  1502  1539 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-20 21:23:42.136  1502  1539 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-20 21:23:42.136  1502  1539 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 21:23:42.137  1502  1539 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-20 21:23:42.137  1502  1539 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-20 21:23:42.137  1502  1539 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-20 21:23:42.702  2319  2347 D EGL_emulation: app_time_stats: avg=286.33ms min=222.98ms max=390.23ms count=4
+12-20 21:23:42.708  2463  2463 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 21:23:42.708  2463  2463 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 21:23:42.732   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 21:23:42.917     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-20 21:23:42.739  2463  2464 I Gralloc4: mapper 4.x is not supported
+12-20 21:23:43.138   794   794 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-20 21:23:43.323  1509  2145 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 21:23:43.327  1509  1905 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 21:23:43.327  1509  1905 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 21:23:43.327  1509  1905 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 21:23:43.327  1509  1905 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 21:23:43.335  1509  1787 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
+12-20 21:23:43.335  1509  1787 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 21:23:43.335  1509  1787 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 21:23:43.746  2319  2347 D EGL_emulation: app_time_stats: avg=260.90ms min=209.90ms max=350.98ms count=4
+12-20 21:23:45.273   504   589 D OomAdjuster: Not killing cached processes
+12-20 21:23:45.385  2473  2473 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-20 21:23:45.385  2473  2473 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-20 21:23:45.403   133   133 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-20 21:23:45.403  2473  2474 I Gralloc4: mapper 4.x is not supported
+12-20 21:23:45.599     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
