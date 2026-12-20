@@ -1,81 +1,50 @@
 --------- beginning of main
-12-20 22:07:46.685  1486  1724 W MediaProvider: isAppCloneUserPair for user 0: false
-12-20 22:07:46.687  1486  1739 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
-12-20 22:07:46.687  1486  1739 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
-12-20 22:07:46.687  1486  1739 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
-12-20 22:07:46.687  1486  1739 I MediaProvider: Retrying database update after deleting conflicting entry
-12-20 22:07:46.692  1486  1584 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
-12-20 22:07:46.692  1486  1584 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
-12-20 22:07:46.692  1486  1584 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-20 22:07:46.904  2325  2344 D EGL_emulation: app_time_stats: avg=5323.44ms min=5323.44ms max=5323.44ms count=1
-12-20 22:07:47.605  1447  1463 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2222)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
-12-20 22:07:47.605  1447  1463 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1994)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:339)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:324)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:300)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:145)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
-12-20 22:07:47.605  1447  1463 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1714)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7543)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7249)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7728)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7867)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7838)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:7172)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5883)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5728)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5673)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1692)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:292)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
-12-20 22:07:47.605  1447  1463 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1275)
-12-20 22:07:48.395   795   795 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 23:04:28.986  1445  2345 W MediaProvider: isAppCloneUserPair for user 0: false
+12-20 23:04:28.987  1445  2350 W MediaProvider: Database update failed while renaming /storage/emulated/0/Android/media/com.artcraft.vectorcraft/files/config/ui.tmp
+12-20 23:04:28.987  1445  2350 W MediaProvider: android.database.sqlite.SQLiteConstraintException: UNIQUE constraint failed: files._data (code 2067 SQLITE_CONSTRAINT_UNIQUE)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:913)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:67)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.util.DatabaseUtils.executeUpdateDelete(DatabaseUtils.java:499)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:697)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.lambda$update$2(SQLiteQueryBuilder.java:619)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.$r8$lambda$gaX2_1z_9i7ZXBA-E9_8QwYhOlc(SQLiteQueryBuilder.java:0)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder$$ExternalSyntheticLambda2.apply(R8$$SyntheticClass:0)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithTransaction(DatabaseHelper.java:850)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.util.SQLiteQueryBuilder.update(SQLiteQueryBuilder.java:618)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2838)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2805)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateDatabaseForFuseRename(MediaProvider.java:2799)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileForFuse(MediaProvider.java:3161)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameFileUncheckedForFuse(MediaProvider.java:3141)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameUncheckedForFuse(MediaProvider.java:3228)
+12-20 23:04:28.987  1445  2350 W MediaProvider: 	at com.android.providers.media.MediaProvider.renameForFuse(MediaProvider.java:3276)
+12-20 23:04:28.989  1445  2350 I MediaProvider: Retrying database update after deleting conflicting entry
+12-20 23:04:28.991  1445  1733 W MediaProvider: Failed to update quota for uri: content://media/external_primary/file/1000000023
+12-20 23:04:28.991  1445  1733 W MediaProvider: java.io.FileNotFoundException: No item at content://media/external_primary/file/1000000023
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForSingleItem(MediaProvider.java:8587)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8527)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider.queryForDataFile(MediaProvider.java:8519)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider.updateQuotaTypeForUri(MediaProvider.java:844)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider.-$$Nest$mupdateQuotaTypeForUri(MediaProvider.java:0)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.lambda$onUpdate$1(MediaProvider.java:956)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider$5.$r8$lambda$d1oamlpYRGmLAqSobOWu_Cv09p8(MediaProvider.java:0)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at com.android.providers.media.MediaProvider$5$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at android.os.Handler.handleCallback(Handler.java:958)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at android.os.Looper.loop(Looper.java:294)
+12-20 23:04:28.991  1445  1733 W MediaProvider: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-20 23:04:29.170  2303  2331 D EGL_emulation: app_time_stats: avg=1064.98ms min=157.70ms max=5405.54ms count=6
+12-20 23:04:29.257   798   798 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-20 23:04:30.182   387   397 W GpuWork : Failed to attach bpf program to power/gpu_work_period tracepoint [2(No such file or directory)]
+--------- beginning of system
+12-20 23:04:30.290   506   587 D ActivityManager: freezing 1909 com.android.externalstorage
+12-20 23:04:30.511   798   798 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-20 23:04:30.784   998  1023 W ndroid.settings: Cleared Reference was only reachable from finalizer (only reported once)
+12-20 23:04:30.978  1363  1373 W putmethod.latin: Cleared Reference was only reachable from finalizer (only reported once)
+12-20 23:04:31.274   506  1317 D WifiNl80211Manager: Scan result ready event
+12-20 23:04:31.274   506  1317 D WifiNative: Scan result ready event
+12-20 23:04:31.295  1015  1042 W droid.launcher3: Cleared Reference was only reachable from finalizer (only reported once)
+12-20 23:04:31.430   506   769 I SdkSandboxManager: Reconciling sdk data package directories for 0
