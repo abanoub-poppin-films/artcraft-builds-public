@@ -84,9 +84,10 @@ adb shell input tap $((W0 - 80)) $((H0 - 100))
 sleep 3
 adb exec-out screencap -p > "$OUT/2-more-sheet.png"
 
-# Close the sheet, latch Ctrl (bottom row, reading start), then tap the canvas.
-adb shell input keyevent KEYCODE_BACK
-sleep 1
+# Close the sheet with its own X (top-right of the sheet), not BACK: BACK on the root screen
+# closes the app, which is how an earlier run photographed the launcher instead of the editor.
+adb shell input tap $((W0 - 30)) $((H0 * 87 / 100))
+sleep 2
 adb shell input tap $((W0 / 6)) $((H0 - 100))
 sleep 1
 adb exec-out screencap -p > "$OUT/3-ctrl-latched.png"
