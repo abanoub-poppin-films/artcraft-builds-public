@@ -43,7 +43,9 @@ on:
     types: [completed]
 
 permissions:
-  contents: read
+  # write, so the capture can be published in the repository: an artifact needs an
+  # authenticated session to download, and a screenshot nobody can open is not evidence.
+  contents: write
   actions: read
 
 jobs:
@@ -60,7 +62,7 @@ jobs:
       - name: Checkout the builder
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Enable KVM
         run: |
@@ -133,3 +135,24 @@ jobs:
         run: |
           echo "a target is under 48 x 48 dp; the numbers are in the measure step above" >&2
           exit 1
+
+      # The artifact above needs a signed-in session to download. This publishes the same files
+      # where anyone - a reviewer, an agent, the person deciding whether to hand the build over -
+      # can open them with a plain link. [skip ci] keeps the commit from starting the 40-app build.
+      - name: Publish the capture in the repository
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p docs/screenshots
+          rm -f docs/screenshots/*.png docs/screenshots/*.txt
+          cp screenshots/*.png docs/screenshots/ 2>/dev/null || true
+          cp screenshots/logcat.txt docs/screenshots/ 2>/dev/null || true
+          if [ -z "$(ls -A docs/screenshots 2>/dev/null)" ]; then
+            echo "nothing captured; not publishing"
+            exit 0
+          fi
+          git config user.name "visual check"
+          git config user.email "visual-check@users.noreply.github.com"
+          git add -A docs/screenshots
+          git commit -m "visual check: capture from run ${{ github.run_id }} [skip ci]" || exit 0
+          git push
