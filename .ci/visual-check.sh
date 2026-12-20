@@ -67,15 +67,21 @@ esac
 # The emulator's software GPU makes the first frame slow enough to trip Android's "isn't
 # responding" dialog, and that dialog swallows every tap that follows. Dismiss it (Wait) if it
 # is up, then give the app a moment to finish drawing.
+launch_anr=0
 for _ in 1 2 3; do
   if adb shell dumpsys window 2>/dev/null | grep -qi 'not responding'; then
-    echo "dismissing the ANR dialog (Wait)"
+    launch_anr=$((launch_anr + 1))
+    echo "dismissing the ANR dialog (Wait) at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     adb shell input tap $((W0 * 26 / 100)) $((H0 * 49 / 100))
     sleep 5
   else
     break
   fi
 done
+# Not fatal, but never silent: a launch-time ANR is the emulator on its first frame, and the
+# result says it happened, with the time, every run. A run where it appears for the first time is
+# the app and not the rig, which only shows if the line is always there to compare.
+echo "launch ANR dismissed ${launch_anr} time(s) at $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$OUT/launch-anr.txt"
 sleep 4
 adb exec-out screencap -p > "$OUT/1-start.png"
 
