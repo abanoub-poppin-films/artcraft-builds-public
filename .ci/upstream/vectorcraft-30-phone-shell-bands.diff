@@ -1,0 +1,305 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index a3d010db52..38ffb9ed2b 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -970,7 +970,7 @@ impl VectorcraftApp {
+         // shell, so the canvas ends above it and no action can sit on top of an app control.
+         #[cfg(target_os = "android")]
+         let shell = shell.bottom(
+-            Slot::new(phone_shell::ACTION_SLOT).visible(true),
++            Slot::new(phone_shell::ACTION_SLOT).visible(true).size(craft::ui::shell::SlotSize::Content),
+             |_| None,
+             phone_shell::action_bar,
+         );
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index fe8b56b897..4792555f84 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -1,20 +1,27 @@
+-//! The phone shell: the action bar in the shell's bottom slot, the menu button in the title band,
+-//! and the More sheet the bar has no room for.
++//! The phone shell: the action bar in the shell's bottom slot, the title band's menu button, and
++//! the sheet the bar has no room for.
+ //!
+ //! Android only. The desktop window keeps its title bar, its menus, its options bar, its status row
+ //! and its dock; this module is compiled only for `target_os = "android"` and every call into it is
+ //! gated the same way.
+ //!
+ //! Three pieces:
+-//! * [`action_bar`], the row of actions at the bottom of the screen, drawn as real widgets in the
+-//!   shell's bottom slot ([`ACTION_SLOT`]) so the app lays the canvas out above it. Nothing is
+-//!   painted over the app: the slot reserves its own band, which is why no action can ever sit on
+-//!   top of an app control.
+-//! * [`title_bar`], the menu button and the document's name in the shell's title band. The band
+-//!   reserves its own strip, so the button cannot land on top of the tool rail the way a floating
+-//!   one did.
+-//! * [`more_sheet`], what the bar has no room for: the actions the screen cannot hold, Delete
+-//!   behind a confirm, and the app's own menu tree.
++//! * [`action_bar`], two rows at the bottom of the screen, in the shell's bottom slot
++//!   ([`ACTION_SLOT`]): the actions, then the three latched modifier keys. The slot is sized by its
++//!   content (`SlotSize::Content`, set in `app.rs`), so the band is exactly as tall as the labels
++//!   need and the canvas ends above it. Nothing here picks a height, and nothing is painted over
++//!   the app.
++//! * [`title_bar`], the menu button and the document's name in the shell's title band
++//!   ([`TITLE_SLOT`], also content-sized). The band reserves its own strip, so the button cannot
++//!   land on top of the tool rail the way a floating one did.
++//! * [`more_sheet`], what the bar has no room for: the actions the screen cannot hold, Cut, Copy,
++//!   Delete behind a confirm, and the app's own menu tree.
++//!
++//! The heights in this module are all consequences: a row is as tall as the buttons in it, a button
++//! is as tall as its label's line box plus its own padding, and the band is as tall as the rows.
++//! The two defects this replaces were both a height chosen by arithmetic instead of measured - a
++//! cell forced to the band's height (the label's ink then ended on the cell's bottom edge) and a
++//! title row forced to 32 points (the "Menu" label ran past its face).
+ 
+ use craft::menu::MenuBarUi;
+ use craft::ui::buttons::Button;
+@@ -31,83 +38,115 @@ use crate::VectorcraftApp;
+ /// ends above it.
+ pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
+ 
++/// The shell slot the menu button and the document's name fill.
++pub const TITLE_SLOT: &str = "vectorcraft.phone.title";
++
+ /// A finger's target: 48 dp. The interface is drawn at 1.5x on a phone (the adapter's
+-/// `PHONE_UI_SCALE`), so a point is a dp and a half and 48 dp is 32 points. The bar's cells and the
+-/// sheet's rows are at least this wide and this high.
++/// `PHONE_UI_SCALE`), so a point is a dp and a half and 48 dp is 32 points. A cell is never
++/// narrower than this; it is a floor on width only, never a height.
+ pub const TARGET: f32 = 32.0;
+ 
+ /// The bar's actions, in the order they earn their place: the ones at the front stay on the bar when
+ /// the screen is too narrow for all of them, and the rest move into the More sheet. A phone has no
+ /// keyboard, so a button runs its command directly rather than showing a key combination.
+-const ACTIONS: [(&str, &str); 5] = [
++///
++/// Fit is fourth because he asked for it by name and it must not need a sheet; Group and Duplicate
++/// follow it, so on a narrow screen they are the ones that move - into the sheet, with their whole
++/// labels, which is where a secondary action belongs.
++const ACTIONS: [(&str, &str); 6] = [
+     ("Undo", "edit.undo"),
+     ("Redo", "edit.redo"),
+     ("Save", "file.save"),
++    ("Fit", "view.fitAll"),
+     ("Group", "object.group"),
+     ("Duplicate", "edit.duplicate"),
+ ];
+ 
+-/// The last cell: the sheet of everything the bar has no room for.
++/// The last cell of the action row: the sheet of everything the row has no room for.
+ const MORE: &str = "More";
+ 
+-/// The action bar: one row of cells across the bottom of the screen, in the shell's bottom slot.
++/// The action bar: the action row, then the modifier row, in the shell's bottom slot.
+ ///
+-/// The cells are equal and the row fills the band exactly, so nothing can be drawn past the screen's
+-/// edge. How many actions the row shows is measured, not assumed ([`fit`]): six full labels need
+-/// about 24% more width than a 393 dp phone has, so the last one moves into the More sheet instead
+-/// of being clipped.
++/// The cells are equal across the band's width and the row fills it, so nothing can be drawn past
++/// the screen's edge. How many actions the row shows is measured, not assumed ([`fit`]): six full
++/// labels need about 24% more width than a 393 dp phone has, so the last ones move into the More
++/// sheet instead of being clipped.
+ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     use std::sync::atomic::Ordering;
+ 
+     // The band the shell reserved for the slot; the slot's own rect stands in if a pass reports none.
+     let band = if cx.rect.width() > 0.0 { cx.rect.width() } else { ui.max_rect().width() };
+-    let height = if cx.rect.height() > 0.0 { cx.rect.height() } else { ui.max_rect().height() };
+     let shown = fit(ui, band);
+     let cells = shown as f32 + 1.0;
+     let gap = Env::of(ui).tokens.space.gap.tight;
+     let width = ((band - gap * (cells - 1.0)) / cells).max(0.0);
+-    Row::new().gap(Gap::Tight).show(ui, |ui, _| {
+-        for (label, command) in ACTIONS.iter().take(shown) {
+-            // Group is Group or Ungroup, whichever the selection allows: the same test the Object
+-            // menu and the Properties panel make.
+-            let id = if *command == "object.group"
+-                && !crate::menus::enabled(app, "object.group")
+-                && crate::menus::enabled(app, "object.ungroup")
+-            {
+-                "object.ungroup"
+-            } else {
+-                *command
+-            };
+-            let enabled = crate::menus::enabled(app, id);
+-            let clicked = cell(ui, width, height, |ui| {
+-                Button::new(*label).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
++    // Two rows in one vertical stack: the actions, then the keys. The parent's layout is not
++    // assumed, so the stack is explicit.
++    ui.vertical(|ui| {
++        Row::new().gap(Gap::Tight).show(ui, |ui, _| {
++            for (label, command) in ACTIONS.iter().copied().take(shown) {
++                let id = command_of(app, command);
++                let enabled = crate::menus::enabled(app, id);
++                let clicked = cell(ui, width, |ui| {
++                    Button::new(label).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
++                });
++                if clicked && enabled {
++                    let _ = app.run(id, json!({}));
++                }
++            }
++            let clicked = cell(ui, width, |ui| {
++                Button::new(MORE).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
+             });
+-            if clicked && enabled {
+-                let _ = app.run(id, json!({}));
++            if clicked {
++                SHEET_OPEN.store(!SHEET_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
+             }
+-        }
+-        let clicked = cell(ui, width, height, |ui| {
+-            Button::new(MORE).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
+         });
+-        if clicked {
+-            SHEET_OPEN.store(!SHEET_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
+-        }
++
++        // Ctrl, Shift and Alt, the three keys he asked to be able to latch: the builder's own
++        // modifier row, which the app bar drew until this shell replaced it. A tap latches the key
++        // and the adapter merges the latched modifiers into the next frame's input, so the next
++        // canvas tap is Ctrl+tap (Shift+tap, Alt+tap). They are drawn here rather than in the
++        // title band because a thumb reaches the bottom of the screen, and they take their own row
++        // because three labelled keys do not fit beside four labelled actions on 262 points.
++        ui.horizontal(|ui| {
++            crate::topbar_modifiers::render_topbar_modifiers_for(ui, false);
++        });
+     });
+     if SHEET_OPEN.load(Ordering::Relaxed) {
+         more_sheet(ui.ctx(), app, band, shown);
+     }
+ }
+ 
+-/// One cell of the bar: `width` wide and as high as the band, its button across it.
+-fn cell<R>(ui: &mut Ui, width: f32, height: f32, body: impl FnOnce(&mut Ui) -> R) -> R {
+-    ui.allocate_ui_with_layout(egui::vec2(width, height), egui::Layout::top_down(egui::Align::Center), |ui| {
++/// The command a bar entry runs: Group becomes Ungroup when that is what the selection allows, the
++/// same test the Object menu and the Properties panel make.
++fn command_of<'a>(app: &VectorcraftApp, command: &'a str) -> &'a str {
++    if command == "object.group"
++        && !crate::menus::enabled(app, "object.group")
++        && crate::menus::enabled(app, "object.ungroup")
++    {
++        "object.ungroup"
++    } else {
++        command
++    }
++}
++
++/// One cell of the row: `width` wide and as tall as its own content. The height is deliberately not
++/// passed in: a cell told how tall to be is a cell whose label is cut when the number is short.
++///
++/// The room the cell is given is a ceiling, not a size: a row can hand its children a zero-height
++/// rect, and a button clipped by that would be invisible, so the ceiling has a floor of 64 points -
++/// taller than any button this bar draws, and still only a ceiling. What the row measures is what
++/// the button inside actually took.
++fn cell<R>(ui: &mut Ui, width: f32, body: impl FnOnce(&mut Ui) -> R) -> R {
++    let room = ui.available_height().max(64.0);
++    ui.allocate_ui_with_layout(egui::vec2(width, room), egui::Layout::top_down(egui::Align::Center), |ui| {
+         ui.set_width(width);
+         body(ui)
+     })
+     .inner
+ }
+ 
+-/// How many of [`ACTIONS`] the bar shows on a band `band` wide: as many as leave every cell - the
++/// How many of [`ACTIONS`] the row shows on a band `band` wide: as many as leave every cell - the
+ /// More cell included - at least a finger's target wide and every label room for its own text.
+ ///
+ /// The faces are measured in an invisible sizing pass (`measure_slot`), never assumed: the count
+@@ -115,15 +154,8 @@ fn cell<R>(ui: &mut Ui, width: f32, height: f32, body: impl FnOnce(&mut Ui) -> R
+ /// than drawing one past the edge.
+ fn fit(ui: &mut Ui, band: f32) -> usize {
+     let gap = Env::of(ui).tokens.space.gap.tight;
+-    let widths: Vec<f32> = ACTIONS
+-        .iter()
+-        .map(|(label, _)| {
+-            measure_slot(ui, band, |ui| {
+-                let _ = Button::new(*label).tight().show(ui);
+-            })
+-            .x
+-        })
+-        .collect();
++    let widths: Vec<f32> =
++        ACTIONS.iter().map(|(label, _)| measure_slot(ui, band, |ui| Button::new(*label).tight().show(ui)).x).collect();
+     for count in (0..=ACTIONS.len()).rev() {
+         let cells = count as f32 + 1.0;
+         let width = (band - gap * (cells - 1.0)) / cells;
+@@ -145,19 +177,25 @@ pub fn reset_layout(app: &mut VectorcraftApp) {
+     app.ui.dock_workspace = std::sync::Arc::new(crate::panel_docking::default_workspace(&[]));
+     app.ui.status_bar = false;
+     app.ui.help_bar = false;
++    // The three keys are the phone's own: no Space, no Cut/Copy/Paste on the bar. The mask is the
++    // app's saved setting, so it is set once here rather than every frame.
++    crate::topbar_modifiers::set_enabled_mask(
++        crate::topbar_modifiers::BIT_SHIFT | crate::topbar_modifiers::BIT_CTRL | crate::topbar_modifiers::BIT_ALT,
++    );
+ }
+ 
+ /// The title band: the menu button at the reading start and the document's name beside it.
+ ///
+-/// The button is a finger's target high inside the band, not the whole band: a button as tall as the
+-/// band read as a slab. The name is the window's own title, so the band says what the app is showing
+-/// instead of standing empty beside the one control.
++/// The row is as tall as the button in it - no `room_height` is set - and the band is content-sized
++/// (`SlotSize::Content` in `app.rs`), so the button's face and the band agree by construction. The
++/// name is the window's own title, so the band says what the app is showing instead of standing
++/// empty beside the one control.
+ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     use std::sync::atomic::Ordering;
+ 
+     let title = crate::chrome::window_title(app);
+     let open = MENU_OPEN.load(Ordering::Relaxed);
+-    Row::new().gap(Gap::Item).pad(Pad::Regular).room_height(TARGET).show(ui, |ui, _| {
++    Row::new().gap(Gap::Item).pad(Pad::Regular).show(ui, |ui, _| {
+         if Button::new(if open { "Close" } else { "Menu" }).tight().show(ui).clicks > 0 {
+             MENU_OPEN.store(!open, Ordering::Relaxed);
+         }
+@@ -178,8 +216,11 @@ static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
+ /// Whether the More sheet is asking before it deletes.
+ static DELETE_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+ 
+-/// What the bar has no room for, as a sheet over the bottom of the screen: the actions the band
+-/// cannot hold, Delete (which asks first), and the app's own menu tree behind one row.
++/// What the row has no room for, as a sheet over the bottom of the screen: the actions the band
++/// cannot hold, Cut and Copy, Delete (which asks first), and the app's own menu tree behind one row.
++///
++/// Every row here is a finger's target tall and as wide as the band less its margins, so a label in
++/// the sheet has more room than it would on the bar, not less.
+ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize) {
+     use std::sync::atomic::Ordering;
+ 
+@@ -194,16 +235,27 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize)
+         .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
+         .default_width(band)
+         .show(ctx, |ui| {
+-            for (label, command) in ACTIONS.iter().skip(shown) {
+-                let enabled = crate::menus::enabled(app, *command);
+-                if ui.add_enabled(enabled, egui::Button::new(*label).min_size(egui::vec2(row, TARGET))).clicked() {
+-                    let _ = app.run(*command, json!({}));
++            // What the row could not hold, with the whole label: "Duplicate", not "Dup".
++            for (label, command) in ACTIONS.iter().copied().skip(shown) {
++                let id = command_of(app, command);
++                let text = if command == "object.group" && id == "object.ungroup" { "Ungroup" } else { label };
++                let enabled = crate::menus::enabled(app, id);
++                if ui.add_enabled(enabled, egui::Button::new(text).min_size(egui::vec2(row, TARGET))).clicked() {
++                    let _ = app.run(id, json!({}));
++                    ran = true;
++                }
++            }
++            ui.separator();
++            // Cut and Copy: a phone has no keyboard, and these two were only ever reachable through
++            // one. Delete sits below them because it is the one that cannot be taken back.
++            for (label, command) in [("Cut", "edit.cut"), ("Copy", "edit.copy")] {
++                let enabled = crate::menus::enabled(app, command);
++                if ui.add_enabled(enabled, egui::Button::new(label).min_size(egui::vec2(row, TARGET))).clicked() {
++                    let _ = app.run(command, json!({}));
+                     ran = true;
+                 }
+             }
+             ui.separator();
+-            // Delete is not one tap away on a phone: it is destructive, so it asks first, the same
+-            // two-step the desktop app's own delete confirm makes.
+             if DELETE_ASKED.load(Ordering::Relaxed) {
+                 ui.label("Delete the selection?");
+                 ui.horizontal(|ui| {

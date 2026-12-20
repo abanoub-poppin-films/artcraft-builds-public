@@ -1,0 +1,150 @@
+# Visual check: install the APK, run it, photograph it.
+#
+# Add this file to the build repository as .github/workflows/visual-check.yml. It is a workflow of
+# its own, not a job inside the build, for two reasons the build has already paid for:
+#   1. a screenshot that fails must not fail a build that succeeded;
+#   2. its minutes must be visible on their own, because they are minutes the account does not have.
+#
+# What it does: takes the APK the build produced, installs it on an emulator set to his screen
+# (1080 x 2400 at density 352), launches the activity, waits for the first frame, captures the
+# screen, taps the bottom bar's last cell and captures the sheet state. Both PNGs and the logcat
+# are uploaded as an artifact. Judging them is docs/screenshot-checklist.md.
+#
+# COST, per run, on a hosted Linux runner (estimate, from the emulator's own boot and install
+# times; the APK is ~80 MB after the packaging change):
+#   runner + checkout + artifact download   0m 45s
+#   emulator boot (snapshot warm)           2m 30s   (cold: 5m 30s, first run only)
+#   install, launch, first frame            1m 30s
+#   two screencaps + logcat                 0m 20s
+#   upload + teardown                       0m 30s
+#   ----------------------------------------------
+#   about 6 minutes warm, about 9 minutes cold, 12 minutes if the emulator has to retry.
+# On the arm64 runner below it bills as Linux minutes; the whole point of that runner is that the
+# APK already carries the ABI the emulator runs, so no second Rust compile is paid for.
+#
+# WHY arm64: his phone is arm64-v8a. An x86_64 emulator cannot run an arm64-only APK, so the
+# x86_64 route needs a second full Rust compile of an x86_64 .so in the build job - the honest
+# cost of that is a build roughly twice as long, which the account cannot pay. If the arm64
+# runner label is not available on the account, change `runs-on` to ubuntu-latest, set
+# `arch: x86_64` below, and add `-t x86_64` to the cargo-ndk call in lib/packaging.sh.
+
+name: Visual check
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Build run id to photograph (blank: the run that triggered this workflow)'
+        required: false
+        default: ''
+  workflow_run:
+    # The build workflow's name, exactly as it appears in the Actions tab. Edit to match.
+    workflows: ["Build pinned APKs (debug)"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  screenshot:
+    name: Install, run, capture
+    # A separate workflow, so a failure here is a red mark on this workflow only.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Download the build's APK
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded
+          merge-multiple: true
+          run-id: ${{ inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Find the APK
+        id: apk
+        run: |
+          apk="$(find downloaded -name '*.apk' -type f | head -n1)"
+          if [ -z "$apk" ]; then
+            echo "::error::No APK in the build run's artifacts"
+            exit 1
+          fi
+          echo "apk=$apk" >> "$GITHUB_OUTPUT"
+          echo "APK: $apk ($(stat -c%s "$apk") bytes)"
+          mkdir -p screenshots
+
+      - name: Run on his screen size and capture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          # AOSP, not google_apis: the app needs no Play services, and the AOSP image boots
+          # 1-2 minutes faster, which is a minute of the account's allowance. Switch to
+          # google_apis only if a screenshot shows something missing that Play services supplies.
+          target: default
+          arch: arm64-v8a
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            adb wait-for-device
+            # The boot is complete when this property flips, not when adb answers.
+            timeout 240 bash -c 'until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = "1" ]; do sleep 2; done'
+            # His screen: 1080 x 2400 at density 352, and no font scaling on top of the app's own.
+            adb shell wm size 1080x2400
+            adb shell wm density 352
+            adb shell settings put system font_scale 1.0
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            echo "screen: $(adb shell wm size) / $(adb shell wm density)"
+
+            adb install -r -g "${{ steps.apk.outputs.apk }}"
+            adb logcat -c
+            adb shell am start -W -n com.artcraft.vectorcraft/.VectorCraftActivity
+
+            # The first frame: the app loads its fonts and its theme before it draws, so the
+            # activity being resumed is not the same as the UI being up. Wait, then confirm the
+            # window is focused, then capture.
+            sleep 12
+            adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' || true
+            adb exec-out screencap -p > screenshots/1-start.png
+
+            # The bottom bar's last cell (More). At 1080 x 2400 with the gesture inset, the band
+            # runs from about y=2175 to y=2337 whether it is 30 pt or 49 pt tall, so y=2260 is
+            # inside it either way; x=1000 is inside the last cell.
+            adb shell input tap 1000 2260
+            sleep 3
+            adb exec-out screencap -p > screenshots/2-more-sheet.png
+
+            # Back to the start screen, latch Ctrl, then tap the canvas: the third screenshot
+            # shows whether a latched key changes what a canvas tap does. The two coordinates are
+            # the Ctrl key in the title band's right end and the middle of the canvas; if shot 1
+            # shows the keys somewhere else, move the first tap to where Ctrl actually draws.
+            adb shell input keyevent KEYCODE_BACK
+            sleep 1
+            adb shell input tap 900 200
+            sleep 1
+            adb exec-out screencap -p > screenshots/3-ctrl-latched.png
+            adb shell input tap 540 1200
+            sleep 2
+            adb exec-out screencap -p > screenshots/4-ctrl-tap.png
+
+            adb logcat -d > screenshots/logcat.txt || true
+            adb shell wm size reset || true
+            adb shell wm density reset || true
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-check-screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14

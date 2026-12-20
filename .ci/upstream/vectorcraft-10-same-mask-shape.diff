@@ -1,0 +1,151 @@
+diff --git a/crates/engine/src/cmd/plugin_call/reviewed.rs b/crates/engine/src/cmd/plugin_call/reviewed.rs
+index 140b28a782..48d697a0bf 100644
+--- a/crates/engine/src/cmd/plugin_call/reviewed.rs
++++ b/crates/engine/src/cmd/plugin_call/reviewed.rs
+@@ -576,6 +576,7 @@ pub(super) const ALLOWED: &[&str] = &[
+     "select.same.appearance",
+     "select.same.appearanceAttribute",
+     "select.same.blendingMode",
++    "select.same.clippingMaskShape",
+     "select.same.fillAndStroke",
+     "select.same.fillColor",
+     "select.same.fontFamily",
+diff --git a/crates/engine/src/cmd/select.rs b/crates/engine/src/cmd/select.rs
+index f5bbcf4422..8a4b3cc214 100644
+--- a/crates/engine/src/cmd/select.rs
++++ b/crates/engine/src/cmd/select.rs
+@@ -204,6 +204,15 @@ pub fn specs() -> Vec<CommandSpec> {
+         cmd!("select.same.shapeType", "Shape", ["Select", "Same"], None, "{}", has_selection, |s, _| same(s, "select.same.shapeType", |a, b| a
+             .kind_label()
+             == b.kind_label())),
++        cmd!(
++            "select.same.clippingMaskShape",
++            "Clipping Mask Shape",
++            ["Select", "Same"],
++            None,
++            "{} the clipping masks whose clipping path has the same shape as the first selected clipping mask's: the same subpaths, anchors and handle positions, within a millionth of a point, each shape measured from its own origin, so masks at other coordinates, on other artboards or inside other groups and layers match; a compound path's clipping shape is its members' paths together; rotation, scale and a different starting anchor make a different shape → {count, total} (the masks selected, and how many clipping masks the search found: the visible, unlocked ones)",
++            has_selection,
++            same_clipping_mask_shape
++        ),
+         cmd!("select.object.allOnSameLayers", "All on Same Layers", ["Select", "Object"], None, "{}", has_selection, same_layers),
+         cmd!("select.object.clippingMasks", "Clipping Masks", ["Select", "Object"], None, "{}", has_doc, |s, _| by_kind(s, |n| matches!(
+             n.kind,
+@@ -1652,6 +1661,106 @@ fn live_paint_group(parent: Option<&Node>) -> Option<NodeId> {
+     parent.filter(|p| is_live_paint(p)).map(|p| p.id)
+ }
+ 
++/// Select > Same > Clipping Mask Shape: every clipping mask in the document whose clipping path has
++/// the shape of the first selected one, however far from it that mask sits and whatever group,
++/// layer or artboard holds it. The count comes back with how many clipping masks the walk found, so
++/// the app can say "12 of 14".
++fn same_clipping_mask_shape(s: &mut Session, p: &Value) -> Result<Value> {
++    let cmd = "select.same.clippingMaskShape";
++    let (total, ids) = {
++        let st = s.doc()?;
++        let (refn, _) = same_reference(st, cmd)?;
++        if !refn.is_clipping_path() {
++            return Err(bad(cmd, "the first selected object is not a clipping mask"));
++        }
++        let reference = clip_shape(refn).ok_or_else(|| bad(cmd, "the clipping mask holds no path to compare"))?;
++        let mut total = 0usize;
++        let mut ids: Vec<NodeId> = Vec::new();
++        walk_selectable(&st.doc, st.isolation, |n| {
++            if !n.is_clipping_path() {
++                return true;
++            }
++            total += 1;
++            if clip_shape(n).is_some_and(|shape| same_clip_shape(&reference, &shape)) {
++                ids.push(n.id);
++            }
++            true
++        });
++        (total, ids)
++    };
++    let count = ids.len();
++    select_and_remember(s, cmd, p, ids)?;
++    Ok(json!({ "count": count, "total": total }))
++}
++
++/// The shape of the clipping path `n` holds: its own path, or a compound path's members' paths
++/// together. `None` for a clipping path that holds no path (type, or a group of the pieces a
++/// clipping path's effects draw).
++fn clip_shape(n: &Node) -> Option<ClipShape> {
++    let paths: Vec<&vectorcraft_doc::geom::PathData> = match &n.kind {
++        NodeKind::Path { path, .. } => vec![path],
++        NodeKind::Compound { children, .. } => children.iter().filter_map(|child| child.path_data()).collect(),
++        _ => Vec::new(),
++    };
++    // Every point is measured from the shape's own first anchor, which takes the translation out:
++    // two masks of one shape at different places have the same shape here.
++    let origin = paths
++        .iter()
++        .flat_map(|path| path.subpaths.iter())
++        .flat_map(|subpath| subpath.anchors.iter())
++        .next()?
++        .p;
++    let mut subpaths: Vec<ClipSubPath> = Vec::new();
++    for path in paths {
++        for subpath in &path.subpaths {
++            let mut anchors: Vec<[f64; 6]> = Vec::with_capacity(subpath.anchors.len());
++            for anchor in subpath.anchors.iter() {
++                anchors.push([
++                    anchor.p.x - origin.x,
++                    anchor.p.y - origin.y,
++                    anchor.h_in.x - origin.x,
++                    anchor.h_in.y - origin.y,
++                    anchor.h_out.x - origin.x,
++                    anchor.h_out.y - origin.y,
++                ]);
++            }
++            subpaths.push(ClipSubPath { closed: subpath.closed, anchors });
++        }
++    }
++    Some(ClipShape { subpaths })
++}
++
++/// A clipping path's shape: its subpaths, each with its anchors' points and handle positions,
++/// measured from the shape's own origin. Rotation, scale and a different starting anchor are not
++/// normalized away: each of them makes a different shape, as Select > Same > Clipping Mask Shape
++/// promises.
++struct ClipShape {
++    subpaths: Vec<ClipSubPath>,
++}
++
++struct ClipSubPath {
++    closed: bool,
++    /// Each anchor's point, incoming handle and outgoing handle, as (x, y).
++    anchors: Vec<[f64; 6]>,
++}
++
++/// Whether two clipping shapes are the same shape ([`CLIP_SHAPE_EPSILON`]).
++fn same_clip_shape(a: &ClipShape, b: &ClipShape) -> bool {
++    a.subpaths.len() == b.subpaths.len()
++        && a.subpaths.iter().zip(&b.subpaths).all(|(a, b)| {
++            a.closed == b.closed
++                && a.anchors.len() == b.anchors.len()
++                && a.anchors
++                    .iter()
++                    .zip(&b.anchors)
++                    .all(|(a, b)| a.iter().zip(b).all(|(a, b)| (a - b).abs() <= CLIP_SHAPE_EPSILON))
++        })
++}
++
++/// How far two clipping paths' points may differ and still be the same shape: a millionth of a
++/// document point, tight enough that no other shape slips in.
++const CLIP_SHAPE_EPSILON: f64 = 1e-6;
++
+ /// Select the objects [`walk_selectable`] visits that `f` accepts (not looking inside accepted
+ /// ones); `f` is given each object with the node that holds it. Select > Reselect repeats `cmd`
+ /// with `p`.
+diff --git a/crates/ui-egui/src/menus/tree.rs b/crates/ui-egui/src/menus/tree.rs
+index 60f260cd85..5360f6c3f3 100644
+--- a/crates/ui-egui/src/menus/tree.rs
++++ b/crates/ui-egui/src/menus/tree.rs
+@@ -600,6 +600,7 @@ fn built_in_tree(english_names: bool, listed: &Listed) -> Vec<(&'static str, Vec
+                         c("Stroke Weight", "select.same.strokeWeight"),
+                         c("Graphic Style", "select.same.graphicStyle"),
+                         c("Shape", "select.same.shapeType"),
++                        c("Clipping Mask Shape", "select.same.clippingMaskShape"),
+                         c("Symbol Instance", "select.same.symbolInstance"),
+                         c("Link Block Series", "select.same.linkBlockSeries"),
+                         Sep,

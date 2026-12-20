@@ -1,0 +1,686 @@
+diff --git a/crates/engine/src/cmd/prefscmds.rs b/crates/engine/src/cmd/prefscmds.rs
+index 71819e3594..368c1efed8 100644
+--- a/crates/engine/src/cmd/prefscmds.rs
++++ b/crates/engine/src/cmd/prefscmds.rs
+@@ -381,7 +381,7 @@ pub const PREF_SPECS: &[PrefSpec] = &[
+         "Brightness",
+         choice(&[("dark", "Dark"), ("mediumDark", "Medium Dark"), ("mediumLight", "Medium Light"), ("light", "Light")])
+     ),
+-    p!("uiColorScheme", "User Interface", "", "Color Scheme", choice(&[("modern", "Modern"), ("classic", "Classic")])),
++    p!("uiColorScheme", "User Interface", "", "Color Scheme", choice(&[("modern", "Modern"), ("classic", "Classic"), ("apple", "Apple"), ("apple-black", "Apple Black")])),
+     p!(
+         "uiAccent",
+         "User Interface",
+diff --git a/crates/engine/src/cmd/swatchlib.rs b/crates/engine/src/cmd/swatchlib.rs
+index cec0327e9f..b6b554031f 100644
+--- a/crates/engine/src/cmd/swatchlib.rs
++++ b/crates/engine/src/cmd/swatchlib.rs
+@@ -952,7 +952,14 @@ fn has_user_folder(s: &Session) -> std::result::Result<(), String> {
+ 
+ fn copy_to_user(s: &mut Session, p: &Value) -> Result<Value> {
+     const C: &str = "swatch.library.copyToUser";
+-    let (info, lib) = library_param(s, p, C)?;
++    // The Swatch Libraries panel's menu runs this with no `library`: the library the panel shows.
++    let (info, lib) = match text_param(p, "library", C)? {
++        Some(key) => library(s, &key).ok_or_else(|| bad(C, format!("no swatch library `{key}` (see swatch.library.list)")))?,
++        None => {
++            let current = s.libraries.current().map(str::to_string).ok_or_else(|| bad(C, "missing `library` (see swatch.library.list)"))?;
++            library(s, &current).ok_or_else(|| bad(C, format!("no swatch library `{current}` (see swatch.library.list)")))?
++        }
++    };
+     let (info, lib, copied) = match info.category {
+         "loaded" if lib.iter().any(|w| matches!(w.paint, Paint::Pattern { .. })) => {
+             return Err(bad(C, format!("`{}` has pattern swatches, which a .vcswatches file can't hold", info.name)));
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 1f0daca196..a3d010db52 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -38,6 +38,8 @@ use super::{
+     edits, export_progress, file_access, file_asks, fileio, font_menu, i18n, io, menus, opening, palette, panel_docking, panels, place, placing,
+     plugin_runs, prefs_dialog, recovery, retype_runs, screen_color, shortcuts, theme, trace_runs, unsaved, updates_ui,
+ };
++#[cfg(target_os = "android")]
++use super::phone_shell;
+ 
+ mod commands;
+ mod control;
+@@ -574,6 +576,31 @@ impl VectorcraftApp {
+             }
+         }
+         let native_ppp = self.ui_ctx.as_ref().map_or(1.0, |ctx| ctx.pixels_per_point() / ctx.zoom_factor());
++        // Rotation probe (Android): a rotation reaches the app as a resize, and nothing recreates the
++        // activity, so whatever resets the zoom does it here. Logs the views' zoom and their
++        // `fitted` flag (false means the view is due to be fitted to the artboard again) whenever the
++        // screen size changes, which tells a view-side reset from a shell-side one.
++        #[cfg(target_os = "android")]
++        if let Some(ctx) = &self.ui_ctx {
++            use std::sync::Mutex;
++            static LAST_SIZE: Mutex<Option<(f32, f32)>> = Mutex::new(None);
++            let size = ctx.content_rect().size();
++            let changed = LAST_SIZE
++                .lock()
++                .map(|mut last| {
++                    let differs = last.is_none_or(|(w, h)| (w - size.x).abs() > 0.5 || (h - size.y).abs() > 0.5);
++                    if differs {
++                        *last = Some((size.x, size.y));
++                    }
++                    differs
++                })
++                .unwrap_or(false);
++            if changed {
++                let views: Vec<(f64, bool, f64, f64)> =
++                    self.views.iter().map(|v| (v.zoom, v.fitted, v.center.x, v.center.y)).collect();
++                log::warn!("POPPIN rotation probe: screen {size:?}, ui scale {}, views {views:?}", self.session.prefs.ui_scaling);
++            }
++        }
+         // The canvas steps through the zoom stops of the current window's display.
+         // The runtime mirrors the interface, egui's own widgets included, when the root runs right to left.
+         let root = root_env(&self.session.prefs, native_ppp, self.print_ppi()).direction(self.ui_direction());
+@@ -904,10 +931,20 @@ impl VectorcraftApp {
+         let mut control_bar_place = chrome::control_bar_place(&self.ui);
+         // PLAN: assumed `chrome::window_title(&VectorcraftApp) -> String` (shell-01 A1 names the call, no row gives its signature; shell-w9).
+         let window_title = chrome::window_title(self);
++        // A phone has no title bar, options bar or status row: its shell is the action bar at the
++        // bottom (below) and the menu button, so the canvas gets the whole screen. Desktop keeps all
++        // three.
++        let phone = cfg!(target_os = "android");
++        // The title band keeps its space on a phone, but holds the phone's own bar: the menu button
++        // in a reserved strip, so it cannot land on top of the tool rail.
++        #[cfg(target_os = "android")]
++        let title_bar = phone_shell::title_bar;
++        #[cfg(not(target_os = "android"))]
++        let title_bar = chrome::app_bar;
+         let shell = AppShell::new(WindowKey::main())
+-            .title_bar_if(true, |_| None, chrome::app_bar)
++            .title_bar_if(true, |_| None, title_bar)
+             .options_bar(
+-                self.ui.control_bar,
++                self.ui.control_bar && !phone,
+                 |_| None,
+                 |ui, _cx, app: &mut VectorcraftApp| {
+                     chrome::control_bar(app, ui);
+@@ -915,20 +952,29 @@ impl VectorcraftApp {
+             )
+             .options_place(Bind::bound(&mut control_bar_place))
+             .status(
+-                self.ui.status_bar,
++                self.ui.status_bar && !phone,
+                 |_| None,
+                 |ui, _cx, app: &mut VectorcraftApp| {
+                     chrome::status_bar(app, ui);
+                 },
+             )
+             .bottom(
+-                Slot::new(chrome::HINT_SLOT).visible(self.ui.help_bar),
++                Slot::new(chrome::HINT_SLOT).visible(self.ui.help_bar && !phone),
+                 |_| None,
+                 |ui, _cx, app: &mut VectorcraftApp| {
+                     chrome::hint_bar(app, ui);
+                 },
+             )
+-            .window_title(window_title)
++            .window_title(window_title);
++        // The phone's action bar fills the shell's bottom slot: the band it takes is reserved by the
++        // shell, so the canvas ends above it and no action can sit on top of an app control.
++        #[cfg(target_os = "android")]
++        let shell = shell.bottom(
++            Slot::new(phone_shell::ACTION_SLOT).visible(true),
++            |_| None,
++            phone_shell::action_bar,
++        );
++        let shell = shell
+             .screen_mode(Bind::given(given))
+             .allow_reveal(!self.ui.presenting())
+             .body(|ui, cx, app: &mut VectorcraftApp| {
+@@ -1034,7 +1080,10 @@ pub(crate) fn root_env(prefs: &vectorcraft_engine::Prefs, native_ppp: f32, print
+     root.values.set(DrawingCursorLook::Monochrome);
+     // At the framework's compact size: about as tall as the system's arrow, with whole-pixel lines at every display scale.
+     root.values.set(ToolCursorSize::Compact);
+-    root.sizes = theme::app_sizes();
++    root.sizes = theme::app_sizes_for(theme::scheme_of(prefs));
++    // egui's own style follows the theme, so a surface the app draws with egui itself (the Create
++    // Font window, a raw Area) shows the theme's window and well fills too, not egui's default.
++    root.values.set(craft::ui::runtime::egui::style::EguiStyle::Theme);
+     root.values.set(view::zoom_scheme(print, native_ppp));
+     root.values.set(if prefs.scrub_numeric_fields { ScrubDrags::LabelOnly } else { ScrubDrags::Off });
+     // Number fields as production drew them: the value and its unit one run at the start ("720 pt"), percentages
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index ae208d356a..64dd9c5e00 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -70,6 +70,9 @@ mod page_glyphs;
+ mod paint_preview;
+ pub mod palette;
+ mod panel_docking;
++/// The phone shell: the action bar in the shell's bottom slot and the menu button. Android only.
++#[cfg(target_os = "android")]
++pub mod phone_shell;
+ mod panel_drag;
+ pub mod panels;
+ pub mod place;
+diff --git a/crates/ui-egui/src/panel_docking.rs b/crates/ui-egui/src/panel_docking.rs
+index 816a93d444..6becab4ebd 100644
+--- a/crates/ui-egui/src/panel_docking.rs
++++ b/crates/ui-egui/src/panel_docking.rs
+@@ -204,12 +204,26 @@ pub(crate) fn builtin_workspace(fronts: &[&str], tools_steps: u16) -> Workspace<
+     };
+     let main: Vec<&str> = DockTab::ALL.iter().map(|tab| tab.info().0).collect();
+     let mut columns: Vec<Column<String>> = group(main.as_slice()).into_iter().map(|g| Column::new(vec![g])).collect();
+-    let icons: Vec<Group<String>> = ICON_PANEL_GROUPS.iter().filter_map(|row| group(row)).collect();
++    // A phone has room for the rail and one docked column, no more: the icon column beside the
++    // tabbed one left the canvas at a few pixels wide. On Android the icon groups stay unplaced, so
++    // the dock is one column and those panels open from the Window menu (as a sheet) instead.
++    // `reconcile` compares against this same function, so they are not put back on the next load.
++    let icons: Vec<Group<String>> = if cfg!(target_os = "android") {
++        Vec::new()
++    } else {
++        ICON_PANEL_GROUPS.iter().filter_map(|row| group(row)).collect()
++    };
+     if !icons.is_empty() {
+         columns.push(Column::new(icons).with_iconic(true));
+     }
+     let tools = Column::new(vec![Group::new(vec![crate::toolbar::TOOLS.to_owned()], 0)]).with_steps(tools_steps);
+-    let centre = Node::split(Axis::X, BESIDE_DOCK, Node::tabs(vec![CANVAS.to_owned()], 0), Node::dock(DockEdge::End, columns));
++    // A phone docks no column at the end edge: the canvas takes the width, and the panels open as
++    // windows from the menu. Desktop keeps its columns.
++    let centre = if cfg!(target_os = "android") {
++        Node::tabs(vec![CANVAS.to_owned()], 0)
++    } else {
++        Node::split(Axis::X, BESIDE_DOCK, Node::tabs(vec![CANVAS.to_owned()], 0), Node::dock(DockEdge::End, columns))
++    };
+     let root = Node::split(Axis::X, BESIDE_DOCK, Node::dock(DockEdge::Start, vec![tools]), centre);
+     Workspace::new(Layout::new(Some(root), Vec::new()))
+ }
+diff --git a/crates/ui-egui/src/panels/libraries.rs b/crates/ui-egui/src/panels/libraries.rs
+index 11b35e7cb2..9d32ad7e53 100644
+--- a/crates/ui-egui/src/panels/libraries.rs
++++ b/crates/ui-egui/src/panels/libraries.rs
+@@ -57,6 +57,9 @@ const DELETE: &str = "ui.libraries.delete";
+ const NEW_GROUP: &str = "ui.libraries.newGroup";
+ const IMPORT: &str = "ui.libraries.import";
+ const EXPORT: &str = "ui.libraries.export";
++/// The engine's own command (not a `ui.libraries.*` row): it falls through to the engine with the
++/// panel's current library.
++const COPY_TO_USER: &str = "swatch.library.copyToUser";
+ 
+ /// The kinds of item in the order their collections show, each under its heading.
+ const KINDS: [ItemKind; 6] = [ItemKind::Color, ItemKind::Gradient, ItemKind::Pattern, ItemKind::CharStyle, ItemKind::ParaStyle, ItemKind::Graphic];
+@@ -1053,7 +1056,18 @@ fn export_picked(app: &mut VectorcraftApp, id: &str, name: &str) -> Result<Value
+ // PLAN: the six `ui.libraries.*` ids need their `UI_COMMANDS` entries (menus, hub-w2); `menu_states` gives their titles meanwhile.
+ pub(crate) fn menu_rows(_app: &VectorcraftApp) -> Vec<PanelRow> {
+     let row = |id: &str| PanelRow::Command(CommandRef::new(id));
+-    vec![row(CREATE), row(RENAME), row(DELETE), PanelRow::Separator, row(NEW_GROUP), PanelRow::Separator, row(IMPORT), row(EXPORT)]
++    vec![
++        row(CREATE),
++        row(RENAME),
++        row(DELETE),
++        PanelRow::Separator,
++        row(NEW_GROUP),
++        PanelRow::Separator,
++        row(IMPORT),
++        row(EXPORT),
++        PanelRow::Separator,
++        row(COPY_TO_USER),
++    ]
+ }
+ 
+ /// The panel menu's rows' titles, and which are enabled: all but Create New Library… and Import
+@@ -1067,6 +1081,8 @@ pub(crate) fn menu_states(app: &VectorcraftApp, states: &mut CommandStates) {
+         (NEW_GROUP, "New Group…", open),
+         (IMPORT, "Import Library…", true),
+         (EXPORT, "Export Library…", open),
++        // The swatch libraries' own command, with the panel's current library.
++        (COPY_TO_USER, "Copy to User Defined", open),
+     ] {
+         states.set(id, CommandState::new().enabled(on).title(tl!(title)));
+     }
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+new file mode 100644
+index 0000000000..fe8b56b897
+--- /dev/null
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -0,0 +1,258 @@
++//! The phone shell: the action bar in the shell's bottom slot, the menu button in the title band,
++//! and the More sheet the bar has no room for.
++//!
++//! Android only. The desktop window keeps its title bar, its menus, its options bar, its status row
++//! and its dock; this module is compiled only for `target_os = "android"` and every call into it is
++//! gated the same way.
++//!
++//! Three pieces:
++//! * [`action_bar`], the row of actions at the bottom of the screen, drawn as real widgets in the
++//!   shell's bottom slot ([`ACTION_SLOT`]) so the app lays the canvas out above it. Nothing is
++//!   painted over the app: the slot reserves its own band, which is why no action can ever sit on
++//!   top of an app control.
++//! * [`title_bar`], the menu button and the document's name in the shell's title band. The band
++//!   reserves its own strip, so the button cannot land on top of the tool rail the way a floating
++//!   one did.
++//! * [`more_sheet`], what the bar has no room for: the actions the screen cannot hold, Delete
++//!   behind a confirm, and the app's own menu tree.
++
++use craft::menu::MenuBarUi;
++use craft::ui::buttons::Button;
++use craft::ui::contract::{BodyCx, Gap, Pad, Props as _, Show, ShowContainer, Sizing};
++use craft::ui::layout::measure_slot;
++use craft::ui::layout_components::Row;
++use craft::ui::runtime::env::Env;
++use egui::{Context, Ui};
++use serde_json::json;
++
++use crate::VectorcraftApp;
++
++/// The shell slot the action bar fills. The band it takes is reserved by the shell, so the canvas
++/// ends above it.
++pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
++
++/// A finger's target: 48 dp. The interface is drawn at 1.5x on a phone (the adapter's
++/// `PHONE_UI_SCALE`), so a point is a dp and a half and 48 dp is 32 points. The bar's cells and the
++/// sheet's rows are at least this wide and this high.
++pub const TARGET: f32 = 32.0;
++
++/// The bar's actions, in the order they earn their place: the ones at the front stay on the bar when
++/// the screen is too narrow for all of them, and the rest move into the More sheet. A phone has no
++/// keyboard, so a button runs its command directly rather than showing a key combination.
++const ACTIONS: [(&str, &str); 5] = [
++    ("Undo", "edit.undo"),
++    ("Redo", "edit.redo"),
++    ("Save", "file.save"),
++    ("Group", "object.group"),
++    ("Duplicate", "edit.duplicate"),
++];
++
++/// The last cell: the sheet of everything the bar has no room for.
++const MORE: &str = "More";
++
++/// The action bar: one row of cells across the bottom of the screen, in the shell's bottom slot.
++///
++/// The cells are equal and the row fills the band exactly, so nothing can be drawn past the screen's
++/// edge. How many actions the row shows is measured, not assumed ([`fit`]): six full labels need
++/// about 24% more width than a 393 dp phone has, so the last one moves into the More sheet instead
++/// of being clipped.
++pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
++    use std::sync::atomic::Ordering;
++
++    // The band the shell reserved for the slot; the slot's own rect stands in if a pass reports none.
++    let band = if cx.rect.width() > 0.0 { cx.rect.width() } else { ui.max_rect().width() };
++    let height = if cx.rect.height() > 0.0 { cx.rect.height() } else { ui.max_rect().height() };
++    let shown = fit(ui, band);
++    let cells = shown as f32 + 1.0;
++    let gap = Env::of(ui).tokens.space.gap.tight;
++    let width = ((band - gap * (cells - 1.0)) / cells).max(0.0);
++    Row::new().gap(Gap::Tight).show(ui, |ui, _| {
++        for (label, command) in ACTIONS.iter().take(shown) {
++            // Group is Group or Ungroup, whichever the selection allows: the same test the Object
++            // menu and the Properties panel make.
++            let id = if *command == "object.group"
++                && !crate::menus::enabled(app, "object.group")
++                && crate::menus::enabled(app, "object.ungroup")
++            {
++                "object.ungroup"
++            } else {
++                *command
++            };
++            let enabled = crate::menus::enabled(app, id);
++            let clicked = cell(ui, width, height, |ui| {
++                Button::new(*label).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
++            });
++            if clicked && enabled {
++                let _ = app.run(id, json!({}));
++            }
++        }
++        let clicked = cell(ui, width, height, |ui| {
++            Button::new(MORE).tight().sizing(Sizing::FillWidth).show(ui).clicks > 0
++        });
++        if clicked {
++            SHEET_OPEN.store(!SHEET_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
++        }
++    });
++    if SHEET_OPEN.load(Ordering::Relaxed) {
++        more_sheet(ui.ctx(), app, band, shown);
++    }
++}
++
++/// One cell of the bar: `width` wide and as high as the band, its button across it.
++fn cell<R>(ui: &mut Ui, width: f32, height: f32, body: impl FnOnce(&mut Ui) -> R) -> R {
++    ui.allocate_ui_with_layout(egui::vec2(width, height), egui::Layout::top_down(egui::Align::Center), |ui| {
++        ui.set_width(width);
++        body(ui)
++    })
++    .inner
++}
++
++/// How many of [`ACTIONS`] the bar shows on a band `band` wide: as many as leave every cell - the
++/// More cell included - at least a finger's target wide and every label room for its own text.
++///
++/// The faces are measured in an invisible sizing pass (`measure_slot`), never assumed: the count
++/// follows the screen, the theme and the label text, so a narrower phone shows fewer actions rather
++/// than drawing one past the edge.
++fn fit(ui: &mut Ui, band: f32) -> usize {
++    let gap = Env::of(ui).tokens.space.gap.tight;
++    let widths: Vec<f32> = ACTIONS
++        .iter()
++        .map(|(label, _)| {
++            measure_slot(ui, band, |ui| {
++                let _ = Button::new(*label).tight().show(ui);
++            })
++            .x
++        })
++        .collect();
++    for count in (0..=ACTIONS.len()).rev() {
++        let cells = count as f32 + 1.0;
++        let width = (band - gap * (cells - 1.0)) / cells;
++        if width >= TARGET && widths[..count].iter().all(|face| *face <= width) {
++            return count;
++        }
++    }
++    0
++}
++
++/// Installs the phone layout over whatever was saved: the rail and the canvas, no docked columns,
++/// no status row and no hint bar.
++///
++/// The workspace and those two rows are *saved state*, so a build that only changes the defaults
++/// never reaches a device that has run before: the saved layout is restored and the defaults are
++/// never consulted. This is the function a first launch of a new shell version calls, under its own
++/// versioned marker, so the layout is rebuilt once and the user's later changes are left alone.
++pub fn reset_layout(app: &mut VectorcraftApp) {
++    app.ui.dock_workspace = std::sync::Arc::new(crate::panel_docking::default_workspace(&[]));
++    app.ui.status_bar = false;
++    app.ui.help_bar = false;
++}
++
++/// The title band: the menu button at the reading start and the document's name beside it.
++///
++/// The button is a finger's target high inside the band, not the whole band: a button as tall as the
++/// band read as a slab. The name is the window's own title, so the band says what the app is showing
++/// instead of standing empty beside the one control.
++pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
++    use std::sync::atomic::Ordering;
++
++    let title = crate::chrome::window_title(app);
++    let open = MENU_OPEN.load(Ordering::Relaxed);
++    Row::new().gap(Gap::Item).pad(Pad::Regular).room_height(TARGET).show(ui, |ui, _| {
++        if Button::new(if open { "Close" } else { "Menu" }).tight().show(ui).clicks > 0 {
++            MENU_OPEN.store(!open, Ordering::Relaxed);
++        }
++        ui.add(egui::Label::new(egui::RichText::new(title.clone()).color(ui.visuals().text_color())).truncate());
++    });
++    if MENU_OPEN.load(Ordering::Relaxed) {
++        menu_window(ui.ctx(), app);
++    }
++}
++
++/// Whether the menu window is open. A static rather than a field on the app: this module is a view
++/// over the app, and the shell keeps no state of its own.
++static MENU_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// Whether the More sheet is open.
++static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// Whether the More sheet is asking before it deletes.
++static DELETE_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// What the bar has no room for, as a sheet over the bottom of the screen: the actions the band
++/// cannot hold, Delete (which asks first), and the app's own menu tree behind one row.
++fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, shown: usize) {
++    use std::sync::atomic::Ordering;
++
++    let row = (band - 2.0 * TARGET).max(160.0);
++    let mut open = true;
++    let mut ran = false;
++    egui::Window::new("More")
++        .id(egui::Id::unique("vectorcraft_phone_more"))
++        .open(&mut open)
++        .collapsible(false)
++        .resizable(false)
++        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
++        .default_width(band)
++        .show(ctx, |ui| {
++            for (label, command) in ACTIONS.iter().skip(shown) {
++                let enabled = crate::menus::enabled(app, *command);
++                if ui.add_enabled(enabled, egui::Button::new(*label).min_size(egui::vec2(row, TARGET))).clicked() {
++                    let _ = app.run(*command, json!({}));
++                    ran = true;
++                }
++            }
++            ui.separator();
++            // Delete is not one tap away on a phone: it is destructive, so it asks first, the same
++            // two-step the desktop app's own delete confirm makes.
++            if DELETE_ASKED.load(Ordering::Relaxed) {
++                ui.label("Delete the selection?");
++                ui.horizontal(|ui| {
++                    if ui.add(egui::Button::new("Delete").min_size(egui::vec2(row / 2.0, TARGET))).clicked() {
++                        let _ = app.run("object.delete", json!({}));
++                        DELETE_ASKED.store(false, Ordering::Relaxed);
++                        ran = true;
++                    }
++                    if ui.add(egui::Button::new("Cancel").min_size(egui::vec2(row / 2.0, TARGET))).clicked() {
++                        DELETE_ASKED.store(false, Ordering::Relaxed);
++                    }
++                });
++            } else if ui
++                .add_enabled(crate::menus::enabled(app, "object.delete"), egui::Button::new("Delete").min_size(egui::vec2(row, TARGET)))
++                .clicked()
++            {
++                DELETE_ASKED.store(true, Ordering::Relaxed);
++            }
++            ui.separator();
++            if ui.add(egui::Button::new("Menus").min_size(egui::vec2(row, TARGET))).clicked() {
++                MENU_OPEN.store(true, Ordering::Relaxed);
++                SHEET_OPEN.store(false, Ordering::Relaxed);
++            }
++        });
++    if ran {
++        SHEET_OPEN.store(false, Ordering::Relaxed);
++    }
++    if !open {
++        SHEET_OPEN.store(false, Ordering::Relaxed);
++    }
++}
++
++/// The app's menus in a window, while the menu button is open: the whole tree, which is the same
++/// object the desktop bar draws (`chrome.rs`), so every row - Window > Properties among them - is
++/// the app's own row and runs the app's own command.
++fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
++    use std::sync::atomic::Ordering;
++
++    let mut window_open = true;
++    egui::Window::new("VectorCraft")
++        .id(egui::Id::unique("vectorcraft_phone_menus"))
++        .open(&mut window_open)
++        .collapsible(false)
++        .resizable(false)
++        .default_pos(egui::pos2(12.0, 64.0))
++        .show(ctx, |ui| {
++            let _ = MenuBarUi::new(&app.menus.laid).alt_keys(false).show(ui);
++        });
++    if !window_open {
++        MENU_OPEN.store(false, Ordering::Relaxed);
++    }
++}
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+index efd48d3c83..001ca03610 100644
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -85,22 +85,28 @@ impl Accent {
+     }
+ }
+ 
+-/// User Interface › Color Scheme: Modern (slate greys and the chosen accent) or Classic (the
+-/// default: neutral greys and a blue accent). Both keep the same layout, cards and corners; only
+-/// the colours differ.
++/// User Interface › Color Scheme: Modern (slate greys and the chosen accent), Classic (the
++/// default: neutral greys and a blue accent) or Apple (the dark iOS palette in `craft.apple`, with
++/// the Apple metrics of [`APPLE_SIZES`]). All three keep the same layout, cards and corners; only
++/// the colours, the sizes and the type differ.
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+ pub enum Scheme {
+     Modern,
+     #[default]
+     Classic,
++    Apple,
++    /// The phone's scheme: the Apple palette on a true black ground, for an OLED screen.
++    AppleBlack,
+ }
+ 
+ impl Scheme {
+-    pub const ALL: [Scheme; 2] = [Scheme::Modern, Scheme::Classic];
++    pub const ALL: [Scheme; 4] = [Scheme::Modern, Scheme::Classic, Scheme::Apple, Scheme::AppleBlack];
+     pub fn id(self) -> &'static str {
+         match self {
+             Scheme::Modern => "modern",
+             Scheme::Classic => "classic",
++            Scheme::Apple => "apple",
++            Scheme::AppleBlack => "apple-black",
+         }
+     }
+     pub fn parse(s: &str) -> Option<Self> {
+@@ -113,13 +119,18 @@ fn theme_id(id: &str) -> ThemeId {
+     ThemeId::parse(id).unwrap_or_else(|_| ThemeId::suite_default())
+ }
+ 
++/// The saved Color Scheme ([`Scheme`]), Classic when the preference names none.
++pub fn scheme_of(prefs: &Prefs) -> Scheme {
++    Scheme::parse(&prefs.ui_color_scheme).unwrap_or_default()
++}
++
+ /// The root theme the saved interface preferences select: its id, its fixed mode (the four
+ /// brightness levels decide light or dark, never the system) and the accent seed. Classic keeps its
+ /// own blue and Modern's coral is in its theme files, so both return no seed there.
+ pub fn root_theme(prefs: &Prefs) -> (ThemeId, ModeChoice, Option<Rgba>) {
+     let brightness = Brightness::parse(&prefs.ui_brightness).unwrap_or_default();
+     let accent = Accent::parse(&prefs.ui_accent).unwrap_or_default();
+-    let scheme = Scheme::parse(&prefs.ui_color_scheme).unwrap_or_default();
++    let scheme = scheme_of(prefs);
+     let dark = matches!(brightness, Brightness::Dark | Brightness::MediumDark);
+     let mode = if dark { ModeChoice::Dark } else { ModeChoice::Light };
+     match scheme {
+@@ -131,6 +142,11 @@ pub fn root_theme(prefs: &Prefs) -> (ThemeId, ModeChoice, Option<Rgba>) {
+             };
+             (theme_id(id), mode, None)
+         }
++        // Apple is one dark palette in craft-libs (`crates/theme/themes/apple.json`, variants:
++        // "dark"): the four brightness levels do not apply to it, and the accent is its own blue.
++        Scheme::Apple => (theme_id("craft.apple"), ModeChoice::Dark, None),
++        // The same palette on a true black ground: the phone's default, for an OLED panel.
++        Scheme::AppleBlack => (theme_id("craft.apple-black"), ModeChoice::Dark, None),
+         Scheme::Modern => {
+             let id = match brightness {
+                 Brightness::Dark | Brightness::Light => "craft.vectorcraft-modern",
+@@ -225,6 +241,95 @@ pub fn app_sizes() -> Arc<AppSizes> {
+     Arc::clone(&SHARED)
+ }
+ 
++/// The Apple scheme's sizes ([`Scheme::Apple`]), over the framework's size sets (`sizes.json`): the
++/// metrics of the design he approved on a 4-point grid. Every touch target is at least 44 points
++/// (`size.rail.button`, `size.control.md`, `size.button`, `size.row.*`, `size.panel_header`), the
++/// tool rail is 52 points wide, a docked column 320, and the type is his scale: Display 28 on 34,
++/// Headline 20 on 24, Title 17 on 22, Body 15 on 20, Caption 12 on 16. Corners are 8 points on
++/// controls and buttons, 12 on surfaces and 16 on windows. Both densities are the same set: Apple
++/// has one density.
++const APPLE_SIZES: &[u8] = br#"{
++    "all": {
++        "radius.button": 8,
++        "radius.control": 8,
++        "radius.panel": 0,
++        "radius.surface": 12,
++        "radius.window": 16,
++        "size.bar.column": 20,
++        "size.bar.status": 30,
++        "size.bar.tab": 44,
++        "size.bar.tab_large": 52,
++        "size.bar.title": 44,
++        "size.button": 48,
++        "size.control.md": 48,
++        "size.control.sm": 32,
++        "size.dialog.button": 96,
++        "size.dialog.button_height": 48,
++        "size.dock.column": 320,
++        "size.handle.md": 10,
++        "size.hit.edge": 32,
++        "size.hit.grab": 24,
++        "size.hit.target": 8,
++        "size.page.column": 360,
++        "size.page.margin": 16,
++        "size.panel_header": 48,
++        "size.rail.button": 44,
++        "size.rail.width": 52,
++        "size.row.item": 48,
++        "size.row.menu": 48,
++        "size.row.text": 22,
++        "size.row.tree": 48,
++        "space.gap.inline": 4,
++        "space.gap.item": 8,
++        "space.gap.row": 4,
++        "space.gap.section": 16,
++        "space.gap.stack": 8,
++        "space.gap.tight": 2,
++        "space.pad.control": 8,
++        "space.pad.dialog": 20,
++        "space.pad.regular": 12,
++        "space.pad.roomy": 16,
++        "stroke.focus": 2,
++        "stroke.icon": 0.0729,
++        "typography.body.line_height": 20,
++        "typography.body.size": 15,
++        "typography.body_large.line_height": 22,
++        "typography.body_large.size": 17,
++        "typography.body_strong.line_height": 20,
++        "typography.body_strong.size": 15,
++        "typography.caption.line_height": 16,
++        "typography.caption.size": 12,
++        "typography.display.line_height": 34,
++        "typography.display.size": 28,
++        "typography.heading.line_height": 24,
++        "typography.heading.size": 20,
++        "typography.label.line_height": 18,
++        "typography.label.size": 13,
++        "typography.message_body.line_height": 20,
++        "typography.message_body.size": 15,
++        "typography.message_title.line_height": 24,
++        "typography.message_title.size": 20,
++        "typography.page_title.line_height": 24,
++        "typography.page_title.size": 20,
++        "typography.title.line_height": 22,
++        "typography.title.size": 17
++    }
++}"#;
++
++/// The sizes `scheme` draws with: the app's own for Modern and Classic ([`app_sizes`]), the Apple
++/// set for Apple ([`APPLE_SIZES`]).
++pub fn app_sizes_for(scheme: Scheme) -> Arc<AppSizes> {
++    if !matches!(scheme, Scheme::Apple | Scheme::AppleBlack) {
++        return app_sizes();
++    }
++    static APPLE: LazyLock<Arc<AppSizes>> = LazyLock::new(|| Arc::new(AppSizes::parse_or_default(APPLE_SIZES)));
++    #[cfg(test)]
++    if let Some(sizes) = SIZES_IN_TEST.with(|sizes| sizes.borrow().clone()) {
++        return sizes;
++    }
++    Arc::clone(&APPLE)
++}
++
+ #[cfg(test)]
+ thread_local! {
+     /// The sizes [`app_sizes`] gives on this thread while [`with_comfortable_gaps`] runs.
+diff --git a/crates/ui-egui/src/toolbar.rs b/crates/ui-egui/src/toolbar.rs
+index 7c58ec6c20..761d82d4e5 100644
+--- a/crates/ui-egui/src/toolbar.rs
++++ b/crates/ui-egui/src/toolbar.rs
+@@ -558,8 +558,14 @@ fn show_rail(app: &mut VectorcraftApp, ui: &mut Ui, owner: Owner, at: GroupAt, m
+         .opens(opens)
+         .tips(&cards)
+         .active_look(ActiveLook::Pressed)
+-        .density(rail_density(app, &owner))
+-        .bar_at_rest();
++        .density(rail_density(app, &owner));
++    // A phone shows the rail's bar only while the rail is touched: a bar that stays at rest drew a white
++    // line down the inside of the rail, which read as a stray scrollbar rather than as overflow. A short
++    // window keeps the bar at rest, where it is the only sign that tools are hidden below.
++    #[cfg(not(target_os = "android"))]
++    {
++        rail = rail.bar_at_rest();
++    }
+     if let Some(tool) = &located {
+         rail = rail.mark(tool);
+     }

@@ -1,0 +1,28 @@
+# Vendored from zed-industries/zed branch gpui-android (crates/gpui_android),
+# with workspace dependencies rewritten to explicit versions/paths for RSCode's
+# gpui-fast workspace. See adapters/rscode/prepare.sh.
+[package]
+name = "gpui_android"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+path = "src/gpui_android.rs"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6", features = ["native-activity"] }
+android_logger = "0.15"
+anyhow = "1"
+futures = "0.3"
+jni = "0.21"
+serde_json = "1"
+gpui = { path = "../../gpui-fast/crates/gpui" }
+gpui_wgpu = { git = "https://github.com/longbridge/gpui-fast", rev = "c606fa619ddeed9fb6b2635a9a3ecba31b70f99e", package = "gpui_renderer_wgpu" }
+libc = "0.2"
+log = "0.4"
+parking_lot = "0.12"
+raw-window-handle = "0.6"
+uuid = { version = "1", features = ["serde"] }
+wgpu = { version = "31.0.1", default-features = false }

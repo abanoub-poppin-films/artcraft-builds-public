@@ -1,0 +1,13 @@
+--- adapters/vectorcraft/java/com/artcraft/vectorcraft/VectorCraftActivity.java
++++ adapters/vectorcraft/java/com/artcraft/vectorcraft/VectorCraftActivity.java
+@@ -127,6 +127,10 @@
+     private int captionBarPadding = 0;
+     private int safeInsetTop = 0;
+     private int safeInsetBottom = 0;
++    // A hash of the insets last applied, so an inset pass that changes nothing returns early. The
++    // builder's fullscreen pass writes this field and the snippet that reads it; both live here so
++    // the class declares what it uses.
++    private int lastInsetsHash = -1;
+     private boolean lightTheme = false;
+     private View.OnApplyWindowInsetsListener chainedInsetsListener;
+ 

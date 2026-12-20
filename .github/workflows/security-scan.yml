@@ -1,0 +1,347 @@
+name: Security Vulnerability Scan
+
+on:
+  schedule:
+    # Run every Monday at 04:00 UTC to detect newly disclosed CVEs
+    - cron: '0 4 * * 1'
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cargo-audit:
+    name: Rust Dependency Audit (Cargo Audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+
+      - name: Install cargo-audit
+        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+
+      - name: Run Cargo Audit across all crates
+        run: |
+          echo "=== Auditing launcher ==="
+          if [ -d "launcher" ]; then
+            (cd launcher && cargo audit --json > cargo-audit.json 2>&1 || true)
+            (cd launcher && cargo audit || true)
+          fi
+
+          echo "=== Auditing all other Cargo lockfiles in repository ==="
+          find . -name "Cargo.lock" -not -path "*/target/*" -not -path "./launcher/*" | while read -r lockfile; do
+            dir=$(dirname "$lockfile")
+            echo "Auditing $dir..."
+            (cd "$dir" && cargo audit || true)
+          done
+
+      - name: Save Cargo Audit Report Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: cargo-audit-report
+          path: launcher/cargo-audit.json
+
+  cargo-deny:
+    name: Rust Supply Chain & License Audit (cargo-deny)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Run cargo-deny on launcher
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2
+        continue-on-error: true
+        with:
+          manifest-path: launcher/Cargo.toml
+          config: deny.toml
+          command: check advisories bans licenses sources
+
+  semgrep:
+    permissions:
+      contents: read
+      security-events: write
+    name: Multi-Language & Android SAST (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Run Semgrep Security Audit
+        run: |
+          semgrep scan \
+            --config "p/security-audit" \
+            --config "p/owasp-top-ten" \
+            --config "p/secrets" \
+            --config "p/android" \
+            --config "p/owasp-mobile-top-ten" \
+            --sarif \
+            --output semgrep.sarif \
+            --error || true
+
+      - name: Upload Semgrep SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+      - name: Save Semgrep SARIF Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: semgrep-sarif-report
+          path: semgrep.sarif
+
+  mobsfscan:
+    permissions:
+      contents: read
+      security-events: write
+    name: Mobile Security SAST (mobsfscan)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Run mobsfscan Android SAST
+        uses: MobSF/mobsfscan@27ff864318c5e3bf122295ad2553b441a948a3e3 # main
+        continue-on-error: true
+        with:
+          args: '. --sarif --output mobsfscan.sarif'
+
+      - name: Upload mobsfscan SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        if: always()
+        with:
+          sarif_file: mobsfscan.sarif
+          category: mobsfscan
+
+      - name: Save mobsfscan SARIF Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: mobsfscan-sarif-report
+          path: mobsfscan.sarif
+
+  codeql:
+    permissions:
+      contents: read
+      security-events: write
+    name: CodeQL Static Analysis (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build-mode: none
+          - language: python
+            build-mode: none
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended,security-and-quality
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        with:
+          category: "/language:${{ matrix.language }}"
+
+  trivy:
+    permissions:
+      contents: read
+      security-events: write
+    name: Filesystem, Dependency & Misconfig Scan (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Run Trivy Vulnerability & Misconfig Scanner
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # master
+        continue-on-error: true
+        with:
+          scan-type: 'fs'
+          scanners: 'vuln,secret,misconfig'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+          ignore-unfixed: true
+
+      - name: Upload Trivy SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
+          category: trivy
+
+      - name: Save Trivy SARIF Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: trivy-sarif-report
+          path: trivy-results.sarif
+
+  zizmor:
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    name: GitHub Actions Workflow Security (zizmor)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3 # v0.9.0
+        continue-on-error: true
+
+  bandit:
+    permissions:
+      contents: read
+      security-events: write
+    name: Python Security SAST (Bandit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Bandit with SARIF plugin
+        run: pip install bandit bandit-sarif-formatter
+
+      - name: Run Bandit SAST Scan
+        # test/ is excluded: the unit tests shell out to git/the generator/cargo by
+        # design, which produced ~140 B603/B607/B404 alerts of pure noise. lib/ and
+        # scripts/ remain scanned (local build tooling).
+        run: |
+          bandit -r lib/ scripts/ -f sarif -o bandit.sarif || true
+
+      - name: Upload Bandit SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        if: always()
+        with:
+          sarif_file: bandit.sarif
+          category: bandit
+
+      - name: Save Bandit SARIF Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: bandit-sarif-report
+          path: bandit.sarif
+
+  osv-scanner:
+    permissions:
+      contents: read
+      security-events: write
+    name: Multi-Ecosystem Supply Chain Audit (OSV-Scanner)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Run OSV-Scanner
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        continue-on-error: true
+        with:
+          scan-args: |-
+            --output=osv-results.sarif
+            --format=sarif
+            -r
+            .
+
+      - name: Upload OSV-Scanner SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@107d1bed955603d0450c957e04541fd3660ec063 # v3.39.7
+        if: always()
+        with:
+          sarif_file: osv-results.sarif
+          category: osv-scanner
+
+      - name: Save OSV-Scanner SARIF Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: osv-scanner-sarif-report
+          path: osv-results.sarif
+
+  gitleaks:
+    name: Secret & Token Detection (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Run Gitleaks Secret Scanner
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: true
+          GITLEAKS_ENABLE_SUMMARY: true
+
+  trufflehog:
+    name: Secret & Credential Leak Detection (TruffleHog)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Run TruffleHog OSS
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        continue-on-error: true
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch || 'main' }}
+          head: HEAD
+          extra_args: --only-verified

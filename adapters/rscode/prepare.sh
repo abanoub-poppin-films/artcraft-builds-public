@@ -1,0 +1,1581 @@
+#!/usr/bin/env bash
+# Adapter for RSCode (https://github.com/rokartur/rscode): VS Code rebuilt in Rust on GPUI
+# (longbridge/gpui-fast, retained mode), reading a plain VS Code checkout (upstream/) at
+# build time. GPUI upstream has no Android platform in the pinned fork rev, so this adapter
+# transplants Zed's gpui-android branch platform (vendored under vendor/, deps rewritten to
+# the gpui-fast workspace) into the build:
+#
+#   * crates/gpui_android vendored from zed gpui-android branch, gpui_platform from the
+#     pinned gpui-fast rev with the Android arm + android_init added (see vendor/);
+#   * native/[patch] gets gpui_platform pointed at the vendored copy;
+#   * the app crate becomes a library too (main.rs renamed entry), and a thin Android
+#     shell crate (apps/rscode-android) exports android_main: HOME/XDG/TMPDIR into app
+#     storage, gpui_platform::android_init, then the app's own main;
+#   * the VS Code tree (tag from port/product.json's upstream version, 1.150.0) is cloned
+#     shallow into upstream/ if missing - the app's build scripts read its src/vs tree.
+#
+# Extensions do not run on Android yet (the extension host is Bun; not packaged here):
+# the workbench, editor, settings and file operations are the port's Rust code and run
+# standalone. File access is direct paths under the all-files permission (the app's own
+# file services), with /sdcard as the natural root.
+#
+# Run by lib/build-common.sh as: prepare.sh <app> <title> <source-dir> <mode>
+
+set -Eeuo pipefail
+APP="${1:-rscode}"
+TITLE="${2:-RSCode}"
+SRC="${3:-source/rscode}"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [[ "$SRC" = /* ]]; then
+    SRC_ABS="$SRC"
+else
+    SRC_ABS="$ROOT/$SRC"
+fi
+ADAPTER="$ROOT/adapters/$APP"
+DEST="$SRC_ABS/apps/$APP-android"
+
+echo "Preparing $TITLE ($APP) from $SRC_ABS"
+
+# --------------------------------------------------------------------------------------------------
+# The VS Code tree the port reads at build time (native/vscode_src.rs): upstream/ beside native/.
+# --------------------------------------------------------------------------------------------------
+if [[ ! -d "$SRC_ABS/upstream/src/vs" ]]; then
+    echo "Cloning VS Code 1.150.0 (shallow) into $SRC_ABS/upstream..."
+    rm -rf "$SRC_ABS/upstream"
+    git -c filter.lfs.smudge= -c filter.lfs.required=false clone -q --depth 1 --branch 1.150.0 \
+        https://github.com/microsoft/vscode "$SRC_ABS/upstream"
+fi
+
+# --------------------------------------------------------------------------------------------------
+# Vendor the Android GPUI platform into the tree and point gpui_platform at it.
+# --------------------------------------------------------------------------------------------------
+mkdir -p "$SRC_ABS/native/vendor/builder-android"
+rm -rf "$SRC_ABS/native/vendor/builder-android/gpui_android" "$SRC_ABS/native/vendor/builder-android/gpui_platform" "$SRC_ABS/native/vendor/builder-android/gpui_renderer_wgpu"
+cp -a "$ADAPTER/vendor/gpui_android" "$SRC_ABS/native/vendor/builder-android/gpui_android"
+cp -a "$ADAPTER/vendor/gpui_platform" "$SRC_ABS/native/vendor/builder-android/gpui_platform"
+cp -a "$ADAPTER/vendor/gpui_renderer_wgpu" "$SRC_ABS/native/vendor/builder-android/gpui_renderer_wgpu"
+
+python3 - "$SRC_ABS/native/Cargo.toml" "$ROOT/vendor" "$SRC_ABS/native" <<'PY'
+from pathlib import Path
+import re, sys
+
+p = Path(sys.argv[1])
+s = p.read_text()
+# trash has no Android platform implementation upstream (its platform module is
+# cfg'd out), so the files crate's trash = "5" cannot compile for Android. Point
+# it at the builder's trash stub (permanent-delete semantics, full API surface).
+import shutil
+stub_src = Path(sys.argv[2]) / "trash"
+stub_dst = Path(sys.argv[3]) / "vendor" / "trash"
+if stub_dst.exists():
+    shutil.rmtree(stub_dst)
+shutil.copytree(stub_src, stub_dst)
+if '[patch.crates-io]' not in s:
+    s = s.rstrip() + '\n\n[patch.crates-io]\ntrash = { path = "vendor/trash" }\n'
+else:
+    if 'trash = { path = "vendor/trash" }' not in s:
+        s = s.replace('[patch.crates-io]\n', '[patch.crates-io]\ntrash = { path = "vendor/trash" }\n', 1)
+header = '[patch."https://github.com/longbridge/gpui-fast"]'
+entries = ('gpui_platform = { path = "vendor/builder-android/gpui_platform" }\n'
+           'gpui_renderer_wgpu = { path = "vendor/builder-android/gpui_renderer_wgpu" }')
+if header not in s:
+    raise SystemExit("native/Cargo.toml has no gpui-fast patch section to extend")
+parts = s.split(header, 1)
+next_sec = re.search(r"\n\[", parts[1])
+patch_sec = parts[1][: next_sec.start()] if next_sec else parts[1]
+rest = parts[1][next_sec.start():] if next_sec else ""
+patch_sec = re.sub(r"^\s*gpui_platform\s*=.*\n?", "", patch_sec, flags=re.M)
+patch_sec = re.sub(r"^\s*gpui_renderer_wgpu\s*=.*\n?", "", patch_sec, flags=re.M)
+s = parts[0] + header + "\n" + entries + "\n" + patch_sec.lstrip("\n") + rest
+p.write_text(s)
+print("native/Cargo.toml: gpui_platform + gpui_renderer_wgpu pointed at vendored copies")
+PY
+
+# The vendored gpui re-export of the priority-queue dispatcher types is cfg'd to
+# windows/linux/wasm; gpui_android's dispatcher needs them on Android too (the queue
+# module itself is ungated and portable).
+python3 - "$SRC_ABS/native/vendor/gpui-fast/crates/gpui/src/gpui.rs" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text()
+old = '#[cfg(any(target_os = "windows", target_os = "linux", target_family = "wasm"))]\npub use queue::{PriorityQueueReceiver, PriorityQueueSender};'
+new = '#[cfg(any(target_os = "windows", target_os = "linux", target_os = "android", target_family = "wasm"))]\npub use queue::{PriorityQueueReceiver, PriorityQueueSender};'
+changed = False
+if old in t:
+    t = t.replace(old, new, 1)
+    changed = True
+    print("gpui.rs: priority-queue re-export enabled for Android")
+elif new not in t:
+    print("gpui.rs: priority-queue re-export already ungated (newer gpui-fast); skipping")
+mod_old = "#[cfg(any(\n    test,\n    target_os = \"windows\",\n    target_os = \"linux\",\n    target_family = \"wasm\",\n    feature = \"test-support\",\n    feature = \"bench-support\"\n))]\npub mod queue;"
+mod_new = "#[cfg(any(\n    test,\n    target_os = \"windows\",\n    target_os = \"linux\",\n    target_os = \"android\",\n    target_family = \"wasm\",\n    feature = \"test-support\",\n    feature = \"bench-support\"\n))]\npub mod queue;"
+if mod_old in t:
+    t = t.replace(mod_old, mod_new, 1)
+    changed = True
+    print("gpui.rs: queue module enabled for Android")
+elif mod_new not in t:
+    print("gpui.rs: queue module already ungated (newer gpui-fast); skipping")
+if changed:
+    p.write_text(t)
+# The Platform trait's clipboard_format defaults are cfg'd the same way; without
+# them the App methods above have nothing to call on Android.
+pp = p.parent / "platform.rs"
+pt = pp.read_text()
+for fn_name in ("write_clipboard_format", "read_clipboard_format"):
+    old_c = f'    #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows"))]\n    fn {fn_name}('
+    new_c = f'    #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows", target_os = "android"))]\n    fn {fn_name}('
+    if pt.count(old_c) == 1:
+        pt = pt.replace(old_c, new_c, 1)
+        print(f"platform.rs: {fn_name} enabled for Android")
+    elif pt.count(new_c) != 1:
+        raise SystemExit(f"platform.rs {fn_name} cfg anchor gone")
+pp.write_text(pt)
+PY
+
+# --------------------------------------------------------------------------------------------------
+# exthost Android fallbacks: the extension-host crate gates its platform items to
+# macos/linux/windows. Android reuses the Linux ones (target platform name, curl-based
+# request service - curl is absent on Android, so requests fail gracefully at runtime;
+# secrets fall back to the in-memory store via the io::Error alias like Windows).
+# --------------------------------------------------------------------------------------------------
+python3 - "$SRC_ABS/native/crates/exthost/src/stores/mod.rs" "$SRC_ABS/native/crates/exthost/src/main_thread_secret_state.rs" "$SRC_ABS/native/crates/exthost/src/request.rs" "$SRC_ABS/native/crates/exthost/src/request/linux.rs" <<'PY'
+from pathlib import Path
+import sys
+
+def patch(path, pairs):
+    p = Path(path)
+    t = p.read_text()
+    for old, new in pairs:
+        if t.count(new) >= 1:
+            print(f"{p.name}: already patched, skipping")
+        elif t.count(old) == 1:
+            t = t.replace(old, new, 1)
+        else:
+            raise SystemExit(f"anchor gone in {path}: {old[:60]!r} (count={t.count(old)})")
+    p.write_text(t)
+    print(f"{p.name}: Android fallbacks added")
+
+patch(sys.argv[1], [(
+    '#[cfg(target_os = "windows")]\npub const CURRENT_TARGET_PLATFORM: &str = if cfg!(target_arch = "aarch64") { "win32-arm64" } else { "win32-x64" };',
+    '#[cfg(target_os = "windows")]\npub const CURRENT_TARGET_PLATFORM: &str = if cfg!(target_arch = "aarch64") { "win32-arm64" } else { "win32-x64" };\n#[cfg(target_os = "android")]\npub const CURRENT_TARGET_PLATFORM: &str = if cfg!(target_arch = "aarch64") { "linux-arm64" } else { "linux-x64" };',
+)])
+patch(sys.argv[2], [(
+    '#[cfg(target_os = "windows")]\nuse std::io::Error as KeychainError;',
+    '#[cfg(target_os = "windows")]\nuse std::io::Error as KeychainError;\n#[cfg(target_os = "android")]\nuse std::io::Error as KeychainError;',
+), (
+    '    #[cfg(target_os = "macos")]\n    fn accounts(&self) -> Result<Vec<String>, KeychainError> {',
+    '    /// The account of every secret, for `secretStorageService.keys()`.\n'
+    '    #[cfg(target_os = "android")]\n'
+    '    fn accounts(&self) -> Result<Vec<String>, KeychainError> {\n'
+    '        match &self.secrets {\n'
+    '            Secrets::Memory(secrets) => Ok(secrets.keys().cloned().collect()),\n'
+    '            _ => Ok(Vec::new()),\n'
+    '        }\n'
+    '    }\n\n'
+    '    #[cfg(target_os = "macos")]\n'
+    '    fn accounts(&self) -> Result<Vec<String>, KeychainError> {',
+)])
+patch(sys.argv[3], [
+    ('#[cfg(any(target_os = "linux", target_os = "windows"))]\nmod linux;',
+     '#[cfg(any(target_os = "linux", target_os = "android", target_os = "windows"))]\nmod linux;'),
+    ('#[cfg(target_os = "linux")]\nuse linux::{lookup_kerberos_authorization, resolve_proxy_with, send};',
+     '#[cfg(any(target_os = "linux", target_os = "android"))]\nuse linux::{lookup_kerberos_authorization, resolve_proxy_with, send};'),
+])
+p = Path(sys.argv[4])
+t = p.read_text()
+for fn in ("resolve_proxy_with", "lookup_kerberos_authorization"):
+    old = f'#[cfg(target_os = "linux")]\npub(super) fn {fn}'
+    new = f'#[cfg(any(target_os = "linux", target_os = "android"))]\npub(super) fn {fn}'
+    if t.count(old) == 1:
+        t = t.replace(old, new, 1)
+    elif t.count(new) != 1:
+        raise SystemExit(f"request/linux.rs anchor gone for {fn}")
+p.write_text(t)
+print("request/linux.rs: Android fallbacks added")
+PY
+
+# --------------------------------------------------------------------------------------------------
+# App-crate Android fallbacks: the workbench's per-OS modules (webview, power,
+# keyboard layout, clipboard pasteboard, hotkeys, accessibility, diagnostics,
+# policy, icons, host window toggles) define their items only for macos/linux/
+# windows. Android gets the Linux implementations where they are portable Rust
+# (reading /proc, env vars, GPUI clipboard formats) and inert stubs where they are
+# desktop-only (webviews, global hotkeys, screen readers, power assertions).
+# --------------------------------------------------------------------------------------------------
+python3 - "$SRC_ABS/native/crates/app/src" <<'PY'
+from pathlib import Path
+import sys
+
+src = Path(sys.argv[1])
+
+def patch(rel, pairs):
+    p = src / rel
+    t = p.read_text()
+    for old, new in pairs:
+        if t.count(new) >= 1:
+            print(f"{rel}: already patched, skipping")
+        elif t.count(old) == 1:
+            t = t.replace(old, new, 1)
+        else:
+            raise SystemExit(f"anchor gone in {rel}: {old[:60]!r} (count={t.count(old)})")
+    p.write_text(t)
+    print(f"{rel}: Android fallbacks added")
+
+# terminal profiles: on Android the default terminal is the Termux shim in $SHELL, not the
+# local bash a settings-default profile resolves to on PATH.
+patch('terminal/profiles.rs', [(
+    'pub fn default_profile(profiles: &[Profile], default_name: Option<&str>, system_shell: &str) -> Profile {\n    if let Some(profile) = default_name.and_then(|name| profiles.iter().find(|profile| profile.name == name && !profile.auto_detected)) {',
+    'pub fn default_profile(profiles: &[Profile], default_name: Option<&str>, system_shell: &str) -> Profile {\n'
+    '    #[cfg(target_os = "android")]\n'
+    '    if system_shell.contains("librscode_termux_shell") {\n'
+    '        return Profile { name: "Termux".into(), path: PathBuf::from(system_shell), args: Vec::new(), env: HashMap::new(), icon: None, color: None, override_name: false, auto_detected: false, is_from_path: false };\n'
+    '    }\n'
+    '    if let Some(profile) = default_name.and_then(|name| profiles.iter().find(|profile| profile.name == name && !profile.auto_detected)) {',
+)])
+
+# Touch input: the terminal registers an input handler too, so a tap on it is recognised as a
+# text surface (summons the soft keyboard); the workbench input handler routes text to the
+# terminal while it has focus and reports the terminal bounds for it.
+patch('workbench/terminal_view.rs', [(
+    '    fn paint_terminal_pane(&mut self, id: u32, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut Context<Self>) {\n        self.terminal_metrics(window);',
+    '    fn paint_terminal_pane(&mut self, id: u32, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut Context<Self>) {\n        self.terminal_metrics(window);\n'
+    '        #[cfg(target_os = "android")]\n'
+    '        {\n'
+    '            let entity = cx.entity();\n'
+    '            window.handle_input(&self.terminal_view.focus, gpui::ElementInputHandler::new(bounds, entity), &*cx);\n'
+    '        }',
+)])
+patch('workbench/text_input.rs', [
+    (
+        '    fn text_for_range(&mut self, range: Range<usize>, adjusted_range: &mut Option<Range<usize>>, window: &mut Window, _: &mut Context<Self>) -> Option<String> {\n        if let Some(id) = self.focused_input(window) {',
+        '    fn text_for_range(&mut self, range: Range<usize>, adjusted_range: &mut Option<Range<usize>>, window: &mut Window, _: &mut Context<Self>) -> Option<String> {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        if self.terminal_view.focus.is_focused(window) {\n'
+        '            *adjusted_range = Some(0..0);\n'
+        '            return Some(String::new());\n'
+        '        }\n'
+        '        if let Some(id) = self.focused_input(window) {',
+    ),
+    (
+        '    fn selected_text_range(&mut self, _: bool, window: &mut Window, _: &mut Context<Self>) -> Option<UTF16Selection> {\n        if let Some(id) = self.focused_input(window) {',
+        '    fn selected_text_range(&mut self, _: bool, window: &mut Window, _: &mut Context<Self>) -> Option<UTF16Selection> {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        if self.terminal_view.focus.is_focused(window) {\n'
+        '            return Some(UTF16Selection { range: 0..0, reversed: false });\n'
+        '        }\n'
+        '        if let Some(id) = self.focused_input(window) {',
+    ),
+    (
+        '    fn marked_text_range(&self, window: &mut Window, _: &mut Context<Self>) -> Option<Range<usize>> {\n        if let Some(id) = self.focused_input(window) {',
+        '    fn marked_text_range(&self, window: &mut Window, _: &mut Context<Self>) -> Option<Range<usize>> {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        if self.terminal_view.focus.is_focused(window) {\n'
+        '            return None;\n'
+        '        }\n'
+        '        if let Some(id) = self.focused_input(window) {',
+    ),
+    (
+        '    fn unmark_text(&mut self, window: &mut Window, _: &mut Context<Self>) {\n        if let Some(id) = self.focused_input(window) {',
+        '    fn unmark_text(&mut self, window: &mut Window, _: &mut Context<Self>) {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        if self.terminal_view.focus.is_focused(window) {\n'
+        '            return;\n'
+        '        }\n'
+        '        if let Some(id) = self.focused_input(window) {',
+    ),
+    (
+        '    fn replace_text_in_range(&mut self, range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<Self>) {\n        if let Some(id) = self.focused_input(window) {',
+        '    fn replace_text_in_range(&mut self, range: Option<Range<usize>>, text: &str, window: &mut Window, cx: &mut Context<Self>) {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        if self.terminal_view.focus.is_focused(window) {\n'
+        '            if let Some(instance) = self.terminal_view.active_instance_mut() {\n'
+        '                instance.input(text);\n'
+        '            }\n'
+        '            cx.notify();\n'
+        '            return;\n'
+        '        }\n'
+        '        if let Some(id) = self.focused_input(window) {',
+    ),
+    (
+        '    fn replace_and_mark_text_in_range(&mut self, range: Option<Range<usize>>, new_text: &str, new_selected_range: Option<Range<usize>>, window: &mut Window, cx: &mut Context<Self>) {\n        if let Some(id) = self.focused_input(window) {',
+        '    fn replace_and_mark_text_in_range(&mut self, range: Option<Range<usize>>, new_text: &str, new_selected_range: Option<Range<usize>>, window: &mut Window, cx: &mut Context<Self>) {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        if self.terminal_view.focus.is_focused(window) {\n'
+        '            self.replace_text_in_range(range, new_text, window, cx);\n'
+        '            return;\n'
+        '        }\n'
+        '        if let Some(id) = self.focused_input(window) {',
+    ),
+    (
+        '    fn bounds_for_range(&mut self, range: Range<usize>, _: Bounds<Pixels>, window: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {\n        if self.focused_input(window).is_some() {\n            return None;\n        }',
+        '    fn bounds_for_range(&mut self, range: Range<usize>, element_bounds: Bounds<Pixels>, window: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        if self.terminal_view.focus.is_focused(window) {\n'
+        '            return Some(element_bounds);\n'
+        '        }\n'
+        '        if self.focused_input(window).is_some() {\n'
+        '            #[cfg(target_os = "android")]\n'
+        '            {\n'
+        '                return Some(element_bounds);\n'
+        '            }\n'
+        '            #[cfg(not(target_os = "android"))]\n'
+        '            {\n'
+        '                let _ = &element_bounds;\n'
+        '                return None;\n'
+        '            }\n'
+        '        }\n'
+        '        #[cfg(target_os = "android")]\n'
+        '        return Some(element_bounds);',
+    ),
+])
+
+# webview: no WebView on Android yet - inert Native/View/ClipView, supported() = false
+# (workbench panels that need a webview stay hidden/disabled).
+patch('webview.rs', [(
+    '#[cfg(target_os = "windows")]\npub use windows::{ClipView, Retained, View, place, supported};',
+    '#[cfg(target_os = "windows")]\npub use windows::{ClipView, Retained, View, place, supported};\n'
+    '#[cfg(target_os = "android")]\n'
+    'mod android {\n'
+    '    use super::{Resources, Webview};\n'
+    '    use gpui::{App, Bounds, Pixels, Window};\n'
+    '    use std::rc::Rc;\n\n'
+    '    pub struct Offscreen;\n\n'
+    '    pub type View = Rc<Offscreen>;\n'
+    '    pub type Retained<T> = Rc<T>;\n\n'
+    '    pub struct Native {\n'
+    '        view: View,\n'
+    '    }\n\n'
+    '    impl Native {\n'
+    '        pub fn new(_window: &Window, _resources: Rc<Resources>, _url: String) -> Self {\n'
+    '            Native { view: Rc::new(Offscreen) }\n'
+    '        }\n\n'
+    '        pub(super) fn view(&self) -> View {\n'
+    '            self.view.clone()\n'
+    '        }\n\n'
+    '        pub(super) fn hide(&self) {}\n\n'
+    '        pub(super) fn take_keyboard(&self) {}\n\n'
+    '        pub(super) fn release_keyboard(&self) {}\n\n'
+    '        pub(super) fn has_keyboard(&self) -> bool {\n'
+    '            false\n'
+    '        }\n\n'
+    '        pub(super) fn evaluate(&self, _script: &str) {}\n\n'
+    '        pub(super) fn edit_command(&self, _command: &str) {}\n\n'
+    '        pub(super) fn open_inspector(&self) {}\n'
+    '    }\n\n'
+    '    pub fn supported() -> bool {\n'
+    '        false\n'
+    '    }\n\n'
+    '    pub fn place(_view: &View, _window: &mut Window, _bounds: Bounds<Pixels>, _cx: &mut App) {}\n\n'
+    '    pub struct ClipView;\n\n'
+    '    impl ClipView {\n'
+    '        pub fn hide(&self) {}\n\n'
+    '        pub fn remove(&self) {}\n\n'
+    '        pub fn new(_window: &Window, _webview: &Webview) -> Retained<Self> {\n'
+    '            Rc::new(ClipView)\n'
+    '        }\n\n'
+    '        pub fn place(\n'
+    '            &self,\n'
+    '            _webview: &View,\n'
+    '            _window: &mut Window,\n'
+    '            _bounds: Bounds<Pixels>,\n'
+    '            _webview_frame: Bounds<Pixels>,\n'
+    '            _hit_rects: Vec<Bounds<Pixels>>,\n'
+    '            _hole: Option<Bounds<Pixels>>,\n'
+    '            _cx: &mut App,\n'
+    '        ) {\n'
+    '        }\n'
+    '    }\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'use android::Native;\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub use android::{ClipView, Retained, View, place, supported};',
+)])
+
+# power: inert assertions, no idle/battery/thermal signals, no watchers
+patch('power.rs', [(
+    '#[cfg(target_os = "windows")]\npub use windows::{animations_disabled, high_contrast, on_battery_power, screen_reader, system_idle_time, thermal_state, watch, watch_accessibility_display};',
+    '#[cfg(target_os = "windows")]\npub use windows::{animations_disabled, high_contrast, on_battery_power, screen_reader, system_idle_time, thermal_state, watch, watch_accessibility_display};\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub struct Assertion;\n'
+    '#[cfg(target_os = "android")]\n'
+    'fn screen_locked() -> bool {\n'
+    '    false\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'fn create_assertion(_blocker_type: &str) -> Option<Assertion> {\n'
+    '    None\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'fn release_assertion(_assertion: Assertion) {}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn system_idle_time() -> u64 {\n'
+    '    0\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn thermal_state() -> &\'static str {\n'
+    '    "nominal"\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn on_battery_power() -> bool {\n'
+    '    false\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn animations_disabled() -> bool {\n'
+    '    false\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn watch(_events: futures::channel::mpsc::UnboundedSender<PowerEvent>) {}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn watch_accessibility_display(_changed: futures::channel::mpsc::UnboundedSender<()>) {}',
+)])
+
+# keyboard layout: no X11/Wayland layout source on Android (soft keyboard reports its own events)
+patch('keyboard_layout.rs', [(
+    '#[cfg(target_os = "windows")]\npub use windows::{current_key_event, current_layout_info, current_raw_mapping, virtual_key};',
+    '#[cfg(target_os = "windows")]\npub use windows::{current_key_event, current_layout_info, current_raw_mapping, virtual_key};\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn current_layout_info() -> Value {\n'
+    '    Value::Null\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn current_raw_mapping() -> Value {\n'
+    '    serde_json::json!({})\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub fn current_key_event() -> Option<KeyEvent> {\n'
+    '    None\n'
+    '}',
+)])
+
+# clipboard: the Linux pasteboard (GPUI clipboard formats) is portable to Android
+patch('clipboard.rs', [(
+    '#[cfg(all(not(test), target_os = "linux"))]\nmod pasteboard {',
+    '#[cfg(all(not(test), any(target_os = "linux", target_os = "android")))]\nmod pasteboard {',
+)])
+
+# system-wide hotkeys: no global-shortcut registration on Android
+patch('system_wide_keybindings.rs', [(
+    '#[cfg(target_os = "windows")]\npub use windows::HotKeys;',
+    '#[cfg(target_os = "windows")]\npub use windows::HotKeys;\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub struct HotKeys;\n'
+    '#[cfg(target_os = "android")]\n'
+    'impl HotKeys {\n'
+    '    pub fn new(_presses: futures::channel::mpsc::UnboundedSender<u32>) -> HotKeys {\n'
+    '        HotKeys\n'
+    '    }\n\n'
+    '    pub fn accelerator(&self, _id: u32) -> Option<&str> {\n'
+    '        None\n'
+    '    }\n'
+    '}\n'
+    '#[cfg(target_os = "android")]\n'
+    'impl ShortcutRegistry for HotKeys {\n'
+    '    fn register(&mut self, _binding: &Candidate) -> bool {\n'
+    '        false\n'
+    '    }\n\n'
+    '    fn unregister(&mut self, _accelerator: &str) {}\n'
+    '}',
+)])
+
+# accessibility: no screen reader / assistive-app watching on Android
+patch('workbench/accessibility.rs', [
+    ('#[cfg(target_os = "windows")]\npub(crate) fn watch_assistive_apps(_cx: &mut gpui::App) {}',
+     '#[cfg(any(target_os = "windows", target_os = "android"))]\npub(crate) fn watch_assistive_apps(_cx: &mut gpui::App) {}'),
+    ('#[cfg(target_os = "windows")]\npub(crate) fn screen_reader_running() -> bool {',
+     '#[cfg(target_os = "android")]\npub(crate) fn screen_reader_running() -> bool {\n    false\n}\n\n#[cfg(target_os = "windows")]\npub(crate) fn screen_reader_running() -> bool {'),
+])
+
+# diagnostics: Linux machine() reads /proc (portable); load averages from /proc/loadavg
+p = src / 'diagnostics.rs'
+t = p.read_text()
+old = '#[cfg(target_os = "linux")]\npub fn machine() -> Machine {'
+new = '#[cfg(any(target_os = "linux", target_os = "android"))]\npub fn machine() -> Machine {'
+if t.count(old) == 1:
+    t = t.replace(old, new, 1)
+elif t.count(new) != 1:
+    raise SystemExit(f"diagnostics.rs machine() anchor gone (count={t.count(old)})")
+old = '#[cfg(unix)]\nfn load_average() -> [f64; 3] {'
+new = '#[cfg(all(unix, not(target_os = "android")))]\nfn load_average() -> [f64; 3] {'
+if t.count(old) == 1:
+    t = t.replace(old, new, 1)
+elif t.count(new) != 1:
+    raise SystemExit(f"diagnostics.rs load_average anchor gone (count={t.count(old)})")
+anchor = '#[cfg(all(unix, not(target_os = "android")))]'
+add = ('#[cfg(target_os = "android")]\n'
+       'fn load_average() -> [f64; 3] {\n'
+       '    std::fs::read_to_string("/proc/loadavg").map_or([0.; 3], |text| {\n'
+       '        let mut values = [0f64; 3];\n'
+       '        for (i, part) in text.split_whitespace().take(3).enumerate() {\n'
+       '            values[i] = part.parse().unwrap_or(0.);\n'
+       '        }\n'
+       '        values\n'
+       '    })\n'
+       '}\n\n')
+if '#[cfg(target_os = "android")]\nfn load_average()' not in t:
+    t = t.replace(anchor, add + anchor, 1)
+p.write_text(t)
+print("diagnostics.rs: Android fallbacks added")
+
+# nls locale: Linux env-var chain is right for Android too
+patch('nls.rs', [(
+    '#[cfg(target_os = "linux")]\nfn os_locale() -> String {',
+    '#[cfg(any(target_os = "linux", target_os = "android"))]\nfn os_locale() -> String {',
+)])
+
+# settings import: Android user data lives under ~/.config like Linux XDG
+patch('settings_import.rs', [(
+    '#[cfg(target_os = "linux")]\n    let support = home.join(".config");',
+    '#[cfg(any(target_os = "linux", target_os = "android"))]\n    let support = home.join(".config");',
+)])
+
+# process explorer memory total: sysconf works on Android libc
+patch('workbench/process_explorer.rs', [(
+    '#[cfg(target_os = "linux")]\n        // SAFETY: sysconf takes a name constant; no pointers pass.',
+    '#[cfg(any(target_os = "linux", target_os = "android"))]\n        // SAFETY: sysconf takes a name constant; no pointers pass.',
+)])
+
+# shell command script path: Linux layout
+patch('workbench/shell_command.rs', [(
+    '#[cfg(target_os = "linux")]\nfn shell_script(app_root: &Path) -> PathBuf {',
+    '#[cfg(any(target_os = "linux", target_os = "android"))]\nfn shell_script(app_root: &Path) -> PathBuf {',
+)])
+
+# metered connection: no watcher on Android (no-op registration)
+patch('metered_connection.rs', [(
+    "/// Chromium on Windows (network_cost_change_notifier_win.cc): `INetworkCostManager`'s machine-wide cost, metered",
+    "#[cfg(target_os = \"android\")]\npub fn watch(_updates: UnboundedSender<bool>) {}\n\n/// Chromium on Windows (network_cost_change_notifier_win.cc): `INetworkCostManager`'s machine-wide cost, metered",
+)])
+
+# policy: no managed-policy watcher on Android; values stay unset
+patch('policy.rs', [
+    ('#[cfg(target_os = "windows")]\npub use windows::{WATCHED_PATH, watch_policy_changes};',
+     '#[cfg(target_os = "windows")]\npub use windows::{WATCHED_PATH, watch_policy_changes};\n'
+     '#[cfg(target_os = "android")]\n'
+     'pub const WATCHED_PATH: &str = "";\n'
+     '#[cfg(target_os = "android")]\n'
+     'pub fn watch_policy_changes(_path: &str, _on_change: impl Fn() + Send + \'static) {}'),
+    ('        #[cfg(target_os = "windows")]\n        let value = windows::read_policy(&name, kind);',
+     '        #[cfg(target_os = "windows")]\n        let value = windows::read_policy(&name, kind);\n'
+     '        #[cfg(target_os = "android")]\n'
+     '        let value = None::<Value>;'),
+])
+
+# product: bundled-app suffix on Android (never bundled; checkout layout)
+patch('product.rs', [(
+    '#[cfg(any(target_os = "linux", target_os = "windows"))]\npub const BUNDLED_APP: &str = "resources/app";',
+    '#[cfg(any(target_os = "linux", target_os = "windows"))]\npub const BUNDLED_APP: &str = "resources/app";\n'
+    '#[cfg(target_os = "android")]\n'
+    'pub const BUNDLED_APP: &str = "resources/app";',
+)])
+
+# update install: no bundle concept on Android
+patch('update/install.rs', [(
+    '#[cfg(any(target_os = "linux", target_os = "windows"))]\npub fn running_bundle() -> Option<PathBuf> {',
+    '#[cfg(target_os = "android")]\npub fn running_bundle() -> Option<PathBuf> {\n    None\n}\n\n'
+    '#[cfg(any(target_os = "linux", target_os = "windows"))]\npub fn running_bundle() -> Option<PathBuf> {',
+)])
+
+# main: no bundled-resources dir on Android (checkout/VSCODE_SRC layout via env)
+patch('main.rs', [(
+    '    #[cfg(any(target_os = "linux", target_os = "windows"))]\n    let bundled = std::env::current_exe()?.parent().map(|root| root.join("resources/app"));',
+    '    #[cfg(any(target_os = "linux", target_os = "windows"))]\n    let bundled = std::env::current_exe()?.parent().map(|root| root.join("resources/app"));\n'
+    '    #[cfg(target_os = "android")]\n    let bundled: Option<PathBuf> = None;',
+)])
+
+# app icon: Linux/Windows arms (no-op image/logo/set) cover Android
+p = src / 'app_icon.rs'
+t = p.read_text()
+n_old = t.count('#[cfg(any(target_os = "linux", target_os = "windows"))]')
+n_new = t.count('#[cfg(any(target_os = "linux", target_os = "windows", target_os = "android"))]')
+assert n_old in (0, 2) and n_new == 2 - n_old, (n_old, n_new)
+t = t.replace('#[cfg(any(target_os = "linux", target_os = "windows"))]',
+              '#[cfg(any(target_os = "linux", target_os = "windows", target_os = "android"))]')
+n_old = t.count('#[cfg(any(test, target_os = "linux", target_os = "windows"))]')
+n_new = t.count('#[cfg(any(test, target_os = "linux", target_os = "windows", target_os = "android"))]')
+assert n_old in (0, 1) and n_new == 1 - n_old, (n_old, n_new)
+t = t.replace('#[cfg(any(test, target_os = "linux", target_os = "windows"))]',
+              '#[cfg(any(test, target_os = "linux", target_os = "windows", target_os = "android"))]')
+p.write_text(t)
+print("app_icon.rs: Android fallbacks added")
+
+# themes: host color scheme from GPUI's window appearance (like Linux)
+patch('workbench/themes.rs', [(
+    '#[cfg(target_os = "windows")]\npub fn host_color_scheme(cx: &gpui::App) -> HostColorScheme {',
+    '#[cfg(target_os = "android")]\npub fn host_color_scheme(cx: &gpui::App) -> HostColorScheme {\n'
+    '    let dark = matches!(cx.window_appearance(), gpui::WindowAppearance::Dark | gpui::WindowAppearance::VibrantDark);\n'
+    '    HostColorScheme { dark, high_contrast: false }\n'
+    '}\n\n'
+    '#[cfg(target_os = "windows")]\npub fn host_color_scheme(cx: &gpui::App) -> HostColorScheme {',
+)])
+
+# host: always-on-top is a desktop window-manager concept; inert on Android
+patch('workbench/host.rs', [(
+    '#[cfg(test)]\nmod tests;',
+    '#[cfg(target_os = "android")]\npub(super) fn is_always_on_top(_window: &Window) -> bool {\n    false\n}\n'
+    '#[cfg(target_os = "android")]\n'
+    'fn set_always_on_top(_window: &Window, _on_top: bool) {}\n\n'
+    '#[cfg(test)]\nmod tests;',
+)])
+
+# workbench: macOS Tahoe check is false everywhere else (extend the existing fallback)
+patch('workbench.rs', [(
+    '#[cfg(any(target_os = "linux", target_os = "windows"))]\nfn is_tahoe_or_newer() -> bool {',
+    '#[cfg(any(target_os = "linux", target_os = "windows", target_os = "android"))]\nfn is_tahoe_or_newer() -> bool {',
+)])
+PY
+
+# App-crate Android fallbacks, round 2 (surfaced by the first full compile):
+# GPUI clipboard-format methods are cfg'd to linux/windows/wasm in the vendored gpui
+# (the platform trait defaults are no-ops, so enabling them on Android is safe);
+# diagnostics /proc helpers and the terminal Pty /proc readers are Linux-portable;
+# secret storage falls back to the in-memory store; sounds and reduced-transparency
+# are inert.
+python3 - "$SRC_ABS/native/vendor/gpui-fast/crates/gpui/src/app.rs" "$SRC_ABS/native/crates/exthost/src/main_thread_secret_state.rs" "$SRC_ABS/native/crates/app/src/diagnostics.rs" "$SRC_ABS/native/crates/app/src/terminal/pty.rs" "$SRC_ABS/native/crates/app/src/accessibility_signals.rs" "$SRC_ABS/native/crates/app/src/workbench/quick_input_view.rs" <<'PY'
+from pathlib import Path
+import sys
+
+def patch(path, pairs):
+    p = Path(path)
+    t = p.read_text()
+    for old, new in pairs:
+        if t.count(new) >= 1:
+            print(f"{p.name}: already patched, skipping")
+        elif t.count(old) == 1:
+            t = t.replace(old, new, 1)
+        else:
+            raise SystemExit(f"anchor gone in {path}: {old[:60]!r} (count={t.count(old)})")
+    p.write_text(t)
+    print(f"{p.name}: Android fallbacks added")
+
+patch(sys.argv[1], [
+    ('    #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows"))]\n    pub fn write_clipboard_format(',
+     '    #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows", target_os = "android"))]\n    pub fn write_clipboard_format('),
+    ('    #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows"))]\n    pub fn read_clipboard_format(',
+     '    #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "windows", target_os = "android"))]\n    pub fn read_clipboard_format('),
+])
+patch(sys.argv[2], [(
+    '    pub fn in_memory() -> Self {',
+    '    #[cfg(target_os = "android")]\n'
+    '    pub fn keychain() -> Result<Self, KeychainError> {\n'
+    '        Ok(Self::in_memory())\n'
+    '    }\n\n'
+    '    pub fn in_memory() -> Self {',
+)])
+p = Path(sys.argv[3])
+t = p.read_text()
+n_old = t.count('#[cfg(any(target_os = "linux", test))]')
+n_new = t.count('#[cfg(any(target_os = "linux", target_os = "android", test))]')
+assert (n_old == 2 and n_new == 0) or (n_old == 0 and n_new == 2), (n_old, n_new)
+t = t.replace('#[cfg(any(target_os = "linux", test))]',
+              '#[cfg(any(target_os = "linux", target_os = "android", test))]')
+p.write_text(t)
+print("diagnostics.rs: proc helpers enabled for Android")
+patch(sys.argv[4], [
+    ('    #[cfg(target_os = "linux")]\n    pub fn has_child_processes(&self) -> bool {',
+     '    #[cfg(any(target_os = "linux", target_os = "android"))]\n    pub fn has_child_processes(&self) -> bool {'),
+    ('    #[cfg(target_os = "linux")]\n    pub fn foreground_process(&self) -> Option<String> {',
+     '    #[cfg(any(target_os = "linux", target_os = "android"))]\n    pub fn foreground_process(&self) -> Option<String> {'),
+    ('    #[cfg(target_os = "linux")]\n    pub fn cwd(&self) -> Option<String> {',
+     '    #[cfg(any(target_os = "linux", target_os = "android"))]\n    pub fn cwd(&self) -> Option<String> {'),
+    # Android: the child is the Termux shim (bytes relayed to Termux's own pty, which handles
+    # line discipline); the local pty must be raw so keys reach Termux immediately and are not
+    # echoed twice (local kernel echo + remote readline echo).
+    ('    if unsafe { libc::tcgetattr(master.as_raw_fd(), &mut termios) } == 0 {\n        termios.c_iflag |= libc::IUTF8;',
+     '    if unsafe { libc::tcgetattr(master.as_raw_fd(), &mut termios) } == 0 {\n'
+     '        #[cfg(target_os = "android")]\n'
+     '        // SAFETY: `termios` was just filled by tcgetattr; cfmakeraw only writes it.\n'
+     '        unsafe { libc::cfmakeraw(&mut termios) };\n'
+     '        termios.c_iflag |= libc::IUTF8;'),
+])
+patch(sys.argv[5], [(
+    '    #[cfg(target_os = "linux")]\n    pub fn play(&mut self, file_name: &\'static str, volume_percent: f64) {',
+    '    #[cfg(target_os = "android")]\n'
+    '    pub fn play(&mut self, _file_name: &\'static str, _volume_percent: f64) {}\n\n'
+    '    #[cfg(target_os = "linux")]\n'
+    '    pub fn play(&mut self, file_name: &\'static str, volume_percent: f64) {',
+)])
+patch(sys.argv[6], [(
+    '    #[cfg(target_os = "windows")]\n    return false;\n}',
+    '    #[cfg(target_os = "windows")]\n    return false;\n'
+    '    #[cfg(target_os = "android")]\n'
+    '    return false;\n}',
+)])
+PY
+
+# search: ripgrep on Android is the Termux `rg` shim on PATH (files/bin/rg), not the
+# unbundled node_modules binary the desktop package ships.
+python3 - "$SRC_ABS/native/crates/search/src/ripgrep.rs" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text()
+old = "pub fn rg_path(app_root: &Path) -> PathBuf {\n    let arch = match std::env::consts::ARCH {"
+new = ("pub fn rg_path(app_root: &Path) -> PathBuf {\n"
+       "    #[cfg(target_os = \"android\")]\n"
+       "    {\n"
+       "        let _ = app_root;\n"
+       "        return PathBuf::from(\"rg\");\n"
+       "    }\n"
+       "    let arch = match std::env::consts::ARCH {")
+if "PathBuf::from(\"rg\")" in t:
+    print("ripgrep.rs: Android rg path already set")
+elif t.count(old) == 1:
+    p.write_text(t.replace(old, new, 1))
+    print("ripgrep.rs: Android rg path uses the PATH shim")
+else:
+    raise SystemExit(f"ripgrep.rs rg_path anchor gone (count={t.count(old)})")
+PY
+
+# storage's rusqlite: the bundled amalgamation builds only on Windows upstream; Android
+# has no system libsqlite3 to link, so enable bundled there too.
+python3 - "$SRC_ABS/native/crates/storage/Cargo.toml" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text()
+old = "[target.'cfg(target_os = \"windows\")'.dependencies]\nrusqlite = { version = \"0.44\", features = [\"bundled\"] }"
+new = "[target.'cfg(any(target_os = \"windows\", target_os = \"android\"))'.dependencies]\nrusqlite = { version = \"0.44\", features = [\"bundled\"] }"
+if t.count(old) == 1:
+    t = t.replace(old, new, 1)
+elif t.count(new) != 1:
+    raise SystemExit("storage Cargo.toml bundled-rusqlite anchor gone")
+p.write_text(t)
+print("storage Cargo.toml: bundled rusqlite on Android")
+PY
+
+# Android's NativeActivity glue passes no argv (std::env::args() is empty), so the
+# desktop main's args[1..] slice panics. Guard it.
+python3 - "$SRC_ABS/native/crates/app/src/main.rs" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text()
+old = "    let parsed = match argv::parse_and_validate(&args[1..]) {"
+new = ("    let argv_rest: &[String] = if args.len() > 1 { &args[1..] } else { &[] };\n"
+       "    let parsed = match argv::parse_and_validate(argv_rest) {")
+if t.count(old) == 1:
+    t = t.replace(old, new, 1)
+    p.write_text(t)
+    print("main.rs: argv slice guarded for empty Android argv")
+elif t.count(new) != 1:
+    raise SystemExit("main.rs argv[1..] anchor gone")
+PY
+
+# Stage checkpoints inside the desktop main (Android stderr is swallowed, so the
+# shim appends to a file on shared storage instead; harmless in production).
+python3 - "$SRC_ABS/native/crates/app/src/main.rs" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text()
+if True:
+    sig = ("pub fn rscode_main() -> anyhow::Result<()> {" if "pub fn rscode_main() -> anyhow::Result<()> {" in t
+           else "fn main() -> anyhow::Result<()> {")
+    pairs = []
+    if "fn stage_log" not in t:
+        pairs.append((
+         sig,
+         "#[cfg(target_os = \"android\")]\n"
+         "fn stage_log(msg: &str) {\n"
+         "    use std::io::Write;\n"
+         "    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(\"/sdcard/rscode-stage.log\") {\n"
+         "        let _ = writeln!(f, \"{msg}\");\n"
+         "    }\n"
+         "}\n\n"
+         + sig + "\n"
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"enter\");"))
+    pairs += [
+        ("    std::fs::create_dir_all(&user_data).with_context(|| format!(\"creating {}\", user_data.display()))?;",
+         "    std::fs::create_dir_all(&user_data).with_context(|| format!(\"creating {}\", user_data.display()))?;\n"
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(&format!(\"user_data ok: {}\", user_data.display()));"),
+        ("    product::load(&app_root, product::is_bundled(&app_root));",
+         "    product::load(&app_root, product::is_bundled(&app_root));\n"
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(&format!(\"product ok, app_root={}\", app_root.display()));"),
+        ("    let positional = &parsed.positional;",
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"argv ok\");\n"
+         "    let positional = &parsed.positional;"),
+        ("    let application = application();",
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"before application run\");\n"
+         "    let application = application();"),
+        ("    let development = ExtensionDevelopment::from_args(&args)?;",
+         "    let development = ExtensionDevelopment::from_args(&args)?;\n"
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"development ok\");"),
+        ("    let builtins = scan_system_extensions(&app_root)?;",
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(&format!(\"scan enter: extensions dir exists={}, app_root={}\", app_root.join(\"extensions\").is_dir(), app_root.display()));\n"
+         "    let builtins = scan_system_extensions(&app_root)?;\n"
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"scan ok\");"),
+        ("    std::fs::create_dir_all(&extensions_folder)?;",
+         "    std::fs::create_dir_all(&extensions_folder)?;\n"
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"extdir ok\");"),
+        ("    UserExtensions::new(extensions_folder.clone(), &VERSION).clean_up()?;",
+         "    UserExtensions::new(extensions_folder.clone(), &VERSION).clean_up()?;\n"
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"cleanup ok\");"),
+        ("    let cli_profile = CliProfile::from_args(&args, std::env::var(\"VSCODE_CLI\").is_ok_and(|cli| cli == \"1\"));",
+         "    #[cfg(target_os = \"android\")]\n"
+         "    stage_log(\"storage ok\");\n"
+         "    let cli_profile = CliProfile::from_args(&args, std::env::var(\"VSCODE_CLI\").is_ok_and(|cli| cli == \"1\"));"),
+        ("        if opens_startup && let Err(error) = open_window(startup, cx) {\n"
+         "            eprintln!(\"{error:#}\");\n"
+         "            std::process::exit(1);",
+         "        if opens_startup && let Err(error) = open_window(startup, cx) {\n"
+         "            eprintln!(\"{error:#}\");\n"
+         "            #[cfg(target_os = \"android\")]\n"
+         "            stage_log(&format!(\"open_window failed: {error:#}\"));\n"
+         "            std::process::exit(1);"),
+    ]
+    for old, new in pairs:
+        if old is None:
+            continue
+        if t.count(new) >= 1:
+            continue
+        assert t.count(old) == 1, old[:60]
+        t = t.replace(old, new, 1)
+    p.write_text(t)
+    print("main.rs: stage checkpoints added")
+PY
+
+# Android: the resolved login-shell environment belongs to Termux's sandbox (HOME/PATH/TMPDIR
+# under /data/data/com.termux), which this app cannot access; merging it redirects app storage
+# into Termux's private files and fails with Permission denied. Windows skips resolution too;
+# Android does the same (the shim env set in android_main already has the right PATH/SHELL).
+python3 - "$SRC_ABS/native/crates/app/src/main.rs" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text()
+old = "#[cfg(unix)]\nfn apply_shell_env(force_disable: bool, user_data: &Path) -> Option<String> {"
+new = ("#[cfg(target_os = \"android\")]\n"
+       "fn apply_shell_env(_force_disable: bool, _user_data: &Path) -> Option<String> {\n"
+       "    None\n"
+       "}\n\n"
+       "#[cfg(all(unix, not(target_os = \"android\")))]\n"
+       "fn apply_shell_env(force_disable: bool, user_data: &Path) -> Option<String> {")
+if "fn apply_shell_env(_force_disable: bool, _user_data: &Path) -> Option<String> {\n    None\n}\n\n#[cfg(all(unix, not(target_os = \"android\")))]" in t:
+    print("main.rs: shell-env resolution already disabled on Android")
+elif t.count(old) == 1:
+    t = t.replace(old, new, 1)
+    p.write_text(t)
+    print("main.rs: shell-env resolution disabled on Android")
+else:
+    raise SystemExit(f"main.rs apply_shell_env anchor gone (count={t.count(old)})")
+PY
+
+# --------------------------------------------------------------------------------------------------
+# The app crate as a library: same main.rs, entry renamed, plus a [lib] target so the
+# Android shell crate can depend on it.
+# --------------------------------------------------------------------------------------------------
+python3 - "$SRC_ABS/native/crates/app/Cargo.toml" "$SRC_ABS/native/crates/app/src/main.rs" <<'PY'
+from pathlib import Path
+import sys
+
+cargo = Path(sys.argv[1])
+t = cargo.read_text()
+# Drop the desktop-only gpui_platform features (wayland/x11/font-kit forward to
+# target-specific platform crates that do not exist on Android).
+t = t.replace('gpui_platform = { workspace = true, features = ["font-kit", "wayland", "x11"] }',
+              'gpui_platform = { workspace = true }')
+if "[lib]" not in t:
+    t = t.replace('[[bin]]\nname = "rscode"\npath = "src/main.rs"',
+                  '[[bin]]\nname = "rscode"\npath = "src/main.rs"\n\n[lib]\nname = "rscode_app"\npath = "src/main.rs"\ncrate-type = ["rlib"]')
+cargo.write_text(t)
+
+main = Path(sys.argv[2])
+m = main.read_text()
+old = "fn main() -> anyhow::Result<()> {"
+if m.count(old) == 1:
+    m = m.replace(old, "pub fn rscode_main() -> anyhow::Result<()> {", 1)
+elif "pub fn rscode_main() -> anyhow::Result<()> {" not in m:
+    raise SystemExit("app main() anchor gone")
+main.write_text(m)
+print("app crate: library target + rscode_main entry")
+PY
+
+# --------------------------------------------------------------------------------------------------
+# The Android shell crate: android_main shim over the app's own main.
+# --------------------------------------------------------------------------------------------------
+mkdir -p "$DEST"
+rm -rf "$DEST"
+mkdir -p "$DEST/src" "$DEST/java/com/artcraft/rscode" "$DEST/res"
+cat > "$DEST/src/lib.rs" <<'EOF'
+//! Android entry for RSCode: HOME/XDG/TMPDIR into app storage (the desktop main
+//! resolves its data dir from them), GPUI's Android platform init, then the app's
+//! own main unchanged.
+
+/// Termux backend wiring (same bridge as the Coiman ports): the APK's lib dir goes
+/// first on PATH (shim copies named git/rg/python3/... live there), SHELL points at
+/// the terminal shim, and the shim's request root is files/coiman-termux, the folder the
+/// broker polls (they must match or Termux never sees a request). Best-effort:
+/// with no Termux installed the shim reports that from its status file instead.
+#[cfg(target_os = "android")]
+fn termux_env(app: &android_activity::AndroidApp) {
+    let libdir = native_library_dir(app);
+    let Some(libdir) = libdir else { return };
+    let shell = format!("{libdir}/librscode_termux_shell.so");
+    let req = app
+        .internal_data_path()
+        .map(|dir| std::path::PathBuf::from(dir).join("coiman-termux"));
+    if let Some(req) = &req {
+        let _ = std::fs::create_dir_all(req);
+    }
+    // Plain-named tool symlinks first on PATH: the APK lib dir only carries lib<tool>.so
+    // copies, but app code spawns tools by name (git, rg, python3, ...). The shim
+    // dispatches on argv[0], so files/bin/<tool> -> lib<tool>.so routes into Termux.
+    let bindir = app.internal_data_path().map(|dir| {
+        let bin = std::path::PathBuf::from(dir).join("bin");
+        let _ = std::fs::create_dir_all(&bin);
+        for tool in ["git", "rg", "python3", "node", "cargo", "rust-analyzer"] {
+            let link = bin.join(tool);
+            let _ = std::fs::remove_file(&link);
+            let _ = std::os::unix::fs::symlink(format!("{libdir}/lib{tool}.so"), &link);
+        }
+        bin
+    });
+    // SAFETY: before any thread starts (android_main entry).
+    unsafe {
+        if let Some(req) = &req {
+            std::env::set_var("RSCODE_TERMUX_REQ", req);
+        }
+        std::env::set_var("RSCODE_TERMUX_PUBLIC", "/sdcard/Documents/RSCodeTermux");
+        std::env::set_var("SHELL", &shell);
+        if let Some(dir) = app.internal_data_path() {
+            std::env::set_var("VSCODE_SRC", std::path::PathBuf::from(dir).join("resources/app"));
+        }
+        let old_path = std::env::var("PATH").unwrap_or_default();
+        match &bindir {
+            Some(bin) => std::env::set_var(
+                "PATH",
+                format!("{}:{libdir}:/system/bin:/system/xbin:{old_path}", bin.display()),
+            ),
+            None => std::env::set_var("PATH", format!("{libdir}:/system/bin:/system/xbin:{old_path}")),
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+fn native_library_dir(app: &android_activity::AndroidApp) -> Option<String> {
+    use jni::objects::{JObject, JString};
+    // SAFETY: both are the running app's, and stay for as long as it does.
+    let (vm, activity) = unsafe {
+        let Ok(vm) = jni::JavaVM::from_raw(app.vm_as_ptr().cast()) else { return None };
+        (vm, JObject::from_raw(app.activity_as_ptr().cast()))
+    };
+    let mut env = vm.attach_current_thread().ok()?;
+    let result = env.with_local_frame(8, |env| -> jni::errors::Result<String> {
+        let info = env.call_method(&activity, "getApplicationInfo", "()Landroid/content/pm/ApplicationInfo;", &[])?.l()?;
+        let dir = env.get_field(&info, "nativeLibraryDir", "Ljava/lang/String;")?.l()?;
+        let dir = JString::from(dir);
+        Ok(env.get_string(&dir)?.into())
+    });
+    if result.is_err() {
+        let _ = env.exception_clear();
+    }
+    result.ok()
+}
+
+/// Extract the bundled VS Code app root (assets/app) into files/resources/app on
+/// first launch, before rscode_main reads product.json from it. The Java side used
+/// to do this, but the native thread races it - extraction must finish here first.
+#[cfg(target_os = "android")]
+fn extract_app_root(app: &android_activity::AndroidApp) {
+    let Some(base) = app.internal_data_path() else { return };
+    let root = std::path::PathBuf::from(base).join("resources/app");
+    if root.join("product.json").is_file() {
+        return;
+    }
+    fn walk(assets: &android_activity::ndk::asset::AssetManager, rel: &str, out: &std::path::Path) {
+        let Ok(rel_c) = std::ffi::CString::new(rel) else { return };
+        let Some(mut dir) = assets.open_dir(&rel_c) else {
+            log::info!("stage: extract open_dir failed for {rel}");
+            return;
+        };
+        let _ = std::fs::create_dir_all(out);
+        while let Some(name) = dir.next() {
+            let name = name.to_string_lossy().into_owned();
+            log::info!("stage: extract entry {rel}/{name}");
+            let child_rel = format!("{rel}/{name}");
+            let child_out = out.join(&name);
+            let Ok(child_c) = std::ffi::CString::new(child_rel.as_str()) else { continue };
+            // open/open_dir both succeed on Android dirs and files, and dir
+            // listings return files only - so: a readable non-empty asset is a
+            // file; anything else is recursed into as a directory.
+            let mut copied = false;
+            if let Some(mut asset) = assets.open(&child_c) {
+                use std::io::Read;
+                let mut data = Vec::new();
+                if asset.read_to_end(&mut data).is_ok() && !data.is_empty() {
+                    let _ = std::fs::write(&child_out, data);
+                    copied = true;
+                }
+            }
+            if !copied {
+                walk(assets, &child_rel, &child_out);
+            } else {
+                walk(assets, &child_rel, &child_out);
+            }
+        }
+    }
+    walk(&app.asset_manager(), "app", &root);
+    // Asset listings omit directory entries, so prepare.sh ships app/dirs.txt listing every
+    // asset directory (not a dotfile: Gradle asset packaging drops those); walk each
+    // explicitly (their files then show up in each dir's listing).
+    let mut subs: Vec<String> = Vec::new();
+    if let Some(mut dirs_asset) = app.asset_manager().open(&std::ffi::CString::new("app/dirs.txt").unwrap()) {
+        use std::io::Read;
+        let mut text = String::new();
+        if dirs_asset.read_to_string(&mut text).is_ok() {
+            subs = text.lines().map(str::to_owned).collect();
+        }
+    }
+    if subs.is_empty() {
+        subs = [
+            "extensions",
+            "extensions/theme-defaults",
+            "extensions/theme-defaults/themes",
+            "extensions/theme-defaults/fileicons",
+            "extensions/theme-seti",
+            "extensions/theme-seti/icons",
+            "node_modules/@vscode/codicons/src/icons",
+            "node_modules/@vscode/codicons/src/template",
+            "node_modules/@vscode/tree-sitter-wasm/wasm",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    }
+    for sub in &subs {
+        walk(&app.asset_manager(), &format!("app/{sub}"), &root.join(sub));
+    }
+    let _ = std::fs::create_dir_all(root.join("extensions"));
+    log::info!("stage: app root extracted to {}", root.display());
+    log::info!("stage: extracted product={} extensions_dir={}", root.join("product.json").is_file(), root.join("extensions").is_dir());
+}
+
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+pub extern "C" fn android_main(app: android_activity::AndroidApp) {
+    android_logger::init_once(
+        android_logger::Config::default()
+            .with_max_level(log::LevelFilter::Trace)
+            .with_tag("rscode-shim"),
+    );
+    log::info!("stage: android_main enter");
+    extract_app_root(&app);
+    termux_env(&app);
+    log::info!("stage: termux_env done");
+    if let Some(dir) = app.internal_data_path() {
+        let dir = std::path::PathBuf::from(dir);
+        // SAFETY: first thing in the app, before any thread starts.
+        unsafe {
+            std::env::set_var("HOME", &dir);
+            std::env::set_var("XDG_CONFIG_HOME", dir.join("config"));
+            std::env::set_var("XDG_DATA_HOME", dir.join("data"));
+            std::env::set_var("TMPDIR", dir.join("tmp"));
+        }
+        let _ = std::fs::create_dir_all(dir.join("tmp"));
+        let _ = std::fs::create_dir_all(dir.join("config"));
+    }
+    gpui_platform::android_init(app);
+    std::panic::set_hook(Box::new(|info| {
+        log::error!("RSCODE PANIC: {info}");
+    }));
+    log::info!("stage: android_init done, entering rscode_main");
+    let result = rscode_app::rscode_main();
+    log::info!("stage: rscode_main returned: {result:?}");
+}
+EOF
+
+cat > "$DEST/Cargo.toml" <<'EOF'
+[package]
+name = "rscode-android"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "rscode_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+app = { path = "../../native/crates/app" }
+gpui_platform = { path = "../../native/vendor/builder-android/gpui_platform" }
+
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6", features = ["native-activity"] }
+android_logger = "0.15"
+jni = "0.21.1"
+log = "0.4"
+
+[package.metadata.android]
+package = "com.artcraft.rscode"
+apk_name = "rscode"
+build_targets = ["aarch64-linux-android"]
+resources = "res"
+java_sources = "java"
+
+[package.metadata.android.sdk]
+min_sdk_version = 28
+target_sdk_version = 35
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.INTERNET"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.MANAGE_EXTERNAL_STORAGE"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.READ_EXTERNAL_STORAGE"
+max_sdk_version = 32
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.WRITE_EXTERNAL_STORAGE"
+max_sdk_version = 29
+
+[package.metadata.android.application]
+label = "RSCode"
+theme = "@android:style/Theme.Material.NoActionBar"
+icon = "@mipmap/ic_launcher"
+
+[[package.metadata.android.application.activity]]
+name = ".RSCodeActivity"
+config_changes = "orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection|touchscreen|colorMode|fontWeightAdjustment|mcc|mnc"
+label = "RSCode"
+launch_mode = "singleTask"
+exported = true
+window_soft_input_mode = "adjustResize|stateHidden"
+# The MAIN/LAUNCHER filter that gives the APK a launcher icon; lib/file_associations.py may
+# append VIEW/SEND filters for source and text documents by rewriting this single line.
+intent_filter = [{ actions = ["android.intent.action.MAIN"], categories = ["android.intent.category.LAUNCHER"] }]
+
+[[package.metadata.android.application.activity.meta_data]]
+name = "android.app.lib_name"
+value = "rscode_android"
+
+EOF
+
+# This crate is its own workspace root (excluded from the shim root workspace), so
+# the native workspace's [patch] sections do not apply to this build. Mirror them
+# into this manifest (paths re-rooted at ../../native/), and fix the vendored
+# gpui_platform's gpui-fast paths for the vendored-crate layout in this checkout
+# (gpui_apple/gpui_linux/... vs gpui_platform_apple/... renamed upstream).
+python3 - "$DEST/Cargo.toml" "$SRC_ABS/native/Cargo.toml" "$SRC_ABS/native/vendor/builder-android/gpui_platform/Cargo.toml" "$SRC_ABS/native/vendor/gpui-fast/crates" <<'PY'
+from pathlib import Path
+import sys, tomllib
+
+dest_path, native_path, plat_path, crates_dir = (Path(a) for a in sys.argv[1:5])
+
+def pkg_name(crate_dir):
+    try:
+        return tomllib.loads((crate_dir / "Cargo.toml").read_text())["package"]["name"]
+    except Exception:
+        return None
+
+def find_dir(candidates):
+    for name in candidates:
+        d = crates_dir / name
+        if (d / "Cargo.toml").is_file():
+            return d
+    raise SystemExit(f"none of {candidates} found under {crates_dir}")
+
+apple = find_dir(["gpui_apple", "gpui_platform_apple"])
+linux = find_dir(["gpui_linux", "gpui_platform_linux"])
+windows = find_dir(["gpui_windows", "gpui_platform_windows"])
+
+plat = plat_path.read_text()
+plat = plat.replace("../../gpui-fast/crates/gpui_apple", f"../../gpui-fast/crates/{apple.name}")
+plat = plat.replace("../../gpui-fast/crates/gpui_linux", f"../../gpui-fast/crates/{linux.name}")
+plat = plat.replace("../../gpui-fast/crates/gpui_windows", f"../../gpui-fast/crates/{windows.name}")
+apple_pkg = pkg_name(apple)
+plat = plat.replace('package = "gpui_apple"', f'package = "{apple_pkg}"')
+# Newer gpui-fast dropped the windows-manifest feature the vendored copy names.
+plat = plat.replace('gpui = { path = "../../gpui-fast/crates/gpui", features = ["windows-manifest"] }',
+                    'gpui = { path = "../../gpui-fast/crates/gpui" }')
+for dep_key, crate_dir in (("gpui_linux", linux), ("gpui_windows", windows)):
+    real_name = pkg_name(crate_dir)
+    if real_name != dep_key:
+        old_dep = f'{dep_key} = {{ path = "../../gpui-fast/crates/{crate_dir.name}" }}'
+        assert plat.count(old_dep) == 1, (dep_key, plat.count(old_dep))
+        plat = plat.replace(old_dep, f'{dep_key} = {{ path = "../../gpui-fast/crates/{crate_dir.name}", package = "{real_name}" }}', 1)
+plat_path.write_text(plat)
+print(f"gpui_platform deps pointed at {apple.name}/{linux.name}/{windows.name}")
+
+native = tomllib.loads(native_path.read_text())
+lines = []
+for section, entries in native.get("patch", {}).items():
+    lines.append(f'[patch."{section}"]')
+    for key, val in entries.items():
+        if "path" in val:
+            lines.append(f'{key} = {{ path = "../../native/{val["path"]}" }}')
+        elif "git" in val:
+            bits = [f'git = "{val["git"]}"']
+            if "rev" in val: bits.append(f'rev = "{val["rev"]}"')
+            if "branch" in val: bits.append(f'branch = "{val["branch"]}"')
+            if "tag" in val: bits.append(f'tag = "{val["tag"]}"')
+            lines.append(f"{key} = {{ {', '.join(bits)} }}")
+        else:
+            lines.append(f"{key} = {val!r}")
+    lines.append("")
+dest = dest_path.read_text()
+if "[patch." not in dest:
+    dest_path.write_text(dest.rstrip() + "\n\n" + "\n".join(lines))
+print("DEST Cargo.toml: native workspace [patch] sections mirrored")
+PY
+
+# Java Activity: the builder's NativeActivity template under this app's class/package.
+python3 - "$ROOT/templates/android/__CLASS__.java" "$DEST/java/com/artcraft/rscode/RSCodeActivity.java" <<'PY'
+from pathlib import Path
+import sys
+src = Path(sys.argv[1]).read_text()
+text = (
+    src.replace("__PACKAGE__", "com.artcraft.rscode")
+    .replace("__CLASS__", "RSCodeActivity")
+    .replace("__TAG__", "RSCodeActivity")
+)
+Path(sys.argv[2]).write_text(text)
+print("RSCodeActivity.java: from the NativeActivity template")
+PY
+
+# The Termux broker (builder's, from the Coiman ports): forwards shim requests to
+# Termux's RUN_COMMAND service. Wired into the activity like the tablet variant does.
+cp -f "$ADAPTER/java/com/artcraft/rscode/TermuxBroker.java" "$DEST/java/com/artcraft/rscode/TermuxBroker.java"
+python3 - "$DEST/java/com/artcraft/rscode/RSCodeActivity.java" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+t = p.read_text()
+field_anchor = "    @Override\n    protected void onCreate(Bundle savedInstanceState) {"
+if field_anchor not in t:
+    raise SystemExit("RSCodeActivity.java template onCreate anchor gone")
+if "private TermuxBroker termuxBroker;" not in t:
+    t = t.replace(field_anchor,
+        "    private TermuxBroker termuxBroker;\n\n" + field_anchor, 1)
+init_anchor = "        super.onCreate(savedInstanceState);\n"
+if init_anchor not in t:
+    raise SystemExit("RSCodeActivity.java template super.onCreate anchor gone")
+if "termuxBroker = new TermuxBroker(this);" not in t:
+    t = t.replace(init_anchor,
+        init_anchor + "        termuxBroker = new TermuxBroker(this);\n        termuxBroker.start();\n", 1)
+p.write_text(t)
+print("RSCodeActivity.java: TermuxBroker wired in")
+PY
+
+# SAF host for RSCode: all-files-access gate in front of the generated pickers (opened folders
+# and files resolve to real paths the workbench can read only with MANAGE_EXTERNAL_STORAGE),
+# real-primary-path returns for open/save, folder picker starting at the storage root, and the
+# Termux package visibility + RUN_COMMAND declarations its broker needs.
+python3 - "$DEST/java/com/artcraft/rscode/RSCodeActivity.java" "$DEST/Cargo.toml" <<'PY'
+from pathlib import Path
+import sys
+java = Path(sys.argv[1]); cargo_toml = Path(sys.argv[2])
+t = java.read_text()
+
+# 1. All-files gate: gpui_android's prompt_for_paths calls the *WithAccess entry points; without
+#    the grant they route to the All files access settings first and dispatch once granted.
+gate = '''
+    private static final int REQ_ALLFILES = 0x5047;
+    private final java.util.Map<Long, String> pendingAfterAllFiles = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<Long, String> pendingSaveNames = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private boolean needsAllFilesAccess() {
+        return android.os.Build.VERSION.SDK_INT >= 30 && !android.os.Environment.isExternalStorageManager();
+    }
+
+    public void safRequestFolderWithAccess(final long id) {
+        if (needsAllFilesAccess()) { askAllFilesAccess(id, "folder", null); }
+        else { safRequestFolder(id); }
+    }
+
+    public void safRequestOpenWithAccess(final long id, final boolean multiple) {
+        if (needsAllFilesAccess()) { askAllFilesAccess(id, "open", null); }
+        else { safRequestOpen(id, multiple); }
+    }
+
+    public void safRequestSaveWithAccess(final long id, final String suggestedName) {
+        if (needsAllFilesAccess()) { askAllFilesAccess(id, "save", suggestedName); }
+        else { safRequestSave(id, suggestedName); }
+    }
+
+    private void askAllFilesAccess(final long id, final String kind, final String suggestedName) {
+        pendingAfterAllFiles.put(id, kind);
+        if (suggestedName != null) pendingSaveNames.put(id, suggestedName);
+        requestIds.put(REQ_ALLFILES, id);
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivityForResult(intent, REQ_ALLFILES);
+            } catch (Exception e) {
+                try {
+                    Intent intent = new Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                    startActivityForResult(intent, REQ_ALLFILES);
+                } catch (Exception e2) {
+                    pendingAfterAllFiles.remove(id);
+                    pendingSaveNames.remove(id);
+                    enqueueError(id, kind, "Could not open All files access settings: " + e2);
+                }
+            }
+        });
+    }
+
+    // Resolve a single-document URI on the primary volume to a real path (the workbench opens
+    // folders/files by path; staged copies would disconnect edits from the originals).
+    private String docToPath(Uri doc) {
+        try {
+            String documentId = android.provider.DocumentsContract.getDocumentId(doc);
+            if (documentId == null) return null;
+            int colon = documentId.indexOf(':');
+            if (colon < 0) return null;
+            String volume = documentId.substring(0, colon);
+            String relative = documentId.substring(colon + 1);
+            File base;
+            if ("primary".equalsIgnoreCase(volume)) {
+                base = Environment.getExternalStorageDirectory();
+            } else {
+                base = new File("/storage/" + volume);
+                if (!base.exists()) return null;
+            }
+            return relative.isEmpty() ? base.getAbsolutePath() : new File(base, relative).getAbsolutePath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+'''
+if "safRequestFolderWithAccess" not in t:
+    anchor = "    protected void onActivityResult(int requestCode, int resultCode, Intent data) {"
+    full = "    @Override\n" + anchor
+    assert full in t, "onActivityResult anchor gone"
+    t = t.replace(full, gate + full, 1)
+
+# 2. Route REQ_ALLFILES returns: granted -> dispatch the pending picker, else cancel.
+guard = "        if (requestCode != REQ_OPEN && requestCode != REQ_SAVE && requestCode != REQ_FOLDER) return;"
+assert guard in t, "onActivityResult request-code guard gone"
+t = t.replace(guard, "        if (requestCode != REQ_OPEN && requestCode != REQ_SAVE && requestCode != REQ_FOLDER && requestCode != REQ_ALLFILES) return;", 1)
+after_id = "        if (boxedId == null) return;\n        final long id = boxedId;\n"
+assert t.count(after_id) == 1, "onActivityResult boxedId anchor gone or ambiguous"
+dispatch = after_id + '''
+        if (requestCode == REQ_ALLFILES) {
+            String pendingKind = pendingAfterAllFiles.remove(id);
+            if (pendingKind == null) return;
+            if (needsAllFilesAccess()) {
+                pendingSaveNames.remove(id);
+                enqueueCancel(id, pendingKind);
+            } else if ("folder".equals(pendingKind)) {
+                safRequestFolder(id);
+            } else if ("save".equals(pendingKind)) {
+                safRequestSave(id, pendingSaveNames.remove(id));
+            } else {
+                safRequestOpen(id, true);
+            }
+            return;
+        }
+'''
+t = t.replace(after_id, dispatch, 1)
+
+# 3. Open/save return real primary paths when all-files access is granted.
+save_old = """                File stage = newStageFile(name, uri);
+                rememberUri(stage, uri, true);
+                enqueueSave(id, stage.getAbsolutePath());"""
+save_new = """                String realPath = docToPath(uri);
+                if (realPath != null && !needsAllFilesAccess()) {
+                    rememberUri(new File(realPath), uri, true);
+                    enqueueSave(id, realPath);
+                } else {
+                    File stage = newStageFile(name, uri);
+                    rememberUri(stage, uri, true);
+                    enqueueSave(id, stage.getAbsolutePath());
+                }"""
+assert save_old in t, "REQ_SAVE staging block gone"
+t = t.replace(save_old, save_new, 1)
+
+open_old = """                    File stage = newStageFile(displayName(uri), uri);
+                    copyUriToFile(uri, stage);
+                    rememberUri(stage, uri);
+                    paths.put(stage.getAbsolutePath());"""
+open_new = """                    String realPath = docToPath(uri);
+                    if (realPath != null && !needsAllFilesAccess()) {
+                        rememberUri(new File(realPath), uri);
+                        paths.put(realPath);
+                    } else {
+                        File stage = newStageFile(displayName(uri), uri);
+                        copyUriToFile(uri, stage);
+                        rememberUri(stage, uri);
+                        paths.put(stage.getAbsolutePath());
+                    }"""
+assert open_old in t, "REQ_OPEN staging block gone"
+t = t.replace(open_old, open_new, 1)
+
+# 4. Folder picker starts at the storage root instead of Documents.
+assert '"primary:Documents"' in t, "folder picker initial URI gone"
+t = t.replace('"primary:Documents"', '"primary:"', 1)
+
+java.write_text(t)
+print("RSCodeActivity.java: SAF all-files gate + real-path returns")
+
+# The packaged AndroidManifest.xml is rendered from this Cargo.toml's
+# [package.metadata.android] (lib/android_project.py), so the Termux declarations go here:
+# RUN_COMMAND permission (the broker requests it at start) and a <queries> package entry
+# (without it PackageManager reports com.termux as not installed on Android 11+).
+c = cargo_toml.read_text()
+if 'com.termux.permission.RUN_COMMAND' not in c:
+    anchor = "\n[package.metadata.android.application]\n"
+    assert anchor in c, "DEST Cargo.toml application section gone"
+    addition = '''
+[[package.metadata.android.uses_permission]]
+name = "com.termux.permission.RUN_COMMAND"
+
+[[package.metadata.android.queries]]
+package = "com.termux"
+'''
+    c = c.replace(anchor, addition + anchor, 1)
+    cargo_toml.write_text(c)
+print("DEST Cargo.toml: Termux RUN_COMMAND permission + queries package")
+PY
+
+python3 "$ROOT/lib/app_icons.py" --src "$SRC_ABS" --app "$APP" --dest "$DEST/res" || true
+
+# Minimal VS Code app root inside the APK (extracted to filesDir/app on first launch
+# by the Rust shim (extract_app_root), then VSCODE_SRC points there):
+# product.json/package.json from the VS Code tree plus an empty extensions dir.
+# The full VS Code tree (hundreds of MB of built-in extension JS) is desktop-only;
+# the workbench core runs without built-in extensions.
+mkdir -p "$DEST/assets/app/extensions"
+python3 - "$SRC_ABS/upstream/product.json" "$SRC_ABS/port/product.json" "$DEST/assets/app/product.json" <<'PY'
+import json, sys
+from pathlib import Path
+upstream = json.loads(Path(sys.argv[1]).read_text())
+overlay = json.loads(Path(sys.argv[2]).read_text())
+upstream.update(overlay)
+Path(sys.argv[3]).write_text(json.dumps(upstream, indent=2) + "\n")
+print("assets/app/product.json: upstream merged with RSCode overlay (bundled layout)")
+PY
+cp -f "$SRC_ABS/upstream/package.json" "$DEST/assets/app/package.json"
+touch "$DEST/assets/app/extensions/placeholder.txt"
+# The default color theme (Dark 2026) is contributed by the built-in theme-defaults
+# extension; without it open_window fails theme load and the app exits at startup.
+cp -a "$SRC_ABS/upstream/extensions/theme-defaults" "$DEST/assets/app/extensions/theme-defaults"
+cp -a "$SRC_ABS/upstream/extensions/theme-seti" "$DEST/assets/app/extensions/theme-seti"
+# Codicon SVGs and tree-sitter grammars live in node_modules in a full VS Code tree; the shallow
+# clone has none. Without the codicon SVGs every workbench icon $(...) renders blank, and without
+# the wasm grammars there is no syntax highlighting. Fetch the pinned npm tarballs (versions from
+# upstream package.json) and ship them in the app root.
+CODICONS_PKG="$SRC_ABS/.pkg-codicons"
+if [ ! -d "$CODICONS_PKG/package/src/icons" ]; then
+  rm -rf "$CODICONS_PKG"; mkdir -p "$CODICONS_PKG"
+  CODICONS_TGZ="$SRC_ABS/.codicons-0.0.46-54.tgz"
+  [ -f "$CODICONS_TGZ" ] || curl -fL --retry 3 -o "$CODICONS_TGZ" "https://registry.npmjs.org/@vscode/codicons/-/codicons-0.0.46-54.tgz"
+  tar xzf "$CODICONS_TGZ" -C "$CODICONS_PKG" package/src/icons package/src/template/mapping.json
+fi
+mkdir -p "$DEST/assets/app/node_modules/@vscode/codicons/src"
+cp -a "$CODICONS_PKG/package/src/icons" "$DEST/assets/app/node_modules/@vscode/codicons/src/icons"
+cp -a "$CODICONS_PKG/package/src/template" "$DEST/assets/app/node_modules/@vscode/codicons/src/template"
+
+TSWASM_PKG="$SRC_ABS/.pkg-tree-sitter-wasm"
+if [ ! -d "$TSWASM_PKG/package/wasm" ]; then
+  rm -rf "$TSWASM_PKG"; mkdir -p "$TSWASM_PKG"
+  TSWASM_TGZ="$SRC_ABS/.tree-sitter-wasm-0.3.1.tgz"
+  [ -f "$TSWASM_TGZ" ] || curl -fL --retry 3 -o "$TSWASM_TGZ" "https://registry.npmjs.org/@vscode/tree-sitter-wasm/-/tree-sitter-wasm-0.3.1.tgz"
+  tar xzf "$TSWASM_TGZ" -C "$TSWASM_PKG" package/wasm
+fi
+mkdir -p "$DEST/assets/app/node_modules/@vscode/tree-sitter-wasm"
+cp -a "$TSWASM_PKG/package/wasm" "$DEST/assets/app/node_modules/@vscode/tree-sitter-wasm/wasm"
+
+# Built-in language extensions: the workbench registers languages (file-name guesses, brackets,
+# comments) and TextMate grammars from extensions/*/package.json. Without them every file stays
+# Plain Text. Ship the language-only built-ins whole (a few MB); the feature extensions
+# (git, emmet, *-language-features with JS servers) stay out.
+for ext in bat clojure coffeescript cpp csharp css dart diff docker dotenv fsharp go groovy handlebars hlsl html ini java javascript json julia latex less log lua make markdown-basics objective-c perl php powershell pug python r razor ruby rust scss shaderlab shellscript sql swift typescript-basics vb xml yaml; do
+  cp -a "$SRC_ABS/upstream/extensions/$ext" "$DEST/assets/app/extensions/$ext"
+done
+
+# Tree-sitter highlight queries for the four TREESITTER_ALLOWED_SUPPORT languages, read from
+# app_root/src/vs/editor/common/languages/highlights/<lang>.scm.
+mkdir -p "$DEST/assets/app/src/vs/editor/common/languages/highlights"
+cp -a "$SRC_ABS/upstream/src/vs/editor/common/languages/highlights/." "$DEST/assets/app/src/vs/editor/common/languages/highlights/"
+
+# Directory manifest for the shim extractor (asset dir listings omit directory entries).
+python3 - "$DEST/assets/app" <<'PY'
+import os
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+dirs = []
+for dirpath, _dirnames, _filenames in os.walk(root):
+    rel = Path(dirpath).relative_to(root).as_posix()
+    if rel != ".":
+        dirs.append(rel)
+(root / "dirs.txt").write_text("\n".join(sorted(dirs)) + "\n")
+print(f"assets/app/dirs.txt: {len(dirs)} directories")
+PY
+
+
+# The file-association filters for code and text documents.
+python3 - "$DEST/Cargo.toml" "$ROOT" "$APP" <<'PY'
+from pathlib import Path
+import sys, tomllib
+path, root, app = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+sys.path.insert(0, str(root / "lib"))
+import file_associations
+if not file_associations.patch_cargo_toml(path, app):
+    print("warning: no intent_filter line to patch in the launcher manifest")
+tomllib.loads(path.read_text())
+PY
+
+# The builder's vendoring step patches $SRC/Cargo.toml (the repo root), but RSCode's
+# workspace lives in native/. A root workspace shim with no members satisfies those
+# patch calls (their entries stay unused: RSCode has no egui/winit deps).
+if [[ ! -f "$SRC_ABS/Cargo.toml" ]]; then
+    printf '[workspace]\nmembers = []\nexclude = ["apps/rscode-android", "native", "upstream"]\nresolver = "2"\n' > "$SRC_ABS/Cargo.toml"
+    echo "root Cargo.toml: workspace shim for builder vendoring (real workspace is native/)"
+fi
+
+# --------------------------------------------------------------------------------------------------
+# The Termux shim (same bridge as the Coiman ports): one binary, several names in the
+# APK lib dir. PATH-resolved copies (libgit.so, librg.so, ...) dispatch on argv[0];
+# librscode_termux_shell.so is the integrated terminal's shell (SHELL env, __terminal__).
+# --------------------------------------------------------------------------------------------------
+find_ndk() {
+    local candidate
+    for candidate in "${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_ROOT:-}" "${NDK_HOME:-}"; do
+        [[ -n "$candidate" && -d "$candidate" ]] && { echo "$candidate"; return; }
+    done
+    candidate="$(find "$ROOT/android-sdk/ndk" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort -V | tail -n 1)"
+    [[ -n "$candidate" ]] && { echo "$candidate"; return; }
+    candidate="$(find "$HOME/Android/Sdk/ndk" "$HOME/Android/sdk/ndk" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | sort -V | tail -n 1)"
+    [[ -n "$candidate" ]] && { echo "$candidate"; return; }
+    return 1
+}
+NDK_PATH="$(find_ndk || true)"
+[[ -n "$NDK_PATH" ]] || { echo "ERROR: could not find the Android NDK to build the Termux shim" >&2; exit 1; }
+TOOLCHAIN="$NDK_PATH/toolchains/llvm/prebuilt/linux-x86_64"
+CC="$TOOLCHAIN/bin/aarch64-linux-android28-clang"
+if [[ ! -x "$CC" ]]; then
+    CC="$(find "$TOOLCHAIN/bin" -maxdepth 1 -name 'aarch64-linux-android*-clang' -type f | sort -V | tail -n 1)"
+fi
+[[ -n "$CC" && -x "$CC" ]] || { echo "ERROR: no arm64 clang in $TOOLCHAIN/bin" >&2; exit 1; }
+
+SHIM_DIR="$DEST/extra-jniLibs/arm64-v8a"
+mkdir -p "$SHIM_DIR"
+echo "Compiling the Termux shim with $CC"
+"$CC" -O2 -fPIE -pie -pthread -o "$SHIM_DIR/librscode_termux_shim.so" "$ADAPTER/shim/termux_shim.c"
+for tool in rscode_termux_shell git rg python3 node cargo rust-analyzer; do
+    cp -f "$SHIM_DIR/librscode_termux_shim.so" "$SHIM_DIR/lib${tool}.so"
+done
+chmod 0755 "$SHIM_DIR"/*.so
+
+printf 'Generated by artcraft-android-builder; custom adapter sourced from adapters/rscode.\n' \
+    > "$DEST/.artcraft-android-builder-generated"
+
+echo "Installed $TITLE adapter in $DEST"
