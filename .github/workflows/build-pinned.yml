@@ -174,7 +174,7 @@ jobs:
         with:
           # The emulator on a GitHub-hosted runner is x86_64 (the arm64 runners have no KVM), so the
           # screenshot build compiles the same app for x86_64-linux-android.
-          targets: ${{ inputs.abi == 'x86_64' && 'x86_64-linux-android' || 'aarch64-linux-android' }}
+          targets: aarch64-linux-android${{ inputs.abi == 'x86_64' && ', x86_64-linux-android' || '' }}
 
       - name: Install cargo-ndk
         run: |

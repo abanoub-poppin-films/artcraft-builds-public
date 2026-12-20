@@ -323,8 +323,13 @@ init_toolchain() {
     echo "Platform: android-$TARGET_SDK"
     echo "Build Tools: $BUILD_TOOLS"
     echo "NDK: $NDK"
-    if command -v rustup >/dev/null 2>&1 && ! rustup target list --installed | grep -qx 'aarch64-linux-android'; then
-        fail "Rust target is missing. Install it once with: rustup target add aarch64-linux-android"
+    # The target the APK is built for: the phone's own, or x86_64 for the emulator screenshot job.
+    local required_rust_target="aarch64-linux-android"
+    if [[ "${ARTCRAFT_ABI:-arm64-v8a}" == "x86_64" ]]; then
+        required_rust_target="x86_64-linux-android"
+    fi
+    if command -v rustup >/dev/null 2>&1 && ! rustup target list --installed | grep -qx "$required_rust_target"; then
+        fail "Rust target is missing. Install it once with: rustup target add $required_rust_target"
     fi
     
     # Compilation profile optimizations: fast builds, low memory consumption on 2-vCPU / 4GB RAM machines,
