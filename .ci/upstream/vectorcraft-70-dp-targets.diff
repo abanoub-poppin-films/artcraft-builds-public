@@ -1,0 +1,40 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 98ccead..552f5d1 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -41,15 +41,14 @@ pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
+ /// The shell slot the menu button and the document's name fill.
+ pub const TITLE_SLOT: &str = "vectorcraft.phone.title";
+ 
+-/// A finger's target: 51 dp, not 48. The interface is drawn at 1.5x on a phone (the adapter's
+-/// `PHONE_UI_SCALE`), so a point is a dp and a half and 34 points is 51 dp. A cell is never
+-/// narrower than this and never shorter.
++/// A finger's target, in dp: 48, the number the platform asks for.
+ ///
+-/// 48 dp is what the platform asks for, and it is what this was: 32 points, exactly 105.6 px at
+-/// 352 dpi. A cell drawn at exactly 48 dp measures 105 px in a capture, which is 47.7 dp, so a
+-/// check that reads the pixels fails a design that is right on paper. Three dp of margin is the
+-/// difference between passing that check and arguing with it.
+-pub const TARGET: f32 = 34.0;
++/// This is a dp, not a point that some scale turns into one. The bar's layer measures in egui
++/// points and `pixels_per_point` is the device's own density scale (1.0 at 160 dpi, 2.2 at 352),
++/// so one point is one dp on any screen and the number that means 48 dp is 48. What it replaced,
++/// 34, carried a comment claiming a 1.5x phone scale that turned it into 51 dp; no such factor is
++/// in play, and the capture that proved it ran at 160 dpi, where 34 measured 33 px, which is 33 dp.
++pub const TARGET: f32 = 48.0;
+ 
+ /// The bar's actions, in the order they earn their place: the ones at the front stay on the bar when
+ /// the screen is too narrow for all of them, and the rest move into the More sheet. A phone has no
+@@ -135,9 +134,9 @@ fn command_of<'a>(app: &VectorcraftApp, command: &'a str) -> &'a str {
+ ///
+ /// `min_size`, not `add_sized`. The two read alike and behave in opposite directions: `add_sized`
+ /// hands the widget a ceiling, and an egui `Button` keeps its own natural height under it, which is
+-/// how a cell asking for 34 points came out of the capture as a 19 px face, 8.6 dp. `min_size` is
+-/// the floor the widget itself respects. 34 points at the app's 1.5 scale is 51 dp before the
+-/// button's own padding, so the face clears 48 dp with room to spare.
++/// how a cell asking for 34 came out of one capture as a 19 px face and the next as 33 px.
++/// `min_size` is the floor the widget itself respects, so the number asked for is the number drawn:
++/// `TARGET` is 48 dp, which is 48 in this layer, and the face is that plus the button's own padding.
+ fn cell(ui: &mut Ui, width: f32, label: &str) -> bool {
+     ui.add(egui::Button::new(label).min_size(egui::vec2(width, TARGET))).clicked()
+ }
