@@ -130,8 +130,11 @@ build_native_library() {
     # .rodata and prints the builder's directory layout on every panic. Remap them to stable
     # short prefixes. --icf=safe folds identical functions LLD can prove are never compared by
     # address, which is worth several MB across 213 crates.
-    local remap_flags="-C remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
-    remap_flags+=" -C remap-path-prefix=$ROOT/source=/src"
+    # `--remap-path-prefix` is a rustc flag, not a codegen option: written as `-C remap-path-prefix`
+    # rustc rejects the whole invocation with "unknown codegen option", which is how the first run
+    # of this profile died before it compiled a single crate.
+    local remap_flags="--remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+    remap_flags+=" --remap-path-prefix=$ROOT/source=/src"
     remap_flags+=" -C link-arg=-Wl,--icf=safe"
     export RUSTFLAGS="${RUSTFLAGS:-} $remap_flags"
 
