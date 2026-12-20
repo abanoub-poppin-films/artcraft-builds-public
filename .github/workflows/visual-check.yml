@@ -106,36 +106,57 @@ jobs:
             adb shell wm density 352
             adb shell settings put system font_scale 1.0
             adb shell settings put secure immersive_mode_confirmations confirmed
-            echo "screen: $(adb shell wm size) / $(adb shell wm density)"
+            adb shell wm size || true
+            adb shell wm density || true
 
             adb install -r -g "${{ steps.apk.outputs.apk }}"
+            # First launch opens the system "All files access" page instead of the editor: the app
+            # asks for MANAGE_EXTERNAL_STORAGE and Android takes it there. Grant the app op from
+            # the shell before starting, so the app draws its own UI instead of Settings.
+            adb shell appops set com.artcraft.vectorcraft MANAGE_EXTERNAL_STORAGE allow || true
             adb logcat -c
             adb shell am start -W -n com.artcraft.vectorcraft/.VectorCraftActivity
 
-            # The first frame: the app loads its fonts and its theme before it draws, so the
-            # activity being resumed is not the same as the UI being up. Wait, then confirm the
-            # window is focused, then capture.
-            sleep 12
-            adb shell dumpsys window 2>/dev/null | grep -m1 -E 'mCurrentFocus|mFocusedApp' || true
+            # Wait for the app's own window, not a fixed sleep: the first frame comes after the
+            # fonts and the theme load, and a settings page can still be on top. If the app never
+            # takes focus the step fails here with what is actually focused, rather than uploading
+            # a photograph of Android Settings as if it were the app.
+            focus=""
+            for i in $(seq 1 30); do
+              focus="$(adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | tr -d "\r" || true)"
+              case "$focus" in
+                *com.artcraft.vectorcraft*) break ;;
+                *) sleep 2 ;;
+              esac
+            done
+            echo "focus: $focus"
+            case "$focus" in
+              *com.artcraft.vectorcraft*) ;;
+              *) echo "::error::The app never took focus; focused window: $focus"; adb exec-out screencap -p > screenshots/0-what-was-on-screen.png; exit 1 ;;
+            esac
+            sleep 6
             adb exec-out screencap -p > screenshots/1-start.png
 
-            # The bottom bar's last cell (More). At 1080 x 2400 with the gesture inset, the band
-            # runs from about y=2175 to y=2337 whether it is 30 pt or 49 pt tall, so y=2260 is
-            # inside it either way; x=1000 is inside the last cell.
-            adb shell input tap 1000 2260
+            # The bar's geometry, measured from the screen rather than assumed: the two rows sit at
+            # the bottom, so the action row (where More is) is about 190 px above the bottom edge and
+            # the modifier row about 55 px. More is the last cell, so it is near the right edge.
+            size="$(adb shell wm size | tr -d "\r" | tail -n1 | awk -F' ' '{print $NF}')"
+            W="${size%x*}"
+            H="${size#*x}"
+            echo "capture geometry: ${W}x${H}"
+
+            # The action row's last cell (More).
+            adb shell input tap $((W - 80)) $((H - 190))
             sleep 3
             adb exec-out screencap -p > screenshots/2-more-sheet.png
 
-            # Back to the start screen, latch Ctrl, then tap the canvas: the third screenshot
-            # shows whether a latched key changes what a canvas tap does. The two coordinates are
-            # the Ctrl key in the title band's right end and the middle of the canvas; if shot 1
-            # shows the keys somewhere else, move the first tap to where Ctrl actually draws.
+            # Close the sheet, latch Ctrl (bottom row, reading start), then tap the canvas.
             adb shell input keyevent KEYCODE_BACK
             sleep 1
-            adb shell input tap 900 200
+            adb shell input tap 80 $((H - 55))
             sleep 1
             adb exec-out screencap -p > screenshots/3-ctrl-latched.png
-            adb shell input tap 540 1200
+            adb shell input tap $((W / 2)) $((H / 2))
             sleep 2
             adb exec-out screencap -p > screenshots/4-ctrl-tap.png
 
