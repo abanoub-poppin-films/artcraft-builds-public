@@ -1,0 +1,24 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 43ba16a..8138dcf 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -41,10 +41,15 @@ pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
+ /// The shell slot the menu button and the document's name fill.
+ pub const TITLE_SLOT: &str = "vectorcraft.phone.title";
+ 
+-/// A finger's target: 48 dp. The interface is drawn at 1.5x on a phone (the adapter's
+-/// `PHONE_UI_SCALE`), so a point is a dp and a half and 48 dp is 32 points. A cell is never
+-/// narrower than this; it is a floor on width only, never a height.
+-pub const TARGET: f32 = 32.0;
++/// A finger's target: 51 dp, not 48. The interface is drawn at 1.5x on a phone (the adapter's
++/// `PHONE_UI_SCALE`), so a point is a dp and a half and 34 points is 51 dp. A cell is never
++/// narrower than this and never shorter.
++///
++/// 48 dp is what the platform asks for, and it is what this was: 32 points, exactly 105.6 px at
++/// 352 dpi. A cell drawn at exactly 48 dp measures 105 px in a capture, which is 47.7 dp, so a
++/// check that reads the pixels fails a design that is right on paper. Three dp of margin is the
++/// difference between passing that check and arguing with it.
++pub const TARGET: f32 = 34.0;
+ 
+ /// The bar's actions, in the order they earn their place: the ones at the front stay on the bar when
+ /// the screen is too narrow for all of them, and the rest move into the More sheet. A phone has no
