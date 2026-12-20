@@ -40,6 +40,24 @@ def near(a, b, tol=3):
     return abs(a[0] - b[0]) <= tol and abs(a[1] - b[1]) <= tol and abs(a[2] - b[2]) <= tol
 
 
+def system_ui_visible(px, w, h):
+    """Whether the system's own bar is drawn over the bottom of the capture.
+
+    A run that is not immersive shows the taskbar or the navigation bar at the bottom edge, and the
+    band finder below cannot tell it from the app's bar: one capture measured the taskbar as the bar
+    and reported seven 8.6 dp strips, which is a gate passing on the wrong rect. A capture with the
+    system UI on it is not evidence about the app, so it is refused here instead.
+    """
+    for y in (h - 3, h - 16, h - 32, h - 60):
+        if y < 0:
+            continue
+        sample = [px[x, y] for x in range(0, w, 8)]
+        bright = sum(1 for c in sample if min(c) >= 200)
+        if bright / max(1, len(sample)) > 0.5:
+            return True
+    return False
+
+
 def find_band(px, w, h, canvas):
     """The bottom bar: the block of rows at the bottom of the screen that is not the canvas."""
     def not_canvas_share(y):
@@ -116,10 +134,17 @@ def main(argv):
     args = ap.parse_args(argv[1:])
 
     w, h, px = load_rgb(args.png)
+    if system_ui_visible(px, w, h):
+        print(
+            f"FAIL: the system bar is drawn over the bottom of {args.png}. The capture is not the "
+            "app's own pixels, so the band below it would be measured against the taskbar. Run the "
+            "capture immersive and measure again."
+        )
+        return 2
     canvas = most_common(px, 0, w, 0, h)
     band = find_band(px, w, h, canvas)
     if not band:
-        print(f"FAIL: no bottom bar found in {args.png} (bar colour {bar}) - is this the app's screen?")
+        print(f"FAIL: no bottom bar found in {args.png} - is this the app's screen?")
         return 2
     top, bottom = band
     # The bar's own colour: what the band is mostly made of, ignoring the canvas behind it.

@@ -22,6 +22,12 @@ adb shell wm size || true
 adb shell wm density || true
 adb shell settings put system font_scale 1.0
 adb shell settings put secure immersive_mode_confirmations confirmed
+# Immersive, forced from the shell as well as asked for by the app. A run that loses it draws the
+# system taskbar or the navigation bar over the bottom of the screen, and the capture then shows
+# the system bar where the app's bar is: the measurer read that taskbar as the bar and reported
+# seven 8.6 dp strips. The app asks for this itself; setting it here means the capture is the app's
+# own pixels even on a run where that request does not land.
+adb shell settings put global policy_control "immersive.full=" || true
 
 # The screen geometry, measured rather than assumed: the ANR dialog and the bar's cells are both
 # placed from it.
@@ -82,6 +88,20 @@ adb shell dumpsys input 2>/dev/null | grep -i 'keyboardtype' | head -3 || true
 # modifier row about 55 px. More is the last cell, so it is near the right edge.
 adb shell input tap $((W0 - 80)) $((H0 - 100))
 sleep 3
+# More opens the sheet, and the software GPU can spend long enough on the sheet's first frame to
+# raise "isn't responding" again - that dialog then swallows the capture, which is how a run
+# reported a hang instead of a sheet. Dismiss it and tap once more rather than photographing it.
+for _ in 1 2 3; do
+  if adb shell dumpsys window 2>/dev/null | grep -qi 'not responding'; then
+    echo "dismissing the ANR dialog over the sheet (Wait)"
+    adb shell input tap $((W0 * 26 / 100)) $((H0 * 49 / 100))
+    sleep 8
+    adb shell input tap $((W0 - 80)) $((H0 - 100))
+    sleep 4
+  else
+    break
+  fi
+done
 adb exec-out screencap -p > "$OUT/2-more-sheet.png"
 
 # Close the sheet with its own X (top-right of the sheet), not BACK: BACK on the root screen
