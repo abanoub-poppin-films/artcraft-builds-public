@@ -107,6 +107,11 @@ jobs:
       - name: Measure the touch targets
         # Not an eyeball: the cells' real size in dp, from the capture, failing under 48 in either
         # direction. This is the check the 21.8 dp build needed and did not have.
+        # continue-on-error, so a failing measurement still leaves the screenshots uploaded and the
+        # numbers in this log: the capture is worth more than a clean claim, and a job that dies
+        # before the upload takes the evidence with it. The last step fails the job instead.
+        id: measure
+        continue-on-error: true
         run: python3 .ci/measure_targets.py screenshots/1-start.png --density 352
 
       - name: Upload the screenshots
@@ -117,3 +122,9 @@ jobs:
           path: screenshots/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Fail if a target is under 48 dp
+        if: steps.measure.outcome == 'failure'
+        run: |
+          echo "a target is under 48 x 48 dp; the numbers are in the measure step above" >&2
+          exit 1
