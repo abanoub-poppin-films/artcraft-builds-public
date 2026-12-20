@@ -146,7 +146,7 @@ jobs:
           mkdir -p docs/screenshots
           rm -f docs/screenshots/*.png docs/screenshots/*.txt
           cp screenshots/*.png docs/screenshots/ 2>/dev/null || true
-          cp screenshots/logcat.txt docs/screenshots/ 2>/dev/null || true
+          cp screenshots/*.txt docs/screenshots/ 2>/dev/null || true
           if [ -z "$(ls -A docs/screenshots 2>/dev/null)" ]; then
             echo "nothing captured; not publishing"
             exit 0
