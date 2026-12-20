@@ -104,6 +104,11 @@ jobs:
           script: |
             bash "$GITHUB_WORKSPACE/.ci/visual-check.sh" "${{ steps.apk.outputs.apk }}" screenshots
 
+      - name: Install the measurer's dependency
+        # The runner has no Pillow, and the measurer exits non-zero rather than guess without it.
+        # Without this step the check went red on a missing import, not on a measurement.
+        run: python3 -m pip install --quiet pillow
+
       - name: Measure the touch targets
         # Not an eyeball: the cells' real size in dp, from the capture, failing under 48 in either
         # direction. This is the check the 21.8 dp build needed and did not have.
