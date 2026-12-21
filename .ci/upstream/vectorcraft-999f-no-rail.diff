@@ -1,0 +1,28 @@
+diff --git a/crates/ui-egui/src/panel_docking.rs b/crates/ui-egui/src/panel_docking.rs
+index e737284..092b3d6 100644
+--- a/crates/ui-egui/src/panel_docking.rs
++++ b/crates/ui-egui/src/panel_docking.rs
+@@ -216,7 +216,6 @@ pub(crate) fn builtin_workspace(fronts: &[&str], tools_steps: u16) -> Workspace<
+     if !icons.is_empty() {
+         columns.push(Column::new(icons).with_iconic(true));
+     }
+-    let tools = Column::new(vec![Group::new(vec![crate::toolbar::TOOLS.to_owned()], 0)]).with_steps(tools_steps);
+     // A phone docks no column at the end edge: the canvas takes the width, and the panels open as
+     // windows from the menu. Desktop keeps its columns.
+     let centre = if crate::phone_layout() {
+@@ -224,7 +223,14 @@ pub(crate) fn builtin_workspace(fronts: &[&str], tools_steps: u16) -> Workspace<
+     } else {
+         Node::split(Axis::X, BESIDE_DOCK, Node::tabs(vec![CANVAS.to_owned()], 0), Node::dock(DockEdge::End, columns))
+     };
+-    let root = Node::split(Axis::X, BESIDE_DOCK, Node::dock(DockEdge::Start, vec![tools]), centre);
++    // A phone has no tool rail either: the design's canvas starts at the frame's left edge, and the
++    // tools open from the menu as a sheet. Desktop docks the rail at the start edge.
++    let root = if crate::phone_layout() {
++        centre
++    } else {
++        let tools = Column::new(vec![Group::new(vec![crate::toolbar::TOOLS.to_owned()], 0)]).with_steps(tools_steps);
++        Node::split(Axis::X, BESIDE_DOCK, Node::dock(DockEdge::Start, vec![tools]), centre)
++    };
+     Workspace::new(Layout::new(Some(root), Vec::new()))
+ }
+ 
