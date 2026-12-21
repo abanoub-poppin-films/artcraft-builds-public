@@ -1,0 +1,13 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 653e8fd..1feea9c 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -981,7 +981,7 @@ impl VectorcraftApp {
+         #[cfg(any(target_os = "android", feature = "phone-shell"))]
+         let shell = if phone {
+             shell.bottom(
+-                Slot::new(phone_shell::ACTION_SLOT).visible(true).size(craft::ui::shell::SlotSize::OptionsBar),
++                Slot::new(phone_shell::ACTION_SLOT).visible(false).size(craft::ui::shell::SlotSize::OptionsBar),
+                 |_| None,
+                 |_ui: &mut egui::Ui,
+                  _cx: &mut craft::ui::contract::BodyCx<'_>,
