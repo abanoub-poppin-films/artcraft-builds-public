@@ -1,3 +1,16 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 793a74f..c213d81 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -980,7 +980,7 @@ impl VectorcraftApp {
+         #[cfg(any(target_os = "android", feature = "phone-shell"))]
+         let shell = if phone {
+             shell.bottom(
+-                Slot::new(phone_shell::ACTION_SLOT).visible(true).size(craft::ui::shell::SlotSize::Content),
++                Slot::new(phone_shell::ACTION_SLOT).visible(true).size(craft::ui::shell::SlotSize::OptionsBar),
+                 |_| None,
+                 phone_shell::action_bar,
+             )
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 index 6954bc0..b3c0213 100644
 --- a/crates/ui-egui/src/lib.rs
@@ -490,3 +503,46 @@ index 6544170..e8c064f 100644
      app.ui.dock_workspace = std::sync::Arc::new(crate::panel_docking::default_workspace(&[]));
      app.ui.status_bar = false;
      app.ui.help_bar = false;
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+index 001ca03..72e200c 100644
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -316,9 +316,38 @@ const APPLE_SIZES: &[u8] = br#"{
+     }
+ }"#;
+ 
++/// The phone shell's sizes: the app's own with the two slot heights set to the design column, so the
++/// shell's title slot takes 96 dp (48 file row + 48 control bar) and its bottom slot 152 dp (56 strip
++/// + 96 dock). The desktop keeps `size.bar.title` and `size.bar.options` as they are.
++#[cfg(any(target_os = "android", feature = "phone-shell"))]
++fn phone_sizes() -> Arc<AppSizes> {
++    static PHONE: LazyLock<Arc<AppSizes>> = LazyLock::new(|| {
++        let base = app_sizes();
++        let mut doc: serde_json::Value =
++            serde_json::from_str(&base.to_json()).unwrap_or(serde_json::Value::Null);
++        let title = crate::phone_shell::FILE_ROW + crate::phone_shell::CONTROL_BAR;
++        let bottom = crate::phone_shell::STRIP + crate::phone_shell::DOCK;
++        for set in ["all", "compact", "comfortable"] {
++            if let Some(map) = doc.get_mut(set).and_then(|m| m.as_object_mut()) {
++                map.insert("size.bar.title".to_string(), serde_json::json!(title));
++                map.insert("size.bar.options".to_string(), serde_json::json!(bottom));
++            }
++        }
++        let text = serde_json::to_string(&doc).unwrap_or_default();
++        Arc::new(AppSizes::parse_or_default(text.as_bytes()))
++    });
++    Arc::clone(&PHONE)
++}
++
+ /// The sizes `scheme` draws with: the app's own for Modern and Classic ([`app_sizes`]), the Apple
+ /// set for Apple ([`APPLE_SIZES`]).
+ pub fn app_sizes_for(scheme: Scheme) -> Arc<AppSizes> {
++    // The phone shell owns the whole window: its two slots are the design column's bands, 96 dp at
++    // the top and 152 dp at the bottom, not the desktop's title bar and options bar.
++    #[cfg(any(target_os = "android", feature = "phone-shell"))]
++    if crate::phone_shell::enabled() {
++        return phone_sizes();
++    }
+     if !matches!(scheme, Scheme::Apple | Scheme::AppleBlack) {
+         return app_sizes();
+     }
