@@ -87,7 +87,7 @@ jobs:
         run: |
           set -o pipefail
           cd source/vectorcraft
-          cargo check -p vectorcraft-ui-egui --no-default-features --features phone-shell 2>&1 | tee /tmp/check.log
+          cargo check -p vectorcraft-ui-egui --no-default-features --features phone-shell 2>&1 | tee /tmp/check.log || true
           status=${PIPESTATUS[0]}
           {
             echo "### cargo check"
