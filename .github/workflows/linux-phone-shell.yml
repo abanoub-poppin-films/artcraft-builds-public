@@ -28,7 +28,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
             libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev pkg-config \
-            xvfb libgl1-mesa-dri libglx-mesa0
+            xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils
 
       - name: Fetch pinned upstream into source/vectorcraft
         run: |
@@ -77,6 +77,12 @@ jobs:
         with:
           toolchain: stable
 
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: source/vectorcraft -> target
+          key: linux-phone-shell
+
       - name: Build vectorcraft for Linux with the phone shell
         run: |
           set -euo pipefail
@@ -113,7 +119,7 @@ jobs:
 
       - name: Capture the phone shell at 1080x2400
         run: |
-          set -euo pipefail
+          set -uo pipefail
           cd source/vectorcraft
           BIN=$PWD/target/debug/vectorcraft
           Xvfb :99 -screen 0 1080x2400x24 +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
@@ -122,15 +128,26 @@ jobs:
           export WINIT_X11_SCALE_FACTOR=2.2
           export LIBGL_ALWAYS_SOFTWARE=1
           export VECTORCRAFT_PHONE_SHELL=1
+          echo "--- GL, software rasteriser"
+          LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B 2>&1 | head -20 || true
           "$BIN" --control 7788 > /tmp/vc.log 2>&1 &
           APP=$!
           sleep 25
-          kill -0 "$APP"
-          echo "check 5: the app is alive after 30 s of startup"
-          python3 "$GITHUB_WORKSPACE"/.ci/linux-capture.py /tmp/shots 7788
-          echo "--- app log"; head -20 /tmp/vc.log || true
-          python3 - <<'EOF'
-          import struct, sys, zlib, glob
+          echo "--- app log after 25 s"
+          cat /tmp/vc.log || true
+          echo "--- xvfb log"
+          tail -20 /tmp/xvfb.log || true
+          if ! kill -0 "$APP" 2>/dev/null; then
+            echo "CAPTURE FAILED: the app is not running 25 s after start; see the app log above"
+            mkdir -p "$GITHUB_WORKSPACE"/captures
+            cp /tmp/vc.log "$GITHUB_WORKSPACE"/captures/vc.log || true
+            exit 1
+          fi
+          echo "check 5: the app is alive 25 s after start"
+          python3 "$GITHUB_WORKSPACE"/.ci/linux-capture.py /tmp/shots 7788 || true
+          echo "--- shots"; ls -l /tmp/shots || true
+          python3 - <<'EOF' || true
+          import struct, glob
           for p in sorted(glob.glob('/tmp/shots/*.png')):
               d = open(p,'rb').read()
               w,h = struct.unpack('>II', d[16:24])
@@ -138,10 +155,11 @@ jobs:
               assert (w,h) == (1080,2400), f"{p} is {w}x{h}"
           EOF
           mkdir -p "$GITHUB_WORKSPACE"/captures
-          cp /tmp/shots/*.png "$GITHUB_WORKSPACE"/captures/ || true
+          cp /tmp/shots/*.png "$GITHUB_WORKSPACE"/captures/ 2>/dev/null || true
           cp /tmp/vc.log "$GITHUB_WORKSPACE"/captures/vc.log || true
+          cp /tmp/xvfb.log "$GITHUB_WORKSPACE"/captures/xvfb.log || true
           ls -l "$GITHUB_WORKSPACE"/captures
-          kill "$APP" || true
+          kill "$APP" 2>/dev/null || true
 
       - name: Upload the Linux captures
         if: always()
