@@ -34,15 +34,63 @@
 -    response
 +/// One drawn mark, centred on `at`: the app's own SVG, resolved through `icons::tool_icon` for a
 +/// tool and named directly for a shell mark. The mark carries the ink it is painted in.
-+fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &str, ink: Color32) {
-+    let rect = Rect::from_center_size(at, egui::vec2(22.0, 22.0));
++fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &str, ink: Color32, size: f32) {
++    let rect = Rect::from_center_size(at, egui::vec2(size, size));
 +    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
 +    let spec = IconSpec::svg(IconId::new(name)).data_color(DataColor::new(ink));
 +    let _ = IconButton::new(spec).show(&mut child);
  }
  
  /// The title band: the file row and the control bar, in the shell's title slot.
-@@ -182,79 +178,93 @@
+@@ -119,12 +115,9 @@
+     // the other end.
+     band(ui, width, FILE_ROW, CHROME, |ui| {
+         ui.add_space(INSET);
+-        let home = ui.add(
+-            egui::Button::new(egui::RichText::new("\u{2302}").size(18.0).color(GLYPH))
+-                .min_size(egui::vec2(KEY, KEY))
+-                .fill(TILE)
+-                .corner_radius(egui::CornerRadius::same(8)),
+-        );
++        let (home_rect, home) = ui.allocate_exact_size(egui::vec2(KEY, KEY), Sense::click());
++        ui.painter().rect_filled(home_rect, egui::CornerRadius::same(8), TILE);
++        paint_mark(ui, home_rect.center(), "home", GLYPH, 20.0);
+         if home.clicked() {
+             MENU_OPEN.store(false, Ordering::Relaxed);
+         }
+@@ -136,11 +129,16 @@
+         );
+         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+             ui.add_space(INSET);
+-            let commands = ui.add(
+-                egui::Button::new(egui::RichText::new("Commands").size(13.0).color(TEXT_PRIMARY))
+-                    .min_size(egui::vec2(120.0, 36.0))
+-                    .fill(TILE)
+-                    .corner_radius(egui::CornerRadius::same(8)),
++            let (cmd_rect, commands) = ui.allocate_exact_size(egui::vec2(120.0, 36.0), Sense::click());
++            ui.painter().rect_filled(cmd_rect, egui::CornerRadius::same(8), TILE);
++            let mark_at = egui::pos2(cmd_rect.left() + 20.0, cmd_rect.center().y);
++            paint_mark(ui, mark_at, "search", TEXT_PRIMARY, 18.0);
++            ui.painter().text(
++                egui::pos2(mark_at.x + 14.0, cmd_rect.center().y),
++                Align2::LEFT_CENTER,
++                "Commands",
++                FontId::proportional(13.0),
++                TEXT_PRIMARY,
+             );
+             if commands.clicked() {
+                 MENU_OPEN.store(true, Ordering::Relaxed);
+@@ -156,7 +154,8 @@
+         ));
+         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+             ui.add_space(INSET);
+-            ui.add(egui::Label::new(egui::RichText::new("\u{203A}").size(18.0).color(TEXT_SECONDARY)));
++            let (chev_rect, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), Sense::hover());
++            paint_mark(ui, chev_rect.center(), "chevR", TEXT_SECONDARY, 18.0);
+             ui.add_space(12.0);
+             ui.add(egui::Label::new(
+                 egui::RichText::new(format!("{count} documents")).size(13.0).color(TEXT_MUTED),
+@@ -182,79 +181,93 @@
          ui.add_space(INSET);
          for (index, label) in STRIP_LABELS.iter().enumerate() {
              let (rect, response) = ui.allocate_exact_size(egui::vec2(STRIP_CELL, STRIP - 8.0), Sense::click());
@@ -91,7 +139,7 @@
 +                    };
 +                    let ink = if enabled { GLYPH } else { DISABLED };
 +                    let centre = egui::pos2(rect.center().x, rect.top() + 20.0);
-+                    paint_mark(ui, centre, mark, ink);
++                    paint_mark(ui, centre, mark, ink, 19.0);
 +                    ui.painter().text(
 +                        egui::pos2(rect.center().x, rect.bottom() - 2.0),
 +                        Align2::CENTER_BOTTOM,
@@ -184,18 +232,13 @@
                  }
              }
          }
-@@ -265,31 +275,54 @@
+@@ -265,31 +278,50 @@
      // paint on the accent.
      let dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
          ui.add_space(INSET);
 +        // The live tool key's face is the app's own catalogue entry for the chosen tool: its mark
 +        // from `icons::tool_icon` and its label, never a word this file types.
-+        let tool_id = app
-+            .canvas
-+            .momentary
-+            .as_ref()
-+            .and_then(|tools| tools.tool(vectorcraft_tools::Mods::default(), true))
-+            .unwrap_or_else(|| "tool.select".to_string());
++        let tool_id = app.session.tool_id().to_string();
 +        let tool_info = vectorcraft_tools::tool_info(&tool_id);
 +        let tool_label = tool_info.map_or_else(|| "Select".to_string(), |t| t.label.to_string());
 +        let tool_mark = tool_info.map_or("select", |t| crate::icons::tool_icon(t.icon));
@@ -205,9 +248,10 @@
 -            let ink = if tool_key { TEXT_PRIMARY } else { GLYPH };
 -            let fill = if tool_key { Some(ACCENT) } else { None };
              let rect = Rect::from_center_size(slot.center(), egui::vec2(KEY, KEY));
-             let response = ui.interact(rect, ui.id().with(("dock", index)), Sense::click());
+-            let response = ui.interact(rect, ui.id().with(("dock", index)), Sense::click());
 -            if let Some(fill) = fill {
 -                ui.painter().rect_filled(rect, egui::CornerRadius::same(8), fill);
++            let response = ui.interact(rect, ui.scope_id().with(("dock", index)), Sense::click());
 +            let (mark, caption) = match index {
 +                0 => ("undo", None),
 +                1 => ("redo", None),
@@ -228,6 +272,7 @@
 +                egui::pos2(rect.center().x, rect.center().y),
 +                mark,
 +                if tool_key { ACCENT_TEXT } else { GLYPH },
++                22.0,
 +            );
 +            if let Some(caption) = caption {
                  ui.painter().text(
@@ -249,7 +294,7 @@
                      }
                      4 => {
                          let _ = app.run("window.panel", json!({ "panel": "layers" }));
-@@ -302,6 +335,7 @@
+@@ -302,6 +334,7 @@
              }
          }
      });
