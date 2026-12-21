@@ -63,6 +63,14 @@ jobs:
           done
           echo "upstream patches applied this run: $applied"
 
+      - name: Generate the topbar modifier row (lib/topbar_modifiers.sh)
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          bash "$GITHUB_WORKSPACE"/lib/topbar_modifiers.sh "$PWD" vectorcraft "VectorCraft" false
+          test -f crates/ui-egui/src/topbar_modifiers.rs
+          grep -q "pub mod topbar_modifiers" crates/ui-egui/src/lib.rs
+
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
