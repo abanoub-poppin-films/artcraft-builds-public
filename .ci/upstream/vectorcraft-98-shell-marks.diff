@@ -1,3 +1,5 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 6544170..ff73e1b 100644
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
 @@ -8,8 +8,12 @@
@@ -14,7 +16,7 @@
  use egui::{Align2, Color32, Context, FontId, Rect, Sense, Ui};
  use serde_json::json;
  
-@@ -90,21 +94,13 @@
+@@ -90,26 +94,24 @@ fn band(ui: &mut Ui, width: f32, height: f32, fill: Color32, add: impl FnOnce(&m
          .rect
  }
  
@@ -43,7 +45,18 @@
  }
  
  /// The title band: the file row and the control bar, in the shell's title slot.
-@@ -119,12 +115,9 @@
+ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     use std::sync::atomic::Ordering;
++    // The phone layout installs itself once. Until it runs, the saved desktop workspace draws its
++    // own tool rail over the shell, which is the one thing the design does not have.
++    static LAYOUT_INSTALLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++    if !LAYOUT_INSTALLED.swap(true, Ordering::Relaxed) {
++        reset_layout(app);
++    }
+ 
+     let width = ui.available_width();
+     let title = crate::chrome::window_title(app);
+@@ -119,12 +121,9 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
      // the other end.
      band(ui, width, FILE_ROW, CHROME, |ui| {
          ui.add_space(INSET);
@@ -59,7 +72,7 @@
          if home.clicked() {
              MENU_OPEN.store(false, Ordering::Relaxed);
          }
-@@ -136,11 +129,16 @@
+@@ -136,11 +135,16 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
          );
          ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
              ui.add_space(INSET);
@@ -81,7 +94,7 @@
              );
              if commands.clicked() {
                  MENU_OPEN.store(true, Ordering::Relaxed);
-@@ -156,7 +154,8 @@
+@@ -156,7 +160,8 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
          ));
          ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
              ui.add_space(INSET);
@@ -91,7 +104,13 @@
              ui.add_space(12.0);
              ui.add(egui::Label::new(
                  egui::RichText::new(format!("{count} documents")).size(13.0).color(TEXT_MUTED),
-@@ -182,79 +181,93 @@
+@@ -179,82 +184,99 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     // The strip: nine cells at 51.6 from the 13.5 inset. The two wells are 48 x 22 boxes inside
+     // their cell; the four actions run their command; the three modifiers latch.
+     let strip_rect = band(ui, width, STRIP, RAISED, |ui| {
++        // The cells are allocated edge to edge: egui's default item spacing would widen nine
++        // 51.6 dp cells past the frame and push the last one, Alt, off the right side.
++        ui.spacing_mut().item_spacing.x = 0.0;
          ui.add_space(INSET);
          for (index, label) in STRIP_LABELS.iter().enumerate() {
              let (rect, response) = ui.allocate_exact_size(egui::vec2(STRIP_CELL, STRIP - 8.0), Sense::click());
@@ -210,7 +229,13 @@
 -                match index {
 -                    2 => {
 -                        let _ = app.run("edit.copy", json!({}));
--                    }
++                    if response.clicked() {
++                        match index {
++                            6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
++                            7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
++                            _ => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
++                        }
+                     }
 -                    3 => {
 -                        let _ = app.run("edit.cut", json!({}));
 -                    }
@@ -219,13 +244,7 @@
 -                    }
 -                    5 if enabled => {
 -                        let _ = app.run("object.delete", json!({}));
-+                    if response.clicked() {
-+                        match index {
-+                            6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
-+                            7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
-+                            _ => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
-+                        }
-                     }
+-                    }
 -                    6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
 -                    7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
 -                    8 => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
@@ -233,13 +252,14 @@
                  }
              }
          }
-@@ -263,33 +276,53 @@
+@@ -263,33 +285,54 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
      // The dock: seven keys across the dock's 464, each 48 x 48 centred in a 66.3 slot. The last
      // three carry the frame's captions; the third of those is the live tool key, which the frames
      // paint on the accent.
 -    let dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
 +    let dock_top = ui.cursor().top();
 +    let _dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
++        ui.spacing_mut().item_spacing.x = 0.0;
          ui.add_space(INSET);
 +        // The live tool key's face is the app's own catalogue entry for the chosen tool: its mark
 +        // from `icons::tool_icon` and its label, never a word this file types.
@@ -300,7 +320,7 @@
                      }
                      4 => {
                          let _ = app.run("window.panel", json!({ "panel": "layers" }));
-@@ -302,6 +335,7 @@
+@@ -302,6 +345,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
              }
          }
      });
