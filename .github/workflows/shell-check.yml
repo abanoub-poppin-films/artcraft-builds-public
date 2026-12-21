@@ -96,7 +96,8 @@ jobs:
           {
             echo "### cargo check (exit $status)"
             echo '```text'
-            grep -nE "^error|^warning: unused|--> crates/ui-egui/src/phone_shell.rs|^error\[" /tmp/check.log | head -80 || true
+            # rustc colours its errors, so "^error" never matches the raw log: strip the escapes first.
+            sed -e 's/\x1b\[[0-9;]*m//g' /tmp/check.log | grep -nE "^error" -A 8 | head -120 || true
             echo '```'
             if [ "$status" -ne 0 ]; then
               echo "### last 60 lines"
