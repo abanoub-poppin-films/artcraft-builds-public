@@ -151,11 +151,28 @@ jobs:
             xwininfo -root -tree -display :99
           } | tee -a /tmp/display.log
           if kill -0 "$APP" 2>/dev/null; then echo "check 5: the app is alive 25 s after start"; else echo "check 5 FAILED: the app is not running"; fi
+          # The update notice is a floating window and the control server refuses ui.click
+          # ("authentication required"), so close it at X, where a real pointer goes: its close
+          # cross at (895, 958) in the 1080x2400 frame, its Later button at (665, 1337), and Escape
+          # as the third route.
+          for point in "895 958" "665 1337"; do
+            xdotool mousemove $point click 1 && echo "clicked dialog close at $point" || echo "click at $point failed"
+            sleep 2
+          done
+          xdotool key Escape && echo "pressed Escape" || echo "Escape failed"
+          sleep 2
           set +e
           python3 "$GITHUB_WORKSPACE"/.ci/linux-capture.py /tmp/shots :99 > /tmp/capture.log 2>&1
           CAP=$?
           set -e
           cat /tmp/capture.log
+          # What the frame actually holds at three points, measured from the file: the dialog's
+          # centre must read as the canvas colour once the notice is closed.
+          for probe in "dialog 540 900" "topband 540 50" "strip 540 2240"; do
+            set -- $probe
+            rgb=$(ffmpeg -v error -i /tmp/shots/1-start.png -vf "crop=1:1:$2:$3" -f rawvideo -pix_fmt rgb24 - 2>/dev/null | od -An -tx1 | tr -d ' \n')
+            echo "sample $1 ($2,$3): #$rgb"
+          done
           {
             echo "### capture output (exit $CAP)"
             echo '```'
