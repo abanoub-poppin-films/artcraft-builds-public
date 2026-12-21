@@ -1,0 +1,73 @@
+name: Publish an APK to a release
+
+# Takes the APK artifact of a finished build-pinned run and attaches it to a release, so the
+# file can be downloaded from a plain link. Prints the exact byte size in the run summary,
+# because that is the number that matters to the person downloading it on mobile data.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'run id of the build-pinned run that produced the APK'
+        required: true
+        type: string
+      artifact:
+        description: 'artifact name to take the APK from'
+        required: true
+        default: 'vectorcraft-arm64-v8a-apk'
+        type: string
+      tag:
+        description: 'release tag to attach it to'
+        required: true
+        default: 'apk-arm64'
+        type: string
+      asset:
+        description: 'asset filename inside the release'
+        required: true
+        default: 'vectorcraft-arm64.apk'
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: apk
+
+      - name: Measure, publish, print the size
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET: ${{ inputs.asset }}
+          TAG: ${{ inputs.tag }}
+          RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          apk="$(find apk -name '*.apk' -type f | head -n 1)"
+          if [ -z "$apk" ]; then
+            echo "::error::no .apk inside the artifact"
+            exit 1
+          fi
+          size="$(stat -c%s "$apk")"
+          mv "$apk" "$ASSET"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "$TAG" --notes "VectorCraft APK for a phone"
+          gh release upload "$TAG" "$ASSET" --clobber
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${ASSET}"
+          {
+            echo "### APK published"
+            echo ""
+            echo "- asset: \`$ASSET\`"
+            echo "- bytes: **$size** ($((size / 1048576)) MB)"
+            echo "- from run: $RUN"
+            echo "- link: $url"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "APK: $ASSET ($size bytes) -> $url"
