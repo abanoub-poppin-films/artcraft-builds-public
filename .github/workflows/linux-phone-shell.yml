@@ -4,261 +4,260 @@ name: Build VectorCraft for Linux (phone shell)
 # own size (491x1091 dp at 1080x2400, density 2.2). The capture itself runs outside CI: this job's
 # binary is pulled into the machine that has Xvfb and Mesa, which runs checks 5 to 10 there.
 on:
- workflow_dispatch:
+  workflow_dispatch:
 
 permissions:
- contents: write
+  contents: write
 
 concurrency:
- group: ${{ github.workflow }}-${{ github.ref }}
- cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
- build-linux:
- name: Build VectorCraft for Linux (phone shell)
- runs-on: ubuntu-latest
- steps:
- - name: Checkout repository
- uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+  build-linux:
+    name: Build VectorCraft for Linux (phone shell)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
- - name: Install Linux build dependencies
- run: |
- set -euo pipefail
- sudo apt-get update
- sudo apt-get install -y --no-install-recommends \
- libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
- libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev pkg-config \
- xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils x11-utils x11-apps imagemagick ffmpeg \
- xdotool wmctrl
+      - name: Install Linux build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
+            libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev pkg-config \
+            xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils x11-utils x11-apps imagemagick ffmpeg \
+            xdotool wmctrl
 
- - name: Fetch pinned upstream into source/vectorcraft
- run: |
- set -euo pipefail
- PIN=1a3b043ae7b110c9ba7120f1f66c0b60e9f949e0
- mkdir -p source
- rm -rf source/vectorcraft
- mkdir -p source/vectorcraft
- cd source/vectorcraft
- git init -q .
- git remote add origin "https://github.com/storytold/vectorcraft"
- git -c filter.lfs.smudge= -c filter.lfs.required=false fetch -q --depth 1 origin "$PIN"
- git checkout -q FETCH_HEAD
- echo "upstream HEAD: $(git rev-parse HEAD)"
- test "$(git rev-parse HEAD)" = "$PIN"
+      - name: Fetch pinned upstream into source/vectorcraft
+        run: |
+          set -euo pipefail
+          PIN=1a3b043ae7b110c9ba7120f1f66c0b60e9f949e0
+          mkdir -p source
+          rm -rf source/vectorcraft
+          mkdir -p source/vectorcraft
+          cd source/vectorcraft
+          git init -q .
+          git remote add origin "https://github.com/storytold/vectorcraft"
+          git -c filter.lfs.smudge= -c filter.lfs.required=false fetch -q --depth 1 origin "$PIN"
+          git checkout -q FETCH_HEAD
+          echo "upstream HEAD: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$PIN"
 
- - name: Apply upstream patches for vectorcraft
- run: |
- set -euo pipefail
- shopt -s nullglob
- cd source/vectorcraft
- applied=0
- for p in "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft-*.diff "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft.diff; do
- [ -f "$p" ] || continue
- if git apply --reverse --check "$p" >/dev/null 2>&1; then
- echo "already applied: $(basename "$p")"
- continue
- fi
- git apply --check "$p"
- git apply "$p"
- applied=$((applied + 1))
- echo "applied: $(basename "$p")"
- done
- echo "upstream patches applied this run: $applied"
+      - name: Apply upstream patches for vectorcraft
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd source/vectorcraft
+          applied=0
+          for p in "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft-*.diff "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft.diff; do
+            [ -f "$p" ] || continue
+            if git apply --reverse --check "$p" >/dev/null 2>&1; then
+              echo "already applied: $(basename "$p")"
+              continue
+            fi
+            git apply --check "$p"
+            git apply "$p"
+            applied=$((applied + 1))
+            echo "applied: $(basename "$p")"
+          done
+          echo "upstream patches applied this run: $applied"
 
- - name: Generate the topbar modifier row (lib/topbar_modifiers.sh)
- run: |
- set -euo pipefail
- cd source/vectorcraft
- bash "$GITHUB_WORKSPACE"/lib/topbar_modifiers.sh "$PWD" vectorcraft "VectorCraft" false
- test -f crates/ui-egui/src/topbar_modifiers.rs
- grep -q "pub mod topbar_modifiers" crates/ui-egui/src/lib.rs
+      - name: Generate the topbar modifier row (lib/topbar_modifiers.sh)
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          bash "$GITHUB_WORKSPACE"/lib/topbar_modifiers.sh "$PWD" vectorcraft "VectorCraft" false
+          test -f crates/ui-egui/src/topbar_modifiers.rs
+          grep -q "pub mod topbar_modifiers" crates/ui-egui/src/lib.rs
 
- - name: Set up Rust
- uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
- with:
- toolchain: stable
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
 
- - name: Cache the Rust build
- uses: Swatinem/rust-cache@v2
- with:
- workspaces: source/vectorcraft -> target
- key: linux-phone-shell
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: source/vectorcraft -> target
+          key: linux-phone-shell
 
- - name: Build vectorcraft for Linux with the phone shell
- run: |
- set -euo pipefail
- cd source/vectorcraft
- cargo build --release -p vectorcraft --no-default-features --features phone-shell
- BIN=target/release/vectorcraft
- SIZE=$(stat -c %s "$BIN")
- {
- echo "### VectorCraft Linux, phone shell"
- echo ""
- echo "- upstream commit: $(git rev-parse HEAD)"
- echo "- binary: $BIN"
- echo "- binary size: $SIZE bytes"
- } >> "$GITHUB_STEP_SUMMARY"
- echo "BINARY $BIN $SIZE bytes"
+      - name: Build vectorcraft for Linux with the phone shell
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          cargo build --release -p vectorcraft --no-default-features --features phone-shell
+          BIN=target/release/vectorcraft
+          SIZE=$(stat -c %s "$BIN")
+          {
+            echo "### VectorCraft Linux, phone shell"
+            echo ""
+            echo "- upstream commit: $(git rev-parse HEAD)"
+            echo "- binary: $BIN"
+            echo "- binary size: $SIZE bytes"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "BINARY $BIN $SIZE bytes"
 
- - name: Checks 1-4 on the binary
- run: |
- set -euo pipefail
- cd source/vectorcraft
- BIN=target/release/vectorcraft
- echo "check 1: cargo build exited 0"
- test -x "$BIN"
- echo "check 2: binary at $BIN"
- stat -c 'check 3: binary size %s bytes' "$BIN"
- set +e
- OUT=$(timeout 60 "$BIN" --version 2>&1 | head -1)
- RC=$?
- set -e
- echo "check 4: first line [$OUT] (exit $RC)"
- test "$RC" = 0
- case "$OUT" in *panic*|"") echo "check 4 FAILED"; exit 1;; esac
- echo "check 6: upstream commit $(git rev-parse HEAD)"
+      - name: Checks 1-4 on the binary
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          BIN=target/release/vectorcraft
+          echo "check 1: cargo build exited 0"
+          test -x "$BIN"
+          echo "check 2: binary at $BIN"
+          stat -c 'check 3: binary size %s bytes' "$BIN"
+          set +e
+          OUT=$(timeout 60 "$BIN" --version 2>&1 | head -1)
+          RC=$?
+          set -e
+          echo "check 4: first line [$OUT] (exit $RC)"
+          test "$RC" = 0
+          case "$OUT" in *panic*|"") echo "check 4 FAILED"; exit 1;; esac
+          echo "check 6: upstream commit $(git rev-parse HEAD)"
 
- - name: Capture the phone shell at 1080x2400
- run: |
- set -uo pipefail
- cd source/vectorcraft
- BIN=$PWD/target/release/vectorcraft
- mkdir -p /tmp/shots
- Xvfb :99 -screen 0 1080x2400x24 +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
- sleep 3
- export DISPLAY=:99
- export WINIT_X11_SCALE_FACTOR=2.2
- export LIBGL_ALWAYS_SOFTWARE=1
- export GALLIUM_DRIVER=llvmpipe
- export WINIT_UNIX_BACKEND=x11
- export EGL_PLATFORM=x11
- unset WAYLAND_DISPLAY
- export VECTORCRAFT_PHONE_SHELL=1
- {
- echo "### display :99"
- xdpyinfo -display :99 | head -25
- echo "### GL"
- LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B 2>&1 | head -15
- echo "### window tree before the app"
- xwininfo -root -tree -display :99
- } | tee /tmp/display.log
- "$BIN" --control 7788 > /tmp/vc.log 2>&1 &
- APP=$!
- sleep 25
- echo "--- app log"; cat /tmp/vc.log || true
- {
- echo "### window tree after the app started"
- xwininfo -root -tree -display :99
- } | tee -a /tmp/display.log
- if kill -0 "$APP" 2>/dev/null; then echo "check 5: the app is alive 25 s after start"; else echo "check 5 FAILED: the app is not running"; fi
- # The update notice is a floating window and the control server refuses ui.click
- # ("authentication required"), so close it at X, where a real pointer goes: its close
- # cross at (895, 958) in the 1080x2400 frame, its Later button at (665, 1337), and Escape
- # as the third route.
- for point in "895 958" "665 1337"; do
- xdotool mousemove $point click 1 && echo "clicked dialog close at $point" || echo "click at $point failed"
- sleep 2
- done
- xdotool key Escape && echo "pressed Escape" || echo "Escape failed"
- sleep 2
- # From here on nothing may abort the step before the evidence is written: a diagnostics
- # step that dies on its own probe loses the whole summary, which is what happened to the
- # run before this one.
- set +e
- python3 "$GITHUB_WORKSPACE"/.ci/linux-capture2.py /tmp/shots :99 > /tmp/capture.log 2>&1
- CAP=$?
- cat /tmp/capture.log
- {
- echo "### capture output (exit $CAP)"
- echo '\`\`\`'
- cat /tmp/capture.log
- echo '\`\`\`'
- echo "### display log"
- echo '\`\`\`'
- cat /tmp/display.log
- echo '\`\`\`'
- echo "### app log"
- echo '\`\`\`'
- cat /tmp/vc.log
- echo '\`\`\`'
- # What the frame actually holds at three points, measured from the file: the dialog's
- # centre must read as the canvas colour once the notice is closed.
- for probe in "dialog 540 900" "topband 540 50" "strip 540 2240"; do
- set -- $probe
- rgb=$(ffmpeg -v error -i /tmp/shots/1-start.png -vf "crop=1:1:$2:$3" -f rawvideo -pix_fmt rgb24 - 2>/dev/null | od -An -tx1 | tr -d ' \n')
- echo "sample $1 ($2,$3): #$rgb"
- done
- } >> "$GITHUB_STEP_SUMMARY"
- mkdir -p "$GITHUB_WORKSPACE"/captures
- cp /tmp/shots/*.png "$GITHUB_WORKSPACE"/captures/ 2>/dev/null || true
- cp /tmp/vc.log "$GITHUB_WORKSPACE"/captures/vc.log 2>/dev/null || true
- cp /tmp/xvfb.log "$GITHUB_WORKSPACE"/captures/xvfb.log 2>/dev/null || true
- cp /tmp/capture.log "$GITHUB_WORKSPACE"/captures/capture.log 2>/dev/null || true
- cp /tmp/capture.log "$GITHUB_WORKSPACE"/captures/capture.txt 2>/dev/null || true
- cp /tmp/display.log "$GITHUB_WORKSPACE"/captures/display.log 2>/dev/null || true
- ls -l "$GITHUB_WORKSPACE"/captures
- kill "$APP" 2>/dev/null || true
- exit "$CAP"
+      - name: Capture the phone shell at 1080x2400
+        run: |
+          set -uo pipefail
+          cd source/vectorcraft
+          BIN=$PWD/target/release/vectorcraft
+          mkdir -p /tmp/shots
+          Xvfb :99 -screen 0 1080x2400x24 +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
+          sleep 3
+          export DISPLAY=:99
+          export WINIT_X11_SCALE_FACTOR=2.2
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export GALLIUM_DRIVER=llvmpipe
+          export WINIT_UNIX_BACKEND=x11
+          export EGL_PLATFORM=x11
+          unset WAYLAND_DISPLAY
+          export VECTORCRAFT_PHONE_SHELL=1
+          {
+            echo "### display :99"
+            xdpyinfo -display :99 | head -25
+            echo "### GL"
+            LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B 2>&1 | head -15
+            echo "### window tree before the app"
+            xwininfo -root -tree -display :99
+          } | tee /tmp/display.log
+          "$BIN" --control 7788 > /tmp/vc.log 2>&1 &
+          APP=$!
+          sleep 25
+          echo "--- app log"; cat /tmp/vc.log || true
+          {
+            echo "### window tree after the app started"
+            xwininfo -root -tree -display :99
+          } | tee -a /tmp/display.log
+          if kill -0 "$APP" 2>/dev/null; then echo "check 5: the app is alive 25 s after start"; else echo "check 5 FAILED: the app is not running"; fi
+          # The update notice is a floating window and the control server refuses ui.click
+          # ("authentication required"), so close it at X, where a real pointer goes: its close
+          # cross at (895, 958) in the 1080x2400 frame, its Later button at (665, 1337), and Escape
+          # as the third route.
+          for point in "895 958" "665 1337"; do
+            xdotool mousemove $point click 1 && echo "clicked dialog close at $point" || echo "click at $point failed"
+            sleep 2
+          done
+          xdotool key Escape && echo "pressed Escape" || echo "Escape failed"
+          sleep 2
+          # From here on nothing may abort the step before the evidence is written: a diagnostics
+          # step that dies on its own probe loses the whole summary, which is what happened to the
+          # run before this one.
+          set +e
+          python3 "$GITHUB_WORKSPACE"/.ci/linux-capture2.py /tmp/shots :99 > /tmp/capture.log 2>&1
+          CAP=$?
+          cat /tmp/capture.log
+          {
+            echo "### capture output (exit $CAP)"
+            echo '```'
+            cat /tmp/capture.log
+            echo '```'
+            echo "### display log"
+            echo '```'
+            cat /tmp/display.log
+            echo '```'
+            echo "### app log"
+            echo '```'
+            cat /tmp/vc.log
+            echo '```'
+            # What the frame actually holds at three points, measured from the file: the dialog's
+            # centre must read as the canvas colour once the notice is closed.
+            for probe in "dialog 540 900" "topband 540 50" "strip 540 2240"; do
+              set -- $probe
+              rgb=$(ffmpeg -v error -i /tmp/shots/1-start.png -vf "crop=1:1:$2:$3" -f rawvideo -pix_fmt rgb24 - 2>/dev/null | od -An -tx1 | tr -d ' \n')
+              echo "sample $1 ($2,$3): #$rgb"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$GITHUB_WORKSPACE"/captures
+          cp /tmp/shots/*.png "$GITHUB_WORKSPACE"/captures/ 2>/dev/null || true
+          cp /tmp/vc.log "$GITHUB_WORKSPACE"/captures/vc.log 2>/dev/null || true
+          cp /tmp/xvfb.log "$GITHUB_WORKSPACE"/captures/xvfb.log 2>/dev/null || true
+          cp /tmp/capture.log "$GITHUB_WORKSPACE"/captures/capture.log 2>/dev/null || true
+          cp /tmp/capture.log "$GITHUB_WORKSPACE"/captures/capture.txt 2>/dev/null || true
+          cp /tmp/display.log "$GITHUB_WORKSPACE"/captures/display.log 2>/dev/null || true
+          ls -l "$GITHUB_WORKSPACE"/captures
+          kill "$APP" 2>/dev/null || true
+          exit "$CAP"
 
- - name: Upload the Linux captures
- if: always()
- uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
- with:
- name: vectorcraft-linux-captures
- path: captures/
- if-no-files-found: warn
+      - name: Upload the Linux captures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: vectorcraft-linux-captures
+          path: captures/
+          if-no-files-found: warn
 
- - name: Publish the binary as a release asset
- if: always()
- env:
- GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
- run: |
- set -uo pipefail
- cd source/vectorcraft
- BIN=target/release/vectorcraft
- ASSET=/tmp/vectorcraft-linux-x86_64
- TAG=linux-phone-shell
- if [ ! -f "$BIN" ]; then echo "no binary to publish"; exit 0; fi
- BUILT=$(stat -c %s "$BIN")
- cp "$BIN" "$ASSET"
- strip --strip-debug "$ASSET" 2>/dev/null || strip "$ASSET" 2>/dev/null || echo "strip failed; uploading as built"
- UPLOAD=$(stat -c %s "$ASSET")
- echo "built: $BUILT bytes; uploading: $UPLOAD bytes to $ASSET"
- gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
- gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
- --title "VectorCraft for Linux, phone shell" \
- --notes "Linux x86_64 build of VectorCraft with the phone shell compiled in (feature phone-shell), debug symbols stripped. Overwritten on every run of the linux-phone-shell workflow." \
- --latest=false
- gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
- URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/vectorcraft-linux-x86_64"
- {
- echo "### release asset"
- echo ""
- echo "$URL"
- echo ""
- echo "- built (unstripped): $BUILT bytes"
- echo "- uploaded (stripped): $UPLOAD bytes"
- echo "- sha256: $(sha256sum "$ASSET" | cut -d' ' -f1)"
- } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish the binary as a release asset
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          cd source/vectorcraft
+          BIN=target/release/vectorcraft
+          ASSET=/tmp/vectorcraft-linux-x86_64
+          TAG=linux-phone-shell
+          if [ ! -f "$BIN" ]; then echo "no binary to publish"; exit 0; fi
+          BUILT=$(stat -c %s "$BIN")
+          cp "$BIN" "$ASSET"
+          strip --strip-debug "$ASSET" 2>/dev/null || strip "$ASSET" 2>/dev/null || echo "strip failed; uploading as built"
+          UPLOAD=$(stat -c %s "$ASSET")
+          echo "built: $BUILT bytes; uploading: $UPLOAD bytes to $ASSET"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "VectorCraft for Linux, phone shell" \
+              --notes "Linux x86_64 build of VectorCraft with the phone shell compiled in (feature phone-shell), debug symbols stripped. Overwritten on every run of the linux-phone-shell workflow." \
+              --latest=false
+          gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/vectorcraft-linux-x86_64"
+          {
+            echo "### release asset"
+            echo ""
+            echo "$URL"
+            echo ""
+            echo "- built (unstripped): $BUILT bytes"
+            echo "- uploaded (stripped): $UPLOAD bytes"
+            echo "- sha256: $(sha256sum "$ASSET" | cut -d' ' -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
 
- - name: What draws the First use labels
- if: always()
- run: |
- set -uo pipefail
- cd source/vectorcraft
- BIN=target/release/vectorcraft
- [ -f "$BIN" ] || exit 0
- {
- echo "### strings: First use / Second use"
- echo '\`\`\`'
- strings -a "$BIN" | grep -i -m 10 -E "first use|second use" || echo "no such string in the binary"
- echo '\`\`\`'
- } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: What draws the First use labels
+        if: always()
+        run: |
+          set -uo pipefail
+          cd source/vectorcraft
+          BIN=target/release/vectorcraft
+          [ -f "$BIN" ] || exit 0
+          {
+            echo "### strings: First use / Second use"
+            echo '```'
+            strings -a "$BIN" | grep -i -m 10 -E "first use|second use" || echo "no such string in the binary"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
- - name: Upload the Linux binary
- uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
- with:
- name: vectorcraft-linux-phone-shell
- path: source/vectorcraft/target/release/vectorcraft
- if-no-files-found: error
-
+      - name: Upload the Linux binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: vectorcraft-linux-phone-shell
+          path: source/vectorcraft/target/release/vectorcraft
+          if-no-files-found: error
