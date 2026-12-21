@@ -1,0 +1,124 @@
+diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
+index 8386acb..cc78d98 100644
+--- a/apps/vectorcraft/Cargo.toml
++++ b/apps/vectorcraft/Cargo.toml
+@@ -13,6 +13,8 @@ workspace = true
+ default = ["wgpu", "accessibility"]
+ wgpu = ["eframe/wgpu", "dep:winsafe"]
+ accessibility = ["eframe/accesskit"]
++# The Android phone shell on a desktop build, for the Linux harness (see vectorcraft-ui-egui).
++phone-shell = ["vectorcraft-ui-egui/phone-shell"]
+ 
+ [dependencies]
+ vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif"] }
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 5d7773a..929113c 100644
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -18,6 +18,10 @@ bundled-fonts = ["vectorcraft-engine/bundled-fonts"]
+ # panels and dialogs draw in egui's built-in fonts, which lack some symbols they show (→ ▾ ● ✓);
+ # `theme::install_fonts` binds their families either way.
+ interface-fonts = []
++# The Android phone shell, compiled into a desktop build for the Linux harness that captures the
++# phone's screens at the phone's size (491x1091 dp at 1080x2400, density 2.2). Off, a desktop
++# build keeps its title bar, menus, options bar and status row.
++phone-shell = []
+ 
+ [dependencies]
+ craft = { workspace = true, features = [
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 38ffb9e..a969d90 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -38,7 +38,7 @@ use super::{
+     edits, export_progress, file_access, file_asks, fileio, font_menu, i18n, io, menus, opening, palette, panel_docking, panels, place, placing,
+     plugin_runs, prefs_dialog, recovery, retype_runs, screen_color, shortcuts, theme, trace_runs, unsaved, updates_ui,
+ };
+-#[cfg(target_os = "android")]
++#[cfg(any(target_os = "android", feature = "phone-shell"))]
+ use super::phone_shell;
+ 
+ mod commands;
+@@ -934,12 +934,21 @@ impl VectorcraftApp {
+         // A phone has no title bar, options bar or status row: its shell is the action bar at the
+         // bottom (below) and the menu button, so the canvas gets the whole screen. Desktop keeps all
+         // three.
+-        let phone = cfg!(target_os = "android");
++        #[cfg(any(target_os = "android", feature = "phone-shell"))]
++        let phone = phone_shell::enabled();
++        #[cfg(not(any(target_os = "android", feature = "phone-shell")))]
++        let phone = false;
+         // The title band keeps its space on a phone, but holds the phone's own bar: the menu button
+         // in a reserved strip, so it cannot land on top of the tool rail.
+-        #[cfg(target_os = "android")]
+-        let title_bar = phone_shell::title_bar;
+-        #[cfg(not(target_os = "android"))]
++        #[cfg(any(target_os = "android", feature = "phone-shell"))]
++        let title_bar = |ui: &mut egui::Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp| {
++            if phone {
++                phone_shell::title_bar(ui, cx, app);
++            } else {
++                chrome::app_bar(ui, cx, app);
++            }
++        };
++        #[cfg(not(any(target_os = "android", feature = "phone-shell")))]
+         let title_bar = chrome::app_bar;
+         let shell = AppShell::new(WindowKey::main())
+             .title_bar_if(true, |_| None, title_bar)
+@@ -968,12 +977,16 @@ impl VectorcraftApp {
+             .window_title(window_title);
+         // The phone's action bar fills the shell's bottom slot: the band it takes is reserved by the
+         // shell, so the canvas ends above it and no action can sit on top of an app control.
+-        #[cfg(target_os = "android")]
+-        let shell = shell.bottom(
+-            Slot::new(phone_shell::ACTION_SLOT).visible(true).size(craft::ui::shell::SlotSize::Content),
+-            |_| None,
+-            phone_shell::action_bar,
+-        );
++        #[cfg(any(target_os = "android", feature = "phone-shell"))]
++        let shell = if phone {
++            shell.bottom(
++                Slot::new(phone_shell::ACTION_SLOT).visible(true).size(craft::ui::shell::SlotSize::Content),
++                |_| None,
++                phone_shell::action_bar,
++            )
++        } else {
++            shell
++        };
+         let shell = shell
+             .screen_mode(Bind::given(given))
+             .allow_reveal(!self.ui.presenting())
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 64dd9c5..503b7ca 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -70,8 +70,9 @@ mod page_glyphs;
+ mod paint_preview;
+ pub mod palette;
+ mod panel_docking;
+-/// The phone shell: the action bar in the shell's bottom slot and the menu button. Android only.
+-#[cfg(target_os = "android")]
++/// The phone shell: the action bar in the shell's bottom slot and the menu button. Android only,
++/// and on a desktop build with the `phone-shell` feature (the Linux harness).
++#[cfg(any(target_os = "android", feature = "phone-shell"))]
+ pub mod phone_shell;
+ mod panel_drag;
+ pub mod panels;
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 3415ea5..b347814 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -34,6 +34,13 @@ use serde_json::json;
+ 
+ use crate::VectorcraftApp;
+ 
++/// Whether this build draws the phone shell: always on Android, and on a desktop build compiled
++/// with the `phone-shell` feature when `VECTORCRAFT_PHONE_SHELL` is set.
++pub fn enabled() -> bool {
++    cfg!(target_os = "android")
++        || (cfg!(feature = "phone-shell") && std::env::var_os("VECTORCRAFT_PHONE_SHELL").is_some())
++}
++
+ /// The shell slot the action bar fills. The band it takes is reserved by the shell, so the canvas
+ /// ends above it.
+ pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
