@@ -1,0 +1,13 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 9c7c0a9..653e8fd 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1000,7 +1000,7 @@ impl VectorcraftApp {
+                 #[cfg(any(target_os = "android", feature = "phone-shell"))]
+                 if phone {
+                     let body = ui.available_rect_before_wrap();
+-                    let frame_bottom = ui.ctx().screen_rect().bottom();
++                    let frame_bottom = ui.ctx().content_rect().bottom();
+                     let slot_top = body.bottom();
+                     let extra = (phone_shell::ACTION_BAND - (frame_bottom - slot_top)).max(0.0);
+                     let canvas = egui::Rect::from_min_max(
