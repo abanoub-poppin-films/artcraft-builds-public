@@ -1,5 +1,5 @@
 diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
-index 6544170..c5c7b7a 100644
+index 6544170..75ac502 100644
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
 @@ -8,8 +8,12 @@
@@ -262,6 +262,9 @@ index 6544170..c5c7b7a 100644
 -                    }
 -                    4 => {
 -                        let _ = app.run("edit.duplicate", json!({}));
+-                    }
+-                    5 if enabled => {
+-                        let _ = app.run("object.delete", json!({}));
 +                    if response.clicked() {
 +                        match index {
 +                            6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
@@ -269,9 +272,6 @@ index 6544170..c5c7b7a 100644
 +                            _ => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
 +                        }
                      }
--                    5 if enabled => {
--                        let _ = app.run("object.delete", json!({}));
--                    }
 -                    6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
 -                    7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
 -                    8 => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
@@ -355,3 +355,25 @@ index 6544170..c5c7b7a 100644
      let _ = strip_rect;
  
      if SHEET_OPEN.load(Ordering::Relaxed) {
+@@ -318,6 +383,21 @@ fn toggle(flag: &std::sync::atomic::AtomicBool) {
+ /// Installs the phone layout over whatever was saved: the rail and the canvas, no docked columns,
+ /// no status row and no hint bar.
+ pub fn reset_layout(app: &mut VectorcraftApp) {
++    // The update check at start draws a modal over the canvas, and a phone has no window to put it
++    // behind: off, so the notice cannot sit on a capture or on his screen.
++    app.set_startup_update_check(false);
++    // What the phone layout is supposed to install, printed once so a capture's log says whether it
++    // ran and what the dock still holds.
++    {
++        static REPORTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++        if !REPORTED.swap(true, std::sync::atomic::Ordering::Relaxed) {
++            eprintln!(
++                "phone layout installed: tools panel visible={} canvas visible={}",
++                crate::panel_docking::visible(app, "tools"),
++                crate::panel_docking::visible(app, "canvas"),
++            );
++        }
++    }
+     app.ui.dock_workspace = std::sync::Arc::new(crate::panel_docking::default_workspace(&[]));
+     app.ui.status_bar = false;
+     app.ui.help_bar = false;
