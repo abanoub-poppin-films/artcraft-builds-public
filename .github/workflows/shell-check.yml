@@ -85,14 +85,24 @@ jobs:
 
       - name: Check the phone shell compiles
         run: |
+          # The gate must be able to fail. Capture cargo's own exit code before anything else
+          # runs, write the evidence, then exit with it: a summary step that swallows the status
+          # turns this job into a green stamp that never blocks a broken build.
+          set +e
           set -o pipefail
           cd source/vectorcraft
-          cargo check -p vectorcraft --no-default-features --features phone-shell 2>&1 | tee /tmp/check.log || true
-          status=${PIPESTATUS[0]}
+          cargo check -p vectorcraft --no-default-features --features phone-shell 2>&1 | tee /tmp/check.log
+          status=$?
           {
-            echo "### cargo check"
+            echo "### cargo check (exit $status)"
             echo '```text'
             grep -nE "^error|^warning: unused|--> crates/ui-egui/src/phone_shell.rs|^error\[" /tmp/check.log | head -80 || true
             echo '```'
+            if [ "$status" -ne 0 ]; then
+              echo "### last 60 lines"
+              echo '```text'
+              tail -60 /tmp/check.log
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
           exit $status
