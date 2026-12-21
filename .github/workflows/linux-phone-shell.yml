@@ -127,6 +127,10 @@ jobs:
           export DISPLAY=:99
           export WINIT_X11_SCALE_FACTOR=2.2
           export LIBGL_ALWAYS_SOFTWARE=1
+          export GALLIUM_DRIVER=llvmpipe
+          export WINIT_UNIX_BACKEND=x11
+          export EGL_PLATFORM=x11
+          unset WAYLAND_DISPLAY
           export VECTORCRAFT_PHONE_SHELL=1
           echo "--- GL, software rasteriser"
           LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B 2>&1 | head -20 || true
