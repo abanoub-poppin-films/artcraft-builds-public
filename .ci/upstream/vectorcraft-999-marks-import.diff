@@ -1,0 +1,13 @@
+diff --git a/crates/ui-egui/src/phone_marks.rs b/crates/ui-egui/src/phone_marks.rs
+index 1b472f9..98b6bef 100755
+--- a/crates/ui-egui/src/phone_marks.rs
++++ b/crates/ui-egui/src/phone_marks.rs
+@@ -5,7 +5,7 @@
+ //! Generated from the design's sprite (marks-f40ae799.svg): each `<symbol>` becomes a document on
+ //! its own viewBox, `stroke="currentColor"` so the caller's ink paints it.
+ 
+-use craft::ui::primitives::icon::{register_app_icons, AppIcons};
++use craft::ui::primitives::{register_app_icons, AppIcons};
+ 
+ /// The set, under the name the widget layer logs if a name clashes with the built-in catalog.
+ static MARKS: AppIcons = AppIcons::new(
