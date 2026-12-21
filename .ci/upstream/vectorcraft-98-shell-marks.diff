@@ -6,9 +6,8 @@
  //! those bands or a token from `theme-tokens.md`, with the two rows atomic review 6 corrected.
 +use craft::behavior::IconId;
  use craft::menu::MenuBarUi;
--use craft::ui::contract::{BodyCx, Show};
 +use craft::ui::buttons::IconButton;
-+use craft::ui::contract::BodyCx;
+ use craft::ui::contract::BodyCx;
 +use craft::ui::primitives::IconSpec;
 +use craft::ui::style::DataColor;
  use egui::{Align2, Color32, Context, FontId, Rect, Sense, Ui};
@@ -162,13 +161,7 @@
 -                match index {
 -                    2 => {
 -                        let _ = app.run("edit.copy", json!({}));
-+                    if response.clicked() {
-+                        match index {
-+                            6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
-+                            7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
-+                            _ => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
-+                        }
-                     }
+-                    }
 -                    3 => {
 -                        let _ = app.run("edit.cut", json!({}));
 -                    }
@@ -177,7 +170,13 @@
 -                    }
 -                    5 if enabled => {
 -                        let _ = app.run("object.delete", json!({}));
--                    }
++                    if response.clicked() {
++                        match index {
++                            6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
++                            7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
++                            _ => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
++                        }
+                     }
 -                    6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
 -                    7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
 -                    8 => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
@@ -185,7 +184,7 @@
                  }
              }
          }
-@@ -265,33 +275,58 @@
+@@ -265,31 +275,54 @@
      // paint on the accent.
      let dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
          ui.add_space(INSET);
@@ -247,15 +246,10 @@
 -                        let command = DOCK_COMMANDS[index];
 -                        let _ = app.run(command, json!({}));
 +                        let _ = app.run(DOCK_COMMANDS[index], json!({}));
-+                    }
-+                    4 => {
-+                        let _ = app.run("window.panel", json!({ "panel": "layers" }));
                      }
--                    4 => crate::panel_docking::toggle_panel(app, crate::panels::layers::ID),
-                     5 => {
-                         let _ = app.run("tool.options", json!({}));
-                     }
-@@ -300,6 +335,7 @@
+                     4 => {
+                         let _ = app.run("window.panel", json!({ "panel": "layers" }));
+@@ -302,6 +335,7 @@
              }
          }
      });
