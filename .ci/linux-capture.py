@@ -8,6 +8,7 @@ own screenshot answers. This grabs the root window with ImageMagick's `import` (
 `xwd` + `convert`, then to ffmpeg's x11grab), measures what it got, and exits non-zero when the
 frame is missing or is a single flat colour, which is what a window that never mapped looks like.
 """
+import json
 import os
 import subprocess
 import sys
@@ -99,7 +100,7 @@ for _ in range(2):
 print(run(["xwininfo", "-root", "-tree", "-display", display]).stdout[:1500])
 # The update notice is a floating window, not a dialog the control server can cancel: close it at its
 # own X, and press Escape as a second route.
-control("ui.click", {"x": 409, "y": 348})
+control("ui.click", {"x": 407, "y": 418})
 control("ui.key", {"key": "escape"})
 time.sleep(1)
 
