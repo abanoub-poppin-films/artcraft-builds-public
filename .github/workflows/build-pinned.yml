@@ -37,6 +37,22 @@ on:
         options:
           - 'off'
           - 'on'
+      app_id:
+        description: 'applicationId override, for a diagnostic build that installs beside the real app (empty = the real id)'
+        required: false
+        default: ''
+        type: string
+      version_code:
+        description: 'versionCode override (empty = the code derived from the version)'
+        required: false
+        default: ''
+        type: string
+      tag:
+        description: 'release tag to publish to'
+        required: false
+        default: 'apk-arm64'
+        type: string
+          - 'on'
       abi:
         description: 'ABI to build: arm64-v8a for the phone, x86_64 only for the emulator screenshot job'
         required: false
@@ -348,6 +364,8 @@ jobs:
           CARGO_PROFILE_RELEASE_STRIP: 'symbols'
           CARGO_PROFILE_RELEASE_OPT_LEVEL: ${{ inputs.size_flags == 'on' && 's' || '3' }}
           CARGO_PROFILE_RELEASE_PANIC: ${{ inputs.size_flags == 'on' && 'abort' || 'unwind' }}
+          ARTCRAFT_APP_ID: ${{ inputs.app_id }}
+          ARTCRAFT_VERSION_CODE: ${{ inputs.version_code }}
         run: |
           set -o pipefail
           mkdir -p logs output
@@ -410,10 +428,11 @@ jobs:
           fi
           size="$(stat -c%s "$apk")"
           asset="${{ matrix.app }}-arm64.apk"
-          gh release view apk-arm64 >/dev/null 2>&1 || \
-            gh release create apk-arm64 --title "APK for the phone" --notes "VectorCraft and PhotoCraft, arm64-v8a"
-          gh release upload apk-arm64 "$apk#$asset" --clobber
-          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/apk-arm64/$asset"
+          tag="${{ inputs.tag }}"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --title "APK for the phone" --notes "VectorCraft and PhotoCraft, arm64-v8a"
+          gh release upload "$tag" "$apk#$asset" --clobber
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/$tag/$asset"
           {
             echo "### ${{ matrix.app }} APK"
             echo ""
