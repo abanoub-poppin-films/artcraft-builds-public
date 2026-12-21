@@ -1,0 +1,42 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 8364c3e..3f02fb0 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -958,7 +958,7 @@ impl VectorcraftApp {
+         #[cfg(not(any(target_os = "android", feature = "phone-shell")))]
+         let title_bar = chrome::app_bar;
+         let shell = AppShell::new(WindowKey::main())
+-            .title_bar_if(true, |_| None, title_bar)
++            .title_bar_if(!phone, |_| None, title_bar)
+             .options_bar(
+                 self.ui.control_bar && !phone,
+                 |_| None,
+@@ -1010,13 +1010,26 @@ impl VectorcraftApp {
+                     let frame_bottom = ui.ctx().content_rect().bottom();
+                     let slot_top = body.bottom();
+                     let extra = (phone_shell::ACTION_BAND - (frame_bottom - slot_top)).max(0.0);
+-                    let canvas = egui::Rect::from_min_max(
++                    // The title band is 96 dp (48 file row over 48 control bar), and the shell's title
++                    // slot is 32: it is hidden for a phone, and the band is drawn here like the bottom
++                    // one, with the canvas shortened below it.
++                    let title_band = egui::Rect::from_min_max(
+                         body.min,
+-                        egui::pos2(body.right(), (slot_top - extra).max(body.top())),
++                        egui::pos2(body.right(), body.top() + phone_shell::TITLE_BAND),
++                    );
++                    let canvas = egui::Rect::from_min_max(
++                        egui::pos2(body.left(), title_band.bottom()),
++                        egui::pos2(body.right(), (slot_top - extra).max(title_band.bottom())),
+                     );
+                     ui.scope_builder(egui::UiBuilder::new().max_rect(canvas), |ui| {
+                         panel_docking::show(app, ui, cx.shell().as_ref());
+                     });
++                    let mut title_ui = ui.new_child(
++                        egui::UiBuilder::new()
++                            .max_rect(title_band)
++                            .layout(egui::Layout::top_down(egui::Align::Min)),
++                    );
++                    phone_shell::title_bar(&mut title_ui, cx, app);
+                     let band = egui::Rect::from_min_max(
+                         egui::pos2(body.left(), frame_bottom - phone_shell::ACTION_BAND),
+                         egui::pos2(body.right(), frame_bottom),
