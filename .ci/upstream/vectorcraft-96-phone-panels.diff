@@ -1,0 +1,47 @@
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 64dd9c5..6954bc0 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -70,8 +70,18 @@ mod page_glyphs;
+ mod paint_preview;
+ pub mod palette;
+ mod panel_docking;
+-/// The phone shell: the action bar in the shell's bottom slot and the menu button. Android only.
+-#[cfg(target_os = "android")]
++/// Whether this build draws the phone's layout: Android, and a desktop build compiled with the
++/// `phone-shell` feature when `VECTORCRAFT_PHONE_SHELL` is set. The dock's default workspace asks
++/// this, so the panel column that a phone has no room for is left out with the same answer the
++/// shell itself gives.
++pub fn phone_layout() -> bool {
++    cfg!(any(target_os = "android", feature = "phone-shell"))
++        && (cfg!(target_os = "android") || std::env::var_os("VECTORCRAFT_PHONE_SHELL").is_some())
++}
++
++/// The phone shell: the action bar in the shell's bottom slot and the menu button. Android only,
++/// and on a desktop build with the `phone-shell` feature (the Linux harness).
++#[cfg(any(target_os = "android", feature = "phone-shell"))]
+ pub mod phone_shell;
+ mod panel_drag;
+ pub mod panels;
+diff --git a/crates/ui-egui/src/panel_docking.rs b/crates/ui-egui/src/panel_docking.rs
+index 6becab4..e737284 100644
+--- a/crates/ui-egui/src/panel_docking.rs
++++ b/crates/ui-egui/src/panel_docking.rs
+@@ -208,7 +208,7 @@ pub(crate) fn builtin_workspace(fronts: &[&str], tools_steps: u16) -> Workspace<
+     // tabbed one left the canvas at a few pixels wide. On Android the icon groups stay unplaced, so
+     // the dock is one column and those panels open from the Window menu (as a sheet) instead.
+     // `reconcile` compares against this same function, so they are not put back on the next load.
+-    let icons: Vec<Group<String>> = if cfg!(target_os = "android") {
++    let icons: Vec<Group<String>> = if crate::phone_layout() {
+         Vec::new()
+     } else {
+         ICON_PANEL_GROUPS.iter().filter_map(|row| group(row)).collect()
+@@ -219,7 +219,7 @@ pub(crate) fn builtin_workspace(fronts: &[&str], tools_steps: u16) -> Workspace<
+     let tools = Column::new(vec![Group::new(vec![crate::toolbar::TOOLS.to_owned()], 0)]).with_steps(tools_steps);
+     // A phone docks no column at the end edge: the canvas takes the width, and the panels open as
+     // windows from the menu. Desktop keeps its columns.
+-    let centre = if cfg!(target_os = "android") {
++    let centre = if crate::phone_layout() {
+         Node::tabs(vec![CANVAS.to_owned()], 0)
+     } else {
+         Node::split(Axis::X, BESIDE_DOCK, Node::tabs(vec![CANVAS.to_owned()], 0), Node::dock(DockEdge::End, columns))
