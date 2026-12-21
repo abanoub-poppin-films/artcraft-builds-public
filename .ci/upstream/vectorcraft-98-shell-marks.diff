@@ -6,8 +6,9 @@
  //! those bands or a token from `theme-tokens.md`, with the two rows atomic review 6 corrected.
 +use craft::behavior::IconId;
  use craft::menu::MenuBarUi;
+-use craft::ui::contract::BodyCx;
 +use craft::ui::buttons::IconButton;
- use craft::ui::contract::BodyCx;
++use craft::ui::contract::{BodyCx, Show};
 +use craft::ui::primitives::IconSpec;
 +use craft::ui::style::DataColor;
  use egui::{Align2, Color32, Context, FontId, Rect, Sense, Ui};
@@ -232,9 +233,13 @@
                  }
              }
          }
-@@ -265,31 +278,50 @@
+@@ -263,33 +276,53 @@
+     // The dock: seven keys across the dock's 464, each 48 x 48 centred in a 66.3 slot. The last
+     // three carry the frame's captions; the third of those is the live tool key, which the frames
      // paint on the accent.
-     let dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
+-    let dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
++    let dock_top = ui.cursor().top();
++    let _dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
          ui.add_space(INSET);
 +        // The live tool key's face is the app's own catalogue entry for the chosen tool: its mark
 +        // from `icons::tool_icon` and its label, never a word this file types.
@@ -276,7 +281,8 @@
 +            );
 +            if let Some(caption) = caption {
                  ui.painter().text(
-                     egui::pos2(slot.center().x, dock_rect.bottom() - 2.0),
+-                    egui::pos2(slot.center().x, dock_rect.bottom() - 2.0),
++                    egui::pos2(slot.center().x, dock_top + DOCK - 6.0),
                      Align2::CENTER_BOTTOM,
 -                    if tool_key { "Select" } else { label },
 +                    caption,
@@ -294,7 +300,7 @@
                      }
                      4 => {
                          let _ = app.run("window.panel", json!({ "panel": "layers" }));
-@@ -302,6 +334,7 @@
+@@ -302,6 +335,7 @@
              }
          }
      });
