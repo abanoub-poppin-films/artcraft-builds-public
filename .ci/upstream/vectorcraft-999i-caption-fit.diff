@@ -1,0 +1,42 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 70381ad..cd6281e 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -364,13 +364,30 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 22.0,
+             );
+             if let Some(caption) = caption {
+-                ui.painter().text(
+-                    egui::pos2(slot.center().x, dock_top + DOCK - 6.0),
+-                    Align2::CENTER_BOTTOM,
+-                    caption,
+-                    FontId::proportional(11.0),
+-                    if tool_key { ACCENT_TEXT } else { TEXT_SECONDARY },
+-                );
++                // A caption stays inside its own 66.3 dp slot: the app's catalogue names are longer
++                // than the frames' short ones ("Selection Tool" where the frame says "Select"), so the
++                // caption is cut to the slot's width with an ellipsis rather than allowed to run into
++                // the caption beside it.
++                let ink = if tool_key { ACCENT_TEXT } else { TEXT_SECONDARY };
++                let font = FontId::proportional(11.0);
++                let room = DOCK_SLOT - 4.0;
++                let mut galley = ui.painter().layout_no_wrap(caption.to_owned(), font.clone(), ink);
++                if galley.size().x > room {
++                    let chars: Vec<char> = caption.chars().collect();
++                    let mut keep = chars.len();
++                    while keep > 1 {
++                        keep -= 1;
++                        let mut cut: String = chars[..keep].iter().collect();
++                        cut.push('\u{2026}');
++                        let candidate = ui.painter().layout_no_wrap(cut, font.clone(), ink);
++                        if candidate.size().x <= room {
++                            galley = candidate;
++                            break;
++                        }
++                    }
++                }
++                let at = egui::pos2(slot.center().x - galley.size().x / 2.0, dock_top + DOCK - 6.0 - galley.size().y);
++                ui.painter().galley(at, galley, ink);
+             }
+             let _ = label;
+             if response.clicked() {
