@@ -35,7 +35,7 @@
 -    response
 +/// One drawn mark, centred on `at`: the app's own SVG, resolved through `icons::tool_icon` for a
 +/// tool and named directly for a shell mark. The mark carries the ink it is painted in.
-+fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &str, ink: Color32, size: f32) {
++fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &'static str, ink: Color32, size: f32) {
 +    let rect = Rect::from_center_size(at, egui::vec2(size, size));
 +    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
 +    let spec = IconSpec::svg(IconId::new(name)).data_color(DataColor::new(ink));
