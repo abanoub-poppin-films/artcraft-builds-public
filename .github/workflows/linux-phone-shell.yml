@@ -1,0 +1,110 @@
+name: Build VectorCraft for Linux (phone shell)
+
+# The phone shell on a desktop build, so the capture harness can open every screen at the phone's
+# own size (491x1091 dp at 1080x2400, density 2.2). The capture itself runs outside CI: this job's
+# binary is pulled into the machine that has Xvfb and Mesa, which runs checks 5 to 10 there.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-linux:
+    name: Build VectorCraft for Linux (phone shell)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install Linux build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
+            libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev pkg-config
+
+      - name: Fetch pinned upstream into source/vectorcraft
+        run: |
+          set -euo pipefail
+          PIN=1a3b043ae7b110c9ba7120f1f66c0b60e9f949e0
+          mkdir -p source
+          rm -rf source/vectorcraft
+          mkdir -p source/vectorcraft
+          cd source/vectorcraft
+          git init -q .
+          git remote add origin "https://github.com/storytold/vectorcraft"
+          git -c filter.lfs.smudge= -c filter.lfs.required=false fetch -q --depth 1 origin "$PIN"
+          git checkout -q FETCH_HEAD
+          echo "upstream HEAD: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$PIN"
+
+      - name: Apply upstream patches for vectorcraft
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd source/vectorcraft
+          applied=0
+          for p in "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft-*.diff "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft.diff; do
+            [ -f "$p" ] || continue
+            if git apply --reverse --check "$p" >/dev/null 2>&1; then
+              echo "already applied: $(basename "$p")"
+              continue
+            fi
+            git apply --check "$p"
+            git apply "$p"
+            applied=$((applied + 1))
+            echo "applied: $(basename "$p")"
+          done
+          echo "upstream patches applied this run: $applied"
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+
+      - name: Build vectorcraft for Linux with the phone shell
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          cargo build -p vectorcraft --no-default-features --features phone-shell
+          BIN=target/debug/vectorcraft
+          SIZE=$(stat -c %s "$BIN")
+          {
+            echo "### VectorCraft Linux, phone shell"
+            echo ""
+            echo "- upstream commit: $(git rev-parse HEAD)"
+            echo "- binary: $BIN"
+            echo "- binary size: $SIZE bytes"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "BINARY $BIN $SIZE bytes"
+
+      - name: Checks 1-4 on the binary
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          BIN=target/debug/vectorcraft
+          echo "check 1: cargo build exited 0"
+          test -x "$BIN"
+          echo "check 2: binary at $BIN"
+          stat -c 'check 3: binary size %s bytes' "$BIN"
+          set +e
+          OUT=$(timeout 60 "$BIN" --version 2>&1 | head -1)
+          RC=$?
+          set -e
+          echo "check 4: first line [$OUT] (exit $RC)"
+          test "$RC" = 0
+          case "$OUT" in *panic*|"") echo "check 4 FAILED"; exit 1;; esac
+          echo "check 6: upstream commit $(git rev-parse HEAD)"
+
+      - name: Upload the Linux binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: vectorcraft-linux-phone-shell
+          path: source/vectorcraft/target/debug/vectorcraft
+          if-no-files-found: error
