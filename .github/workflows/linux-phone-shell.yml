@@ -161,18 +161,13 @@ jobs:
           done
           xdotool key Escape && echo "pressed Escape" || echo "Escape failed"
           sleep 2
+          # From here on nothing may abort the step before the evidence is written: a diagnostics
+          # step that dies on its own probe loses the whole summary, which is what happened to the
+          # run before this one.
           set +e
           python3 "$GITHUB_WORKSPACE"/.ci/linux-capture.py /tmp/shots :99 > /tmp/capture.log 2>&1
           CAP=$?
-          set -e
           cat /tmp/capture.log
-          # What the frame actually holds at three points, measured from the file: the dialog's
-          # centre must read as the canvas colour once the notice is closed.
-          for probe in "dialog 540 900" "topband 540 50" "strip 540 2240"; do
-            set -- $probe
-            rgb=$(ffmpeg -v error -i /tmp/shots/1-start.png -vf "crop=1:1:$2:$3" -f rawvideo -pix_fmt rgb24 - 2>/dev/null | od -An -tx1 | tr -d ' \n')
-            echo "sample $1 ($2,$3): #$rgb"
-          done
           {
             echo "### capture output (exit $CAP)"
             echo '```'
@@ -182,6 +177,17 @@ jobs:
             echo '```'
             cat /tmp/display.log
             echo '```'
+            echo "### app log"
+            echo '```'
+            cat /tmp/vc.log
+            echo '```'
+            # What the frame actually holds at three points, measured from the file: the dialog's
+            # centre must read as the canvas colour once the notice is closed.
+            for probe in "dialog 540 900" "topband 540 50" "strip 540 2240"; do
+              set -- $probe
+              rgb=$(ffmpeg -v error -i /tmp/shots/1-start.png -vf "crop=1:1:$2:$3" -f rawvideo -pix_fmt rgb24 - 2>/dev/null | od -An -tx1 | tr -d ' \n')
+              echo "sample $1 ($2,$3): #$rgb"
+            done
           } >> "$GITHUB_STEP_SUMMARY"
           mkdir -p "$GITHUB_WORKSPACE"/captures
           cp /tmp/shots/*.png "$GITHUB_WORKSPACE"/captures/ 2>/dev/null || true
