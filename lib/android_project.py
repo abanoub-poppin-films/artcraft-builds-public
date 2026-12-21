@@ -212,6 +212,11 @@ def manifest_xml(android_meta):
 
 
 def build_gradle(namespace, min_sdk, target_sdk, code, version, legacy_packaging=False, root=None):
+    # A diagnostic build can install beside the real app: ARTCRAFT_APP_ID changes only the
+    # applicationId (the namespace and the Java package stay), and ARTCRAFT_VERSION_CODE
+    # overrides the derived code. Both unset is the shipping build, unchanged.
+    app_id = os.environ.get("ARTCRAFT_APP_ID") or namespace
+    code = int(os.environ.get("ARTCRAFT_VERSION_CODE") or code)
     """The single-module root build.gradle (see the module docstring for the layout)."""
     packaging_note = (
         # The native libraries are DEFLATED in the APK and extracted on install.
@@ -247,7 +252,7 @@ android {{
     compileSdk {target_sdk}
 
     defaultConfig {{
-        applicationId '{_groovy(namespace)}'
+        applicationId '{_groovy(app_id)}'
         minSdk {min_sdk}
         targetSdk {target_sdk}
         // Mirrors ndk-build2's VersionCode so the Updater accepts upgrades from cargo-apk
