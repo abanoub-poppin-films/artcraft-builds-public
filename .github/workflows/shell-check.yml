@@ -1,0 +1,98 @@
+name: Shell check (cargo check, minutes not a build)
+
+# The compile signal for the phone shell, without the twenty-minute build: the same tree, the same
+# patches, the same features, and `cargo check` instead of `cargo build`. A patch that does not
+# compile costs a few minutes here instead of a full run.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: cargo check the phone shell
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install Linux build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
+            libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev pkg-config \
+            xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils x11-utils x11-apps imagemagick ffmpeg \
+            xdotool wmctrl
+
+      - name: Fetch pinned upstream into source/vectorcraft
+        run: |
+          set -euo pipefail
+          PIN=1a3b043ae7b110c9ba7120f1f66c0b60e9f949e0
+          mkdir -p source
+          rm -rf source/vectorcraft
+          mkdir -p source/vectorcraft
+          cd source/vectorcraft
+          git init -q .
+          git remote add origin "https://github.com/storytold/vectorcraft"
+          git -c filter.lfs.smudge= -c filter.lfs.required=false fetch -q --depth 1 origin "$PIN"
+          git checkout -q FETCH_HEAD
+          echo "upstream HEAD: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$PIN"
+
+      - name: Apply upstream patches for vectorcraft
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd source/vectorcraft
+          applied=0
+          for p in "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft-*.diff "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft.diff; do
+            [ -f "$p" ] || continue
+            if git apply --reverse --check "$p" >/dev/null 2>&1; then
+              echo "already applied: $(basename "$p")"
+              continue
+            fi
+            git apply --check "$p"
+            git apply "$p"
+            applied=$((applied + 1))
+            echo "applied: $(basename "$p")"
+          done
+          echo "upstream patches applied this run: $applied"
+
+      - name: Generate the topbar modifier row (lib/topbar_modifiers.sh)
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          bash "$GITHUB_WORKSPACE"/lib/topbar_modifiers.sh "$PWD" vectorcraft "VectorCraft" false
+          test -f crates/ui-egui/src/topbar_modifiers.rs
+          grep -q "pub mod topbar_modifiers" crates/ui-egui/src/lib.rs
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: source/vectorcraft -> target
+          key: linux-phone-shell
+
+      - name: Check the phone shell compiles
+        run: |
+          set -o pipefail
+          cd source/vectorcraft
+          cargo check -p vectorcraft-ui-egui --no-default-features --features phone-shell 2>&1 | tee /tmp/check.log
+          status=${PIPESTATUS[0]}
+          {
+            echo "### cargo check"
+            echo '```text'
+            grep -nE "^error|^warning: unused|--> crates/ui-egui/src/phone_shell.rs|^error\[" /tmp/check.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
