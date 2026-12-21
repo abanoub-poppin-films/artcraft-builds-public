@@ -1,0 +1,69 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index c213d81..b632b55 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -951,7 +951,7 @@ impl VectorcraftApp {
+         #[cfg(not(any(target_os = "android", feature = "phone-shell")))]
+         let title_bar = chrome::app_bar;
+         let shell = AppShell::new(WindowKey::main())
+-            .title_bar_if(true, |_| None, title_bar)
++            .title_bar_if(!phone, |_| None, title_bar)
+             .options_bar(
+                 self.ui.control_bar && !phone,
+                 |_| None,
+@@ -975,22 +975,28 @@ impl VectorcraftApp {
+                 },
+             )
+             .window_title(window_title);
+-        // The phone's action bar fills the shell's bottom slot: the band it takes is reserved by the
+-        // shell, so the canvas ends above it and no action can sit on top of an app control.
+-        #[cfg(any(target_os = "android", feature = "phone-shell"))]
+-        let shell = if phone {
+-            shell.bottom(
+-                Slot::new(phone_shell::ACTION_SLOT).visible(true).size(craft::ui::shell::SlotSize::OptionsBar),
+-                |_| None,
+-                phone_shell::action_bar,
+-            )
+-        } else {
+-            shell
+-        };
++        // On a phone the two bands are drawn in the body, not in the shell's slots: `size.bar.title`
++        // and `size.bar.options` are validated into 16..80 dp by `craft_theme::app_sizes`, so a slot
++        // cannot be 96 or 152 dp, and the design's bands are those two numbers.
+         let shell = shell
+             .screen_mode(Bind::given(given))
+             .allow_reveal(!self.ui.presenting())
+             .body(|ui, cx, app: &mut VectorcraftApp| {
++                // The phone's two bands, at the design's heights: 96 dp at the top (48 file row over
++                // 48 control bar) and 152 dp at the bottom (56 strip over 96 dock). `show_inside`
++                // takes the space from the body before the canvas is laid out, so the canvas ends
++                // above them and no action can land on an app control.
++                #[cfg(any(target_os = "android", feature = "phone-shell"))]
++                if phone {
++                    egui::TopBottomPanel::top("vectorcraft.phone.title")
++                        .exact_height(phone_shell::TITLE_BAND)
++                        .frame(egui::Frame::NONE)
++                        .show_inside(ui, |ui| phone_shell::title_bar(ui, cx, app));
++                    egui::TopBottomPanel::bottom("vectorcraft.phone.actions")
++                        .exact_height(phone_shell::ACTION_BAND)
++                        .frame(egui::Frame::NONE)
++                        .show_inside(ui, |ui| phone_shell::action_bar(ui, cx, app));
++                }
+                 panel_docking::show(app, ui, cx.shell().as_ref());
+                 crate::place::window_files(app, ui);
+             });
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index e8c064f..70381ad 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -38,6 +38,10 @@ pub const STATUS: f32 = 44.1;
+ pub const FILE_ROW: f32 = 48.0;
+ /// The control bar: the document line, the count, the chevron.
+ pub const CONTROL_BAR: f32 = 48.0;
++/// The two top bands together: the file row over the control bar, 96 dp.
++pub const TITLE_BAND: f32 = FILE_ROW + CONTROL_BAR;
++/// The two bottom bands together: the strip over the dock, 152 dp.
++pub const ACTION_BAND: f32 = STRIP + DOCK;
+ /// The strip above the dock.
+ pub const STRIP: f32 = 56.0;
+ /// The dock: a 48 key, a 4 gap, a 13 caption, then the gesture area.
