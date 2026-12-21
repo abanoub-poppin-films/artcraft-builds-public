@@ -198,6 +198,7 @@ jobs:
             echo "ANDROID_NDK_HOME=$NDK_DIR"
             echo "ANDROID_NDK_ROOT=$NDK_DIR"
             echo "NDK_HOME=$NDK_DIR"
+            echo "NDK_TOOLCHAIN=$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin"
             echo "BINDGEN_EXTRA_CLANG_ARGS=--target=aarch64-linux-android28"
             echo "ARTCRAFT_BUILD_TOOLS_VERSION=35.0.0"
           } >> "$GITHUB_ENV"
@@ -430,6 +431,16 @@ jobs:
           path: logs/*.log
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Strip evidence in run summary
+        if: always()
+        run: |
+          {
+            echo "### strip evidence"
+            echo '```text'
+            grep -nE "strip tool:|stripping native libraries|no llvm-strip|MB ->|NDK_TOOLCHAIN|llvm-strip" "logs/${{ matrix.app }}-build.log" | head -40 || echo "no strip lines in the build log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Log tail in run summary
         if: always()
