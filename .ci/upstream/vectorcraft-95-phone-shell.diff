@@ -27,7 +27,7 @@ index 5d7773a..929113c 100644
  [dependencies]
  craft = { workspace = true, features = [
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 38ffb9e..a969d90 100644
+index 38ffb9e..793a74f 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
 @@ -38,7 +38,7 @@ use super::{
@@ -54,7 +54,7 @@ index 38ffb9e..a969d90 100644
 -        let title_bar = phone_shell::title_bar;
 -        #[cfg(not(target_os = "android"))]
 +        #[cfg(any(target_os = "android", feature = "phone-shell"))]
-+        let title_bar = |ui: &mut egui::Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp| {
++        let title_bar = |ui: &mut egui::Ui, cx: &mut craft::ui::contract::BodyCx<'_>, app: &mut VectorcraftApp| {
 +            if phone {
 +                phone_shell::title_bar(ui, cx, app);
 +            } else {
