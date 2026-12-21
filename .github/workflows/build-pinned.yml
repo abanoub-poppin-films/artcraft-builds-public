@@ -47,7 +47,7 @@ on:
           - 'x86_64'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   prepare:
@@ -396,6 +396,31 @@ jobs:
             output/SHA256SUMS.txt
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Publish the APK to the release and print its size
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          apk="$(ls output/*.apk 2>/dev/null | head -n 1)"
+          if [ -z "$apk" ]; then
+            echo "::error::no APK in output/ to publish"
+            exit 1
+          fi
+          size="$(stat -c%s "$apk")"
+          asset="${{ matrix.app }}-arm64.apk"
+          gh release view apk-arm64 >/dev/null 2>&1 || \
+            gh release create apk-arm64 --title "APK for the phone" --notes "VectorCraft and PhotoCraft, arm64-v8a"
+          gh release upload apk-arm64 "$apk#$asset" --clobber
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/apk-arm64/$asset"
+          {
+            echo "### ${{ matrix.app }} APK"
+            echo ""
+            echo "- asset: `$asset`"
+            echo "- bytes: **$size** ($((size / 1048576)) MB)"
+            echo "- link: $url"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "APK published: $asset ($size bytes) -> $url"
 
       - name: Upload build log
         if: always()
