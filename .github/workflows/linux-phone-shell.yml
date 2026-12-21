@@ -165,7 +165,7 @@ jobs:
           # step that dies on its own probe loses the whole summary, which is what happened to the
           # run before this one.
           set +e
-          python3 "$GITHUB_WORKSPACE"/.ci/linux-capture.py /tmp/shots :99 > /tmp/capture.log 2>&1
+          python3 "$GITHUB_WORKSPACE"/.ci/linux-capture2.py /tmp/shots :99 > /tmp/capture.log 2>&1
           CAP=$?
           cat /tmp/capture.log
           {
