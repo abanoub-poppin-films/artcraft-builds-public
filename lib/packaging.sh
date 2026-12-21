@@ -201,8 +201,17 @@ build_native_library() {
     # libraries, packaging them as they are"), which leaves a release APK at several hundred MB.
     # Strip the native libraries with the NDK's own llvm-strip before Gradle packages them.
     if [[ "$MODE" == "release" ]]; then
-        local ndk_strip
-        ndk_strip="${NDK_TOOLCHAIN:-}/llvm-strip"
+        local ndk_strip strip_dir
+        strip_dir="${NDK_TOOLCHAIN:-}"
+        if [[ -z "$strip_dir" && -n "${NDK:-}" ]]; then
+            strip_dir="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+        fi
+        ndk_strip="$strip_dir/llvm-strip"
+        if [[ ! -x "$ndk_strip" ]]; then
+            # Last resort: the NDK is on disk somewhere; find its strip rather than ship symbols.
+            ndk_strip="$(find "${NDK:-/usr/local/lib/android/sdk/ndk}" -maxdepth 6 -type f -name llvm-strip -print -quit 2>/dev/null || true)"
+        fi
+        echo "  -> strip tool: ${ndk_strip:-<none>}"
         if [[ -x "$ndk_strip" ]]; then
             echo "  -> stripping native libraries with $ndk_strip"
             while IFS= read -r so; do
