@@ -1,4 +1,4 @@
-control ui.resize failed: name 'json' is not defined
+control ui.resize: {"error":"authentication required","id":1,"ok":false}
 size xdotool: exit 0 
 size wmctrl: exit 1 Cannot get client list properties.
 (_NET_CLIENT_LIST or _WIN_CLIENT_LIST)
@@ -15,8 +15,8 @@ xwininfo: Window id: 0x21f (the root window) (has no name)
      0x400000 (has no name): ()  1x1+0+0  +0+0
 
 
-control ui.click failed: name 'json' is not defined
-control ui.key failed: name 'json' is not defined
+control ui.click: {"error":"authentication required","id":1,"ok":false}
+control ui.key: {"error":"authentication required","id":1,"ok":false}
 grab import: exit 0 
 frame: /tmp/shots/1-start.png bytes=211160 measured=(1080, 2400, 722)
 OK: 1080x2400, 722 distinct colours sampled
