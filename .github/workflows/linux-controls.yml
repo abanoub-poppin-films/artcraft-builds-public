@@ -183,5 +183,10 @@ jobs:
             echo ""
             echo '```text'
             cat "$LOG" || true
-            echo '```' 
+            echo '```'
+            echo ""
+            echo "what the three dock commands said:"
+            echo '```text'
+            grep -a "phone dock" /tmp/vc.log | head -8 || echo "(no print: the press never reached the handler)"
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
