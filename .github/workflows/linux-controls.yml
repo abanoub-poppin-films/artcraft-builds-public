@@ -214,7 +214,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Landscape frame (2400x1080, the phone turned)
+      - name: Density frames (395 and 440, document open)
         if: always()
         run: |
           set +e
@@ -223,31 +223,36 @@ jobs:
           OUT=/tmp/controls
           pkill -f vectorcraft-linux-x86_64
           sleep 2
-          export DISPLAY=:99
-          export WINIT_X11_SCALE_FACTOR=2.2
-          export LIBGL_ALWAYS_SOFTWARE=1
-          export GALLIUM_DRIVER=llvmpipe
-          export WINIT_UNIX_BACKEND=x11
-          export EGL_PLATFORM=x11
-          unset WAYLAND_DISPLAY
-          export VECTORCRAFT_PHONE_SHELL=1
-          cd "$ROOT/source/vectorcraft"
-          "$BIN" /tmp/doc.svg > /tmp/vc98.log 2>&1 &
-          sleep 22
-          WID98=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
-          xdotool windowsize "$WID98" 2400 1080
-          sleep 8
-          import -window root "png24:$OUT/landscape.png"
-          xwininfo -root -tree > /tmp/window98.log 2>&1
-          {
-            echo ""
-            echo "### Landscape 2400x1080"
-            echo '```text'
-            head -8 /tmp/window98.log
-            grep -a "phone shell slots\|phone layout installed\|scale=" /tmp/vc98.log | head -6
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          pkill -f vectorcraft-linux-x86_64
+          for spec in 2.5:395 2.75:440; do
+            F=${spec%%:*}
+            D=${spec##*:}
+            export DISPLAY=:99
+            export WINIT_X11_SCALE_FACTOR=$F
+            export LIBGL_ALWAYS_SOFTWARE=1
+            export GALLIUM_DRIVER=llvmpipe
+            export WINIT_UNIX_BACKEND=x11
+            export EGL_PLATFORM=x11
+            unset WAYLAND_DISPLAY
+            export VECTORCRAFT_PHONE_SHELL=1
+            cd "$ROOT/source/vectorcraft"
+            "$BIN" /tmp/doc.svg > /tmp/vc$D.log 2>&1 &
+            sleep 22
+            W=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+            xdotool windowsize "$W" 1080 2400
+            sleep 8
+            import -window root "png24:$OUT/density-$D.png"
+            xwininfo -root -tree > /tmp/w$D.log 2>&1
+            pkill -f vectorcraft-linux-x86_64
+            sleep 3
+            {
+              echo ""
+              echo "### Density $D (scale $F)"
+              echo '```text'
+              head -6 /tmp/w$D.log
+              grep -a "phone shell slots\|phone layout installed" /tmp/vc$D.log | head -4
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
           exit 0
 
       - name: Keep the frames the sheet keys drew
@@ -255,7 +260,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p docs/controls
-          for f in baseline landscape Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
+          for f in baseline density-395 density-440 Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
             if [ -f "/tmp/controls/$f.png" ]; then cp "/tmp/controls/$f.png" "docs/controls/$f.png"; fi
           done
           git config user.name "github-actions[bot]"
