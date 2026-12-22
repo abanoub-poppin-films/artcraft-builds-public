@@ -1,0 +1,139 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -54,6 +54,23 @@
+ pub const STRIP_CELL: f32 = 51.6;
+ /// A dock slot: seven keys across the dock's 464, each key centred in its slot.
+ pub const DOCK_SLOT: f32 = 66.3;
++/// The least canvas a window may leave: on a short window the bands give way rather than squeeze the
++/// canvas to a sliver, which is what a full-screen landscape phone did at his density (308 dp tall,
++/// 248 dp of fixed bands, 30 dp of canvas left).
++pub const MIN_CANVAS: f32 = 220.0;
++
++/// How much of its design height the bands keep: 1.0 when the window can carry the title band, the
++/// strip, the dock and a usable canvas, and less when it cannot. The same factor drives the title
++/// band and the action band, so the three bands shrink together and the canvas keeps the floor.
++pub fn band_scale(ctx: &egui::Context) -> f32 {
++    let height = ctx.content_rect().height();
++    let need = STATUS + TITLE_BAND + ACTION_BAND + MIN_CANVAS;
++    if height <= 0.0 || height >= need {
++        return 1.0;
++    }
++    ((height - STATUS - MIN_CANVAS) / (TITLE_BAND + ACTION_BAND)).clamp(0.35, 1.0)
++}
++
+ /// The swatch inside a strip cell; both wells are the same box, 48 x 22.
+ pub const WELL_W: f32 = 48.0;
+ pub const WELL_H: f32 = 22.0;
+@@ -151,10 +168,12 @@
+     }
+     let title = crate::chrome::window_title(app);
+     let count = app.session.documents().len();
++    // A short window gives the bands less so the canvas keeps its floor (see `band_scale`).
++    let k = band_scale(ui.ctx());
+ 
+     // The file row: the home key at the reading start, the document's name beside it, Commands at
+     // the other end.
+-    band(ui, width, FILE_ROW, CHROME, |ui| {
++    band(ui, width, FILE_ROW * k, CHROME, |ui| {
+         ui.add_space(INSET);
+         let (home_rect, home) = ui.allocate_exact_size(egui::vec2(KEY, KEY), Sense::click());
+         ui.painter().rect_filled(home_rect, egui::CornerRadius::same(8), TILE);
+@@ -190,7 +209,7 @@
+     });
+ 
+     // The control bar: the document line at the reading start, the count and the chevron at the end.
+-    band(ui, width, CONTROL_BAR, CHROME, |ui| {
++    band(ui, width, CONTROL_BAR * k, CHROME, |ui| {
+         ui.add_space(INSET);
+         ui.add(egui::Label::new(
+             egui::RichText::new("Fit \u{00B7} CMYK \u{00B7} Preview").size(13.0).color(TEXT_SECONDARY),
+@@ -227,9 +246,11 @@
+         );
+     }
+ 
++    // A short window gives the bands less so the canvas keeps its floor (see `band_scale`).
++    let k = band_scale(ui.ctx());
+     // The strip: nine cells at 51.6 from the 13.5 inset. The two wells are 48 x 22 boxes inside
+     // their cell; the four actions run their command; the three modifiers latch.
+-    let strip_rect = band(ui, width, STRIP, RAISED, |ui| {
++    let strip_rect = band(ui, width, STRIP * k, RAISED, |ui| {
+         // The cells are allocated edge to edge: egui's default item spacing would widen nine
+         // 51.6 dp cells past the frame and push the last one, Alt, off the right side.
+         ui.spacing_mut().item_spacing.x = 0.0;
+@@ -332,18 +353,24 @@
+     // three carry the frame's captions; the third of those is the live tool key, which the frames
+     // paint on the accent.
+     let dock_top = ui.cursor().top();
+-    let _dock_rect = band(ui, width, DOCK - 4.0, RAISED, |ui| {
++    let dock_h = DOCK * k;
++    let _dock_rect = band(ui, width, dock_h - 4.0, RAISED, |ui| {
+         ui.spacing_mut().item_spacing.x = 0.0;
+         ui.add_space(INSET);
+         // The live tool key's face is the app's own catalogue entry for the chosen tool: its mark
+         // from `icons::tool_icon` and its label, never a word this file types.
+         let tool_id = app.session.tool_id().to_string();
+         let tool_info = vectorcraft_tools::tool_info(&tool_id);
+-        let tool_label = tool_info.map_or_else(|| "Select".to_string(), |t| t.label.to_string());
++        // The caption is the tool's own name without the catalogue's " Tool" suffix: "Selection Tool"
++        // is what did not fit a 66.3 dp slot, "Selection" does.
++        let tool_label = tool_info.map_or_else(|| "Select".to_string(), |t| t.label.trim_end_matches(" Tool").to_string());
+         let tool_mark = tool_info.map_or("select", |t| crate::icons::tool_icon(t.icon));
+         for (index, label) in DOCK_LABELS.iter().enumerate() {
+-            let (slot, _) = ui.allocate_exact_size(egui::vec2(DOCK_SLOT, KEY), Sense::hover());
+-            let rect = Rect::from_center_size(slot.center(), egui::vec2(KEY, KEY));
++            // The key keeps its 48 dp when the band can carry it and shrinks with the band when the
++            // window is short, so a compressed dock still holds seven keys rather than seven overlaps.
++            let key = KEY.min(dock_h - 8.0).max(24.0);
++            let (slot, _) = ui.allocate_exact_size(egui::vec2(DOCK_SLOT, key), Sense::hover());
++            let rect = Rect::from_center_size(slot.center(), egui::vec2(key, key));
+             let response = ui.interact(rect, ui.scope_id().with(("dock", index)), Sense::click());
+             let (mark, caption) = match index {
+                 0 => ("undo", None),
+@@ -365,30 +392,26 @@
+                 if tool_key { ACCENT_TEXT } else { GLYPH },
+                 22.0,
+             );
++            // A compressed dock has no room for a caption row: the keys stay, the words go.
++            let caption = if dock_h >= 72.0 { caption } else { None };
+             if let Some(caption) = caption {
+-                // A caption stays inside its own 66.3 dp slot: the app's catalogue names are longer
+-                // than the frames' short ones ("Selection Tool" where the frame says "Select"), so the
+-                // caption is cut to the slot's width with an ellipsis rather than allowed to run into
+-                // the caption beside it.
++                // A caption stays inside its own 66.3 dp slot, whole: the type steps down from 11 pt
++                // to 9 pt before the caption gives up a word, and it never draws an ellipsis.
+                 let ink = if tool_key { ACCENT_TEXT } else { TEXT_SECONDARY };
+-                let font = FontId::proportional(11.0);
+                 let room = DOCK_SLOT - 4.0;
+-                let mut galley = ui.painter().layout_no_wrap(caption.to_owned(), font.clone(), ink);
+-                if galley.size().x > room {
+-                    let chars: Vec<char> = caption.chars().collect();
+-                    let mut keep = chars.len();
+-                    while keep > 1 {
+-                        keep -= 1;
+-                        let mut cut: String = chars[..keep].iter().collect();
+-                        cut.push('\u{2026}');
+-                        let candidate = ui.painter().layout_no_wrap(cut, font.clone(), ink);
+-                        if candidate.size().x <= room {
+-                            galley = candidate;
+-                            break;
+-                        }
+-                    }
+-                }
+-                let at = egui::pos2(slot.center().x - galley.size().x / 2.0, dock_top + DOCK - 6.0 - galley.size().y);
++                let fits = |text: &str, size: f32| {
++                    let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::proportional(size), ink);
++                    (g.size().x <= room).then_some(g)
++                };
++                let galley = [11.0_f32, 10.5, 10.0, 9.5, 9.0]
++                    .iter()
++                    .find_map(|size| fits(caption, *size))
++                    .or_else(|| {
++                        let last = caption.split_whitespace().last().unwrap_or(caption);
++                        [10.5_f32, 10.0, 9.5, 9.0].iter().find_map(|size| fits(last, *size))
++                    })
++                    .unwrap_or_else(|| ui.painter().layout_no_wrap(caption.to_owned(), FontId::proportional(9.0), ink));
++                let at = egui::pos2(slot.center().x - galley.size().x / 2.0, dock_top + dock_h - 6.0 - galley.size().y);
+                 ui.painter().galley(at, galley, ink);
+             }
+             let _ = label;
