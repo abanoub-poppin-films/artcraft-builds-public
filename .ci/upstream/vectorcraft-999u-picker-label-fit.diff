@@ -1,0 +1,30 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 6db2230..fe1a13a 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -507,11 +507,23 @@ fn tool_picker(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
+                 let ink = if selected { ACCENT_TEXT } else { TEXT_PRIMARY };
+                 // The mark is the catalogue's own, resolved the way the dock's tool key resolves it.
+                 paint_mark(ui, egui::pos2(rect.center().x, rect.top() + 20.0), crate::icons::tool_icon(tool.icon), ink, 20.0);
++                // The longest names do not fit a tile: shorten to the tile's width with an ellipsis
++                // rather than letting the text run out over its neighbours.
++                let font = FontId::proportional(10.5);
++                let max_w = rect.width() - 8.0;
++                let mut text = tool.label.trim_end_matches(" Tool").to_owned();
++                let fits = |t: &str| ui.painter().layout_no_wrap(t.to_owned(), font.clone(), ink).size().x <= max_w;
++                if !fits(&text) {
++                    while !text.is_empty() && !fits(&format!("{text}...")) {
++                        text.pop();
++                    }
++                    text.push_str("...");
++                }
+                 ui.painter().text(
+                     egui::pos2(rect.center().x, rect.bottom() - 7.0),
+                     Align2::CENTER_BOTTOM,
+-                    tool.label.trim_end_matches(" Tool"),
+-                    FontId::proportional(10.5),
++                    text,
++                    font,
+                     ink,
+                 );
+                 if response.clicked() {
