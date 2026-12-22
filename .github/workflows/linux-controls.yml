@@ -105,8 +105,13 @@ jobs:
           # The bands sit at the bottom of the app's own window, not of the screen: without a window
           # manager the window is not necessarily the full 2400 px tall, so the heights come from the
           # window geometry that was just printed.
-          WIN_H=$(xdotool getwindowgeometry --shell "$WID" 2>/dev/null | sed -n 's/^HEIGHT=//p')
-          WIN_W=$(xdotool getwindowgeometry --shell "$WID" 2>/dev/null | sed -n 's/^WIDTH=//p')
+          GEO=$(xdotool getwindowgeometry "$WID" 2>&1)
+          GEO_SHELL=$(xdotool getwindowgeometry --shell "$WID" 2>&1)
+          WIN_H=$(printf '%s\n' "$GEO_SHELL" | sed -n 's/^HEIGHT=//p')
+          WIN_W=$(printf '%s\n' "$GEO_SHELL" | sed -n 's/^WIDTH=//p')
+          [ -z "$WIN_H" ] && WIN_H=$(printf '%s\n' "$GEO" | sed -n 's/.*Geometry: [0-9]*x\([0-9]*\).*/\1/p')
+          [ -z "$WIN_W" ] && WIN_W=$(printf '%s\n' "$GEO" | sed -n 's/.*Geometry: \([0-9]*\)x.*/\1/p')
+          [ -z "$WIN_H" ] && WIN_H=$(xwininfo -id "$WID" 2>/dev/null | sed -n 's/.*Height: \([0-9]*\).*/\1/p')
           WIN_H=${WIN_H:-2400}
           WIN_W=${WIN_W:-1080}
           SCALE=2.2
@@ -114,6 +119,11 @@ jobs:
           STRIP_Y=$(python3 -c "print(int(round($WIN_H - 152*$SCALE + 56*$SCALE/2)))")
           DOCK_Y=$(python3 -c "print(int(round($WIN_H - 96*$SCALE/2)))")
           echo "window ${WIN_W}x${WIN_H}; strip_y=$STRIP_Y dock_y=$DOCK_Y"
+          {
+            echo ""
+            echo "geometry raw: $(printf '%s' "$GEO" | tr '\n' ' ')"
+            echo "window ${WIN_W}x${WIN_H}; strip_y=$STRIP_Y dock_y=$DOCK_Y; wid=${WID:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
           exec > >(tee /tmp/controls.log) 2>&1
           WID=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
           WID=${WID:-}
