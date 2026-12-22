@@ -1,0 +1,34 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 5bc3228..6db2230 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -500,14 +500,21 @@ fn tool_picker(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
+             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+             for tool in vectorcraft_tools::catalog::all_tools() {
+                 let selected = tool.id == current;
+-                let label = tool.label.trim_end_matches(" Tool");
+-                let text = egui::RichText::new(label)
+-                    .size(12.0)
+-                    .color(if selected { ACCENT_TEXT } else { TEXT_PRIMARY });
+-                let button = egui::Button::new(text)
+-                    .min_size(egui::vec2(104.0, 44.0))
+-                    .fill(if selected { TILE } else { RAISED });
+-                if ui.add(button).clicked() {
++                let (rect, _) = ui.allocate_exact_size(egui::vec2(104.0, 56.0), egui::Sense::hover());
++                let response = ui.interact(rect, ui.scope_id().with(("picker", tool.id)), egui::Sense::click());
++                ui.painter()
++                    .rect_filled(rect, egui::CornerRadius::same(6), if selected { TILE } else { RAISED });
++                let ink = if selected { ACCENT_TEXT } else { TEXT_PRIMARY };
++                // The mark is the catalogue's own, resolved the way the dock's tool key resolves it.
++                paint_mark(ui, egui::pos2(rect.center().x, rect.top() + 20.0), crate::icons::tool_icon(tool.icon), ink, 20.0);
++                ui.painter().text(
++                    egui::pos2(rect.center().x, rect.bottom() - 7.0),
++                    Align2::CENTER_BOTTOM,
++                    tool.label.trim_end_matches(" Tool"),
++                    FontId::proportional(10.5),
++                    ink,
++                );
++                if response.clicked() {
+                     chosen = Some(tool.id);
+                 }
+             }
