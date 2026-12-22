@@ -136,18 +136,21 @@ jobs:
             fi
             BEFORE=$(sample "$X" "$Y" "$NAME-before")
             if [ -n "${WID:-}" ]; then xdotool mousemove --window "$WID" "$X" "$Y"; else xdotool mousemove "$X" "$Y"; fi
-            sleep 0.2
+            sleep 0.6
+            HOVER=$(sample "$X" "$Y" "$NAME-hover")
             WHERE=$(xdotool getmouselocation --shell 2>/dev/null | tr '\n' ' ')
             xdotool click 1
             sleep 1
             AFTER=$(sample "$X" "$Y" "$NAME-after")
-            shot "$NAME-full"
-            DP=$(diffpx baseline "$NAME-full")
             A=$(kill -0 "$APP" 2>/dev/null && echo yes || echo no)
             CLICKED=$((CLICKED+1)); [ "$A" = yes ] && SURVIVED=$((SURVIVED+1))
-            if [ "$BEFORE" != "$AFTER" ]; then C=yes; CHANGED=$((CHANGED+1)); else C=no; fi
-            printf '%-14s %-6s %-8s %-14s %s\n' "$NAME" "$A" "$C" "$DP" "$WHERE"
-            echo "  at ($X,$Y)"
+            # hover feedback and the click's own effect, kept apart: a control that lights up under
+            # the pointer but does nothing when pressed is not a working control.
+            if [ "$BEFORE" != "$HOVER" ]; then H=yes; else H=no; fi
+            if [ "$HOVER" != "$AFTER" ]; then C=yes; CHANGED=$((CHANGED+1)); else C=no; fi
+            printf '%-14s %-6s hover=%-4s click=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$WHERE"
+            echo "  at ($X,$Y)" | tee -a "$LOG"
+            printf '%-14s %-6s hover=%-4s click=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$WHERE" >> "$LOG"
           done
 
           echo ""
@@ -156,5 +159,9 @@ jobs:
             echo ""
             echo "- clicked: $CLICKED"
             echo "- app alive after every click: $SURVIVED of $CLICKED"
-            echo "- pixels changed under the control: $CHANGED of $CLICKED"
+            echo "- the control changed when clicked: $CHANGED of $CLICKED"
+            echo ""
+            echo '```text'
+            grep -E "^(Copy|Cut|Duplicate|Clear|Ctrl|Shift|Alt|Undo|Redo|Save|Export|Layers|ToolOptions|ToolKey)" "$LOG" || true
+            echo '```' 
           } >> "$GITHUB_STEP_SUMMARY"
