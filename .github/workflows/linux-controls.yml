@@ -120,13 +120,17 @@ jobs:
 
           shot baseline
           printf '%-14s %-6s %-8s %-14s %s\n' control alive changed frame-diff pointer
+          # The order matters: Export opens a modal dialog that covers the whole dock and swallows
+          # every press after it (xdotool's Escape is synthetic and the app ignores it), so the keys
+          # that open panels are pressed before Export, not after.
           CLICKED=0; SURVIVED=0; CHANGED=0; FULLCHANGED=0
           for spec in \
             "Home:0:file" "Commands:1:file" \
             "Copy:2:strip" "Cut:3:strip" "Duplicate:4:strip" "Clear:5:strip" \
             "Ctrl:6:strip" "Shift:7:strip" "Alt:8:strip" \
-            "Undo:0:dock" "Redo:1:dock" "Save:2:dock" "Export:3:dock" \
-            "Layers:4:dock" "ToolOptions:5:dock" "ToolKey:6:dock" ; do
+            "Undo:0:dock" "Redo:1:dock" \
+            "Layers:4:dock" "ToolOptions:5:dock" "ToolKey:6:dock" \
+            "Save:2:dock" "Export:3:dock" ; do
             NAME=${spec%%:*}
             REST=${spec#*:}
             IDX=${REST%%:*}
