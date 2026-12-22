@@ -1,0 +1,15 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -399,3 +399,5 @@
+-                        let _ = app.run("window.panel", json!({ "panel": "layers" }));
++                        // A phone layout has no dock column for Layers, and activating a panel that has
++                        // no place draws nothing: dock it at the canvas's end, where there is a place.
++                        let _ = app.run("window.panel.dock", json!({ "panel": "layers", "side": "End" }));
+                     }
+                     5 => {
+@@ -407,3 +409,3 @@
+-                        let _ = app.run("window.panel", json!({ "panel": "tools" }));
++                        let _ = app.run("window.panel.dock", json!({ "panel": "tools", "side": "End" }));
+                     }
+                 }
