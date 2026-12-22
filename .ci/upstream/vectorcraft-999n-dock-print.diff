@@ -1,0 +1,15 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -401,1 +401,2 @@
+-                        let _ = app.run("window.panel.dock", json!({ "panel": "layers", "side": "End" }));
++                        let r = app.run("window.panel.dock", json!({ "panel": "layers", "side": "End" }));
++                        eprintln!("phone dock Layers: {r:?}");
+@@ -407,1 +408,2 @@
+-                        let _ = app.run("tool.options", json!({ "tool": tool_id.as_str() }));
++                        let r = app.run("tool.options", json!({ "tool": tool_id.as_str() }));
++                        eprintln!("phone dock ToolOptions: {r:?}");
+@@ -413,1 +415,2 @@
+-                        let _ = app.run("window.panel.dock", json!({ "panel": "tools", "side": "End" }));
++                        let r = app.run("window.panel.dock", json!({ "panel": "tools", "side": "End" }));
++                        eprintln!("phone dock ToolKey: {r:?}");
