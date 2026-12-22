@@ -1,0 +1,76 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -402,2 +402,3 @@
+                         eprintln!("phone dock Layers: {r:?}");
++                        open_sheet("layers");
+                     }
+@@ -408,2 +409,3 @@
+                         eprintln!("phone dock ToolOptions: {r:?}");
++                        open_sheet(crate::toolbar::TOOLS);
+                     }
+@@ -414,2 +416,3 @@
+                         eprintln!("phone dock ToolKey: {r:?}");
++                        open_sheet(crate::toolbar::TOOLS);
+                     }
+@@ -418,1 +421,4 @@
++    if let Some(panel) = sheet_open() {
++        panel_sheet(ui.ctx(), app, panel);
++    }
+     if SHEET_OPEN.load(Ordering::Relaxed) {
+@@ -424,1 +430,55 @@
++/// Which panel the phone's sheet is showing, if any. Layers and the tool key have no dock column on
++/// a phone, so their panel opens as a sheet over the canvas and a tap outside it closes the sheet.
++static SHEET_PANEL: std::sync::Mutex<Option<&'static str>> = std::sync::Mutex::new(None);
++
++fn open_sheet(panel: &'static str) {
++    if let Ok(mut slot) = SHEET_PANEL.lock() {
++        *slot = Some(panel);
++    }
++}
++
++fn sheet_open() -> Option<&'static str> {
++    SHEET_PANEL.lock().ok().and_then(|slot| *slot)
++}
++
++fn close_sheet() {
++    if let Ok(mut slot) = SHEET_PANEL.lock() {
++        *slot = None;
++    }
++}
++
++/// The sheet: a backdrop that closes it, then the panel's own body at full height under the band.
++fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
++    let screen = ctx.content_rect();
++    let backdrop = egui::Area::new(egui::Id::unique("vectorcraft_phone_sheet_backdrop"))
++        .order(egui::Order::Foreground)
++        .fixed_pos(screen.min)
++        .show(ctx, |ui| {
++            let (rect, response) = ui.allocate_exact_size(screen.size(), egui::Sense::click());
++            ui.painter().rect_filled(rect, 0.0, egui::Color32::from_black_alpha(140));
++            response
++        });
++    if backdrop.inner.clicked() {
++        close_sheet();
++        return;
++    }
++    let width = (screen.width() - 2.0 * INSET).max(240.0);
++    let height = (screen.height() - TITLE_BAND - INSET).max(200.0);
++    egui::Window::new("sheet")
++        .id(egui::Id::unique("vectorcraft_phone_sheet"))
++        .title_bar(false)
++        .resizable(false)
++        .collapsible(false)
++        .fixed_rect(egui::Rect::from_min_size(
++            egui::pos2(screen.left() + INSET, screen.top() + TITLE_BAND),
++            egui::vec2(width, height),
++        ))
++        .show(ctx, |ui| {
++            egui::ScrollArea::vertical().show(ui, |ui| {
++                let panel = panel.to_owned();
++                crate::dock::panel_body(app, ui, &panel);
++            });
++        });
++}
++
+ /// Flip one latched modifier.
