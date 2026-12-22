@@ -75,6 +75,9 @@ jobs:
           "$BIN" > /tmp/vc.log 2>&1 &
           APP=$!
           sleep 25
+          # From here nothing may abort the step before the table is written: the runner starts bash
+          # with -e, and a probe that finds nothing (an empty window search) would end the run.
+          set +e
           xwininfo -root -tree -display :99 | tee /tmp/window.log
           echo "--- app alive at start: $(kill -0 "$APP" 2>/dev/null && echo yes || echo no)"
           echo "--- app log head"
@@ -102,15 +105,18 @@ jobs:
           # The bands sit at the bottom of the app's own window, not of the screen: without a window
           # manager the window is not necessarily the full 2400 px tall, so the heights come from the
           # window geometry that was just printed.
-          WIN_H=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^HEIGHT=//p')
-          WIN_W=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^WIDTH=//p')
+          WIN_H=$(xdotool getwindowgeometry --shell "$WID" 2>/dev/null | sed -n 's/^HEIGHT=//p')
+          WIN_W=$(xdotool getwindowgeometry --shell "$WID" 2>/dev/null | sed -n 's/^WIDTH=//p')
+          WIN_H=${WIN_H:-2400}
+          WIN_W=${WIN_W:-1080}
           SCALE=2.2
           BAND=$(python3 -c "print(int(round(152*$SCALE)))")
           STRIP_Y=$(python3 -c "print(int(round($WIN_H - 152*$SCALE + 56*$SCALE/2)))")
           DOCK_Y=$(python3 -c "print(int(round($WIN_H - 96*$SCALE/2)))")
           echo "window ${WIN_W}x${WIN_H}; strip_y=$STRIP_Y dock_y=$DOCK_Y"
           exec > >(tee /tmp/controls.log) 2>&1
-          WID=$(xdotool search --name "VectorCraft" | head -1)
+          WID=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+          WID=${WID:-}
           echo "app window id: ${WID:-none}"
           [ -n "${WID:-}" ] && xdotool getwindowgeometry "$WID"
           {
