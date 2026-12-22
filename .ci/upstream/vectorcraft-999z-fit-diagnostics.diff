@@ -1,0 +1,20 @@
+--- a/crates/ui-egui/src/canvas/panes.rs
++++ b/crates/ui-egui/src/canvas/panes.rs
+@@ -476,6 +476,7 @@
+                 && zoom == v.zoom
+                 && center == v.center
+             {
++                eprintln!("refit: area {:.1}x{:.1} was {:.1}x{:.1}, unfitting", area.width(), area.height(), size.x, size.y);
+                 v.fitted = false;
+             }
+             !v.fitted
+@@ -502,6 +503,9 @@
+         v.set_canvas(&view, ui_zoom);
+         v.fitted = true;
+         v.fit_zoom = Some(v.zoom);
++        // The fit question cannot be answered from a frame: this says what area the fit used and what
++        // zoom it produced, so a capture's log shows whether the fit ran before the shell settled.
++        eprintln!("fit pane: area={:.1}x{:.1} target={:.1}x{:.1} ppp={:.2} zoom={:.5}", area.width(), area.height(), target.width(), target.height(), pixels_per_point, v.zoom);
+     }
+ }
+ 
