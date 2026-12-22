@@ -1,0 +1,22 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index cd6281e..8740c92 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -399,9 +399,15 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         let _ = app.run("window.panel", json!({ "panel": "layers" }));
+                     }
+                     5 => {
+-                        let _ = app.run("tool.options", json!({}));
++                        // The tool's own options take the tool's id: the command reads `params.tool`
++                        // and, without it, opens nothing.
++                        let _ = app.run("tool.options", json!({ "tool": tool_id.as_str() }));
++                    }
++                    _ => {
++                        // The live tool key opens the tools panel: a phone has no rail, so this is
++                        // where the tool can be changed. It was wired to nothing.
++                        let _ = app.run("window.panel", json!({ "panel": "tools" }));
+                     }
+-                    _ => {}
+                 }
+             }
+         }
