@@ -102,7 +102,16 @@ jobs:
           STRIP_Y=2127
           DOCK_Y=2294
           exec > >(tee /tmp/controls.log) 2>&1
-          echo "window tree:"; cat /tmp/window.log | head -12
+          WID=$(xdotool search --name "VectorCraft" | head -1)
+          echo "app window id: ${WID:-none}"
+          [ -n "${WID:-}" ] && xdotool getwindowgeometry "$WID"
+          {
+            echo "### window tree"
+            echo '```text'
+            head -20 /tmp/window.log
+            echo '```'
+            echo "app window id: ${WID:-none}"
+          } >> "$GITHUB_STEP_SUMMARY"
           SHOT0=$(shot baseline)
           echo "baseline frame bytes: $SHOT0"
           printf '%-14s %-6s %-8s %-8s\n' control alive changed note
@@ -126,7 +135,7 @@ jobs:
               Y=$DOCK_Y
             fi
             BEFORE=$(sample "$X" "$Y" "$NAME-before")
-            xdotool mousemove "$X" "$Y"
+            if [ -n "${WID:-}" ]; then xdotool mousemove --window "$WID" "$X" "$Y"; else xdotool mousemove "$X" "$Y"; fi
             sleep 0.2
             WHERE=$(xdotool getmouselocation --shell | tr '\n' ' ')
             xdotool click 1
