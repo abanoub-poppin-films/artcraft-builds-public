@@ -1,15 +1,26 @@
 diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
-@@ -401,1 +401,2 @@
+@@ -399,5 +399,6 @@
+                         // A phone layout has no dock column for Layers, and activating a panel that has
+                         // no place draws nothing: dock it at the canvas's end, where there is a place.
 -                        let _ = app.run("window.panel.dock", json!({ "panel": "layers", "side": "End" }));
 +                        let r = app.run("window.panel.dock", json!({ "panel": "layers", "side": "End" }));
 +                        eprintln!("phone dock Layers: {r:?}");
-@@ -407,1 +408,2 @@
+                     }
+                     5 => {
+@@ -405,5 +406,6 @@
+                         // The tool's own options take the tool's id: the command reads `params.tool`
+                         // and, without it, opens nothing.
 -                        let _ = app.run("tool.options", json!({ "tool": tool_id.as_str() }));
 +                        let r = app.run("tool.options", json!({ "tool": tool_id.as_str() }));
 +                        eprintln!("phone dock ToolOptions: {r:?}");
-@@ -413,1 +415,2 @@
+                     }
+                     _ => {
+@@ -411,4 +413,5 @@
+                         // The live tool key opens the tools panel: a phone has no rail, so this is
+                         // where the tool can be changed. It was wired to nothing.
 -                        let _ = app.run("window.panel.dock", json!({ "panel": "tools", "side": "End" }));
 +                        let r = app.run("window.panel.dock", json!({ "panel": "tools", "side": "End" }));
 +                        eprintln!("phone dock ToolKey: {r:?}");
+                     }
