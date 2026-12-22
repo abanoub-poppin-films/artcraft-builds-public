@@ -30,6 +30,20 @@ jobs:
             libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
             libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev
 
+      - name: Fetch the upstream tree the binary was built from
+        run: |
+          set -euo pipefail
+          PIN=1a3b043ae7b110c9ba7120f1f66c0b60e9f949e0
+          mkdir -p source
+          rm -rf source/vectorcraft
+          mkdir -p source/vectorcraft
+          cd source/vectorcraft
+          git init -q .
+          git remote add origin "https://github.com/storytold/vectorcraft"
+          git -c filter.lfs.smudge= -c filter.lfs.required=false fetch -q --depth 1 origin "$PIN"
+          git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$PIN"
+
       - name: Fetch the published binary
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -45,6 +59,7 @@ jobs:
         run: |
           set -uo pipefail
           BIN=$PWD/bin/vectorcraft-linux-x86_64
+          cd source/vectorcraft
           OUT=/tmp/controls
           mkdir -p "$OUT"
           Xvfb :99 -screen 0 1080x2400x24 +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
@@ -119,6 +134,11 @@ jobs:
           echo "clicked=$CLICKED survived=$SURVIVED changed=$CHANGED"
           {
             echo "### Phone controls"
+            echo ""
+            echo "app log, first 30 lines:"
+            echo '```text'
+            head -30 /tmp/vc.log || true
+            echo '```'
             echo ""
             echo "- clicked: $CLICKED"
             echo "- app alive after every click: $SURVIVED of $CLICKED"
