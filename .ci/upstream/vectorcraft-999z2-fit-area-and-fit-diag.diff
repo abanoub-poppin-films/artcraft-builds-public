@@ -1,0 +1,73 @@
+--- a/crates/ui-egui/src/state.rs
++++ b/crates/ui-egui/src/state.rs
+@@ -97,6 +97,11 @@
+     /// The canvas on screen, inside the rulers, as the last pass laid it out (screen points).
+     #[serde(skip, default = "no_rect")]
+     pub rect: egui::Rect,
++    /// The canvas area the view's last fit was made in. [`Self::rect`] is rewritten every pass, so it
++    /// cannot say whether the zoom came from a fit made before the shell laid the canvas out: this
++    /// records the area a view request actually ran in, and a fit is redone when the area changes.
++    #[serde(skip)]
++    pub(crate) fit_area: Option<egui::Rect>,
+     /// A view command or placement the canvas runs on its next pass, with the document area it
+     /// fits when the command fits one.
+     #[serde(skip)]
+@@ -124,6 +129,7 @@
+             fit_zoom: None,
+             fit_unread: false,
+             rect: egui::Rect::NOTHING,
++            fit_area: None,
+             request: None,
+             moved: None,
+             pan_rest: None,
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -174,7 +174,7 @@
+     // is what drew a page as a thumbnail in a short window. A view the reader has zoomed or scrolled
+     // is no longer fitted, so it keeps its place.
+     let _ = presenting;
+-    let refits = |v: &crate::state::View| !v.fitted || v.rect != area;
++    let refits = |v: &crate::state::View| !v.fitted || v.fit_area != Some(area);
+     // The view command this pass runs, made for the display the window is on (Display Print Size at 100% Zoom).
+     let command = doc_windows::view(app, win)
+         .filter(|_| !measuring)
+@@ -200,6 +200,20 @@
+     if refit && queued.is_empty() {
+         queued.push(ViewRequest::Place(ViewCommands::FitArtboard));
+     }
++    {
++        // What the fit was decided from, printed when the canvas takes a new area: a page that does
++        // not fill the canvas is measured from this line, not guessed from the frame.
++        use std::sync::atomic::{AtomicU64, Ordering};
++        static LAST: AtomicU64 = AtomicU64::new(u64::MAX);
++        let key = ((area.width() * 16.0) as u64) << 32 | ((area.height() * 16.0) as u64);
++        if LAST.swap(key, Ordering::Relaxed) != key {
++            eprintln!(
++                "canvas fit: area={:.1}x{:.1} rect={:.1}x{:.1} fitted={} refit={} queued={} zoom={:.4} fit_zoom={:?}",
++                area.width(), area.height(), view.rect.width(), view.rect.height(),
++                view.fitted, refit, queued.len(), view.zoom, view.fit_zoom
++            );
++        }
++    }
+     // A view the app asks for this pass (a fit, a zoom command) keeps its exact center.
+     let requested = !queued.is_empty();
+     let mut cv = view.canvas(scaling, area);
+@@ -347,6 +361,18 @@
+     let (view_now, pan) = settled_on_device_pixels(pan, view_now, !absolute_drag);
+     if let Some(view) = doc_windows::view_mut(app, win) {
+         view.set_canvas(&view_now, scaling);
++        if requested {
++            view.fit_area = Some(area);
++        }
++        {
++            use std::sync::atomic::{AtomicU64, Ordering};
++            static LASTZ: AtomicU64 = AtomicU64::new(u64::MAX);
++            let z = view.zoom.to_bits();
++            if LASTZ.swap(z, Ordering::Relaxed) != z {
++                eprintln!("canvas zoom: {:.4} area={:.1}x{:.1} rect={:.1}x{:.1}", view.zoom,
++                    area.width(), area.height(), view.rect.width(), view.rect.height());
++            }
++        }
+         view.pan_rest = pan.map(|rest| PanRest { kept: Some((view.center, view.zoom, view.rotation)), ..rest });
+         // Fitted once, the view stays where it is moved.
+         view.fitted |= refit;
