@@ -96,6 +96,7 @@ jobs:
 
           shot() { import -display :99 -window root "png24:$OUT/$1.png" 2>/dev/null; }
           sample() { import -display :99 -window root -crop 120x120+$(( $1 - 60 ))+$(( $2 - 60 )) +repage "png24:$OUT/$3.png" 2>/dev/null; sha1sum "$OUT/$3.png" 2>/dev/null | cut -d' ' -f1; }
+          full() { import -display :99 -window root "png24:$OUT/$1.png" 2>/dev/null; sha1sum "$OUT/$1.png" 2>/dev/null | cut -d' ' -f1; }
           diffpx() { compare -metric AE "$OUT/$1.png" "$OUT/$2.png" null: 2>&1 | tr -d '\n'; }
 
           {
@@ -117,8 +118,9 @@ jobs:
 
           shot baseline
           printf '%-14s %-6s %-8s %-14s %s\n' control alive changed frame-diff pointer
-          CLICKED=0; SURVIVED=0; CHANGED=0
+          CLICKED=0; SURVIVED=0; CHANGED=0; FULLCHANGED=0
           for spec in \
+            "Home:0:file" "Commands:1:file" \
             "Copy:2:strip" "Cut:3:strip" "Duplicate:4:strip" "Clear:5:strip" \
             "Ctrl:6:strip" "Shift:7:strip" "Alt:8:strip" \
             "Undo:0:dock" "Redo:1:dock" "Save:2:dock" "Export:3:dock" \
@@ -130,6 +132,13 @@ jobs:
             if [ "$BAND" = strip ]; then
               X=$(python3 -c "print(int(round((13.5 + 51.6*$IDX + 25.8)*2.2)))")
               Y=$STRIP_Y
+            elif [ "$BAND" = file ]; then
+              if [ "$IDX" = 0 ]; then
+                X=$(python3 -c "print(int(round((13.5 + 24)*2.2)))")
+              else
+                X=$(python3 -c "print(int(round($WIN_W - (13.5 + 60)*2.2)))")
+              fi
+              Y=$(python3 -c "print(int(round(24*2.2)))")
             else
               X=$(python3 -c "print(int(round((13.5 + 66.3*$IDX + 33.15)*2.2)))")
               Y=$DOCK_Y
@@ -138,30 +147,38 @@ jobs:
             if [ -n "${WID:-}" ]; then xdotool mousemove --window "$WID" "$X" "$Y"; else xdotool mousemove "$X" "$Y"; fi
             sleep 0.6
             HOVER=$(sample "$X" "$Y" "$NAME-hover")
+            # The whole frame under the pointer, before the press: a panel that opens somewhere other
+            # than under the key changes this and not the key's own 120x120 box, so the two are kept
+            # apart rather than one standing in for the other.
+            HOVERFULL=$(full "$NAME-hoverfull")
             WHERE=$(xdotool getmouselocation --shell 2>/dev/null | tr '\n' ' ')
             xdotool click 1
-            sleep 1
+            sleep 1.2
             AFTER=$(sample "$X" "$Y" "$NAME-after")
+            AFTERFULL=$(full "$NAME-afterfull")
             A=$(kill -0 "$APP" 2>/dev/null && echo yes || echo no)
             CLICKED=$((CLICKED+1)); [ "$A" = yes ] && SURVIVED=$((SURVIVED+1))
-            # hover feedback and the click's own effect, kept apart: a control that lights up under
-            # the pointer but does nothing when pressed is not a working control.
             if [ "$BEFORE" != "$HOVER" ]; then H=yes; else H=no; fi
             if [ "$HOVER" != "$AFTER" ]; then C=yes; CHANGED=$((CHANGED+1)); else C=no; fi
-            printf '%-14s %-6s hover=%-4s click=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$WHERE"
-            echo "  at ($X,$Y)" | tee -a "$LOG"
-            printf '%-14s %-6s hover=%-4s click=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$WHERE" >> "$LOG"
+            if [ "$HOVERFULL" != "$AFTERFULL" ]; then F=yes; FULLCHANGED=$((FULLCHANGED+1)); else F=no; fi
+            # What the app said in its own log right after the press: a command that ran and opened
+            # nothing leaves a line here even when no pixel moved.
+            LOGTAIL=$(tail -2 /tmp/vc.log 2>/dev/null | tr '\n' ' ' | cut -c1-140)
+            printf '%-14s %-6s hover=%-4s click=%-4s full=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$F" "$WHERE"
+            echo "  at ($X,$Y) log: $LOGTAIL" | tee -a "$LOG"
+            printf '%-14s %-6s hover=%-4s click=%-4s full=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$F" "$WHERE" >> "$LOG"
           done
 
           echo ""
-          echo "clicked=$CLICKED survived=$SURVIVED changed=$CHANGED"
+          echo "clicked=$CLICKED survived=$SURVIVED changed=$CHANGED fullchanged=$FULLCHANGED"
           {
             echo ""
             echo "- clicked: $CLICKED"
             echo "- app alive after every click: $SURVIVED of $CLICKED"
             echo "- the control changed when clicked: $CHANGED of $CLICKED"
+            echo "- the whole frame changed when clicked: $FULLCHANGED of $CLICKED"
             echo ""
             echo '```text'
-            grep -E "^(Copy|Cut|Duplicate|Clear|Ctrl|Shift|Alt|Undo|Redo|Save|Export|Layers|ToolOptions|ToolKey)" "$LOG" || true
+            grep -E "^(Home|Commands|Copy|Cut|Duplicate|Clear|Ctrl|Shift|Alt|Undo|Redo|Save|Export|Layers|ToolOptions|ToolKey)" "$LOG" || true
             echo '```' 
           } >> "$GITHUB_STEP_SUMMARY"
