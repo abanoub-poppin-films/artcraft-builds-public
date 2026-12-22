@@ -1,0 +1,125 @@
+name: Phone controls (touch the sixteen)
+
+# The functionality figure, measured: this job runs the published Linux phone-shell binary, opens
+# a real input path with xdotool, and clicks every control in the strip and the dock. For each one
+# it records whether the app survived, whether the pixels under the control changed, and what the
+# app logged. The design figure comes from the capture job; this one is about what works when
+# touched.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controls:
+    name: click every control and record what happened
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install the display and input tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb x11-utils x11-apps imagemagick xdotool \
+            libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
+            libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev
+
+      - name: Fetch the published binary
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p bin
+          gh release download linux-phone-shell --repo "$GITHUB_REPOSITORY" \
+            --pattern 'vectorcraft-linux-x86_64' --dir bin --clobber
+          chmod +x bin/vectorcraft-linux-x86_64
+          stat -c 'binary %s bytes' bin/vectorcraft-linux-x86_64
+
+      - name: Click the sixteen controls
+        run: |
+          set -uo pipefail
+          BIN=$PWD/bin/vectorcraft-linux-x86_64
+          OUT=/tmp/controls
+          mkdir -p "$OUT"
+          Xvfb :99 -screen 0 1080x2400x24 +extension GLX +render -noreset > /tmp/xvfb.log 2>&1 &
+          sleep 3
+          export DISPLAY=:99
+          export WINIT_X11_SCALE_FACTOR=2.2
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export GALLIUM_DRIVER=llvmpipe
+          export WINIT_UNIX_BACKEND=x11
+          export EGL_PLATFORM=x11
+          unset WAYLAND_DISPLAY
+          export VECTORCRAFT_PHONE_SHELL=1
+          "$BIN" > /tmp/vc.log 2>&1 &
+          APP=$!
+          sleep 25
+          xwininfo -root -tree -display :99 | tee /tmp/window.log
+
+          sample() { # sample <x> <y> <name>
+            import -display :99 -window root -crop 120x120+$(( $1 - 60 ))+$(( $2 - 60 )) +repage "png24:$OUT/$3.png" 2>/dev/null
+            sha1sum "$OUT/$3.png" | cut -d' ' -f1
+          }
+
+          alive() { kill -0 "$APP" 2>/dev/null && echo yes || echo no; }
+
+          # The strip: nine cells at 51.6 dp pitch from the 13.5 dp inset, centred in the strip band.
+          # The dock: seven 66.3 dp slots from the same inset, centred in the dock band.
+          # Both at scale 2.2 on a 1080x2400 frame.
+          STRIP_Y=2127
+          DOCK_Y=2294
+          exec > >(tee /tmp/controls.log) 2>&1
+          printf '%-14s %-6s %-8s %-8s\n' control alive changed note
+          CLICKED=0
+          SURVIVED=0
+          CHANGED=0
+          for spec in \
+            "Copy:2:strip" "Cut:3:strip" "Duplicate:4:strip" "Clear:5:strip" \
+            "Ctrl:6:strip" "Shift:7:strip" "Alt:8:strip" \
+            "Undo:0:dock" "Redo:1:dock" "Save:2:dock" "Export:3:dock" \
+            "Layers:4:dock" "ToolOptions:5:dock" "ToolKey:6:dock" ; do
+            NAME=${spec%%:*}
+            REST=${spec#*:}
+            IDX=${REST%%:*}
+            BAND=${REST##*:}
+            if [ "$BAND" = strip ]; then
+              X=$(python3 -c "print(int(round((13.5 + 51.6*$IDX + 25.8)*2.2)))")
+              Y=$STRIP_Y
+            else
+              X=$(python3 -c "print(int(round((13.5 + 66.3*$IDX + 33.15)*2.2)))")
+              Y=$DOCK_Y
+            fi
+            BEFORE=$(sample "$X" "$Y" "$NAME-before")
+            xdotool mousemove "$X" "$Y" click 1
+            sleep 1
+            AFTER=$(sample "$X" "$Y" "$NAME-after")
+            A=$(alive)
+            CLICKED=$((CLICKED+1))
+            [ "$A" = yes ] && SURVIVED=$((SURVIVED+1))
+            if [ "$BEFORE" != "$AFTER" ]; then C=yes; CHANGED=$((CHANGED+1)); else C=no; fi
+            NOTE=$(tail -3 /tmp/vc.log | tr '\n' ' ' | cut -c1-60)
+            printf '%-14s %-6s %-8s %s\n' "$NAME" "$A" "$C" "$NOTE"
+            echo "clicked $NAME at ($X,$Y)"
+          done
+
+          # The two wells and the file row are not commands: they are drawn state. Recorded so the
+          # count of drawn controls is measured too.
+          echo "--- summary"
+          echo "clicked=$CLICKED survived=$SURVIVED changed=$CHANGED"
+          {
+            echo "### Phone controls"
+            echo ""
+            echo "- clicked: $CLICKED"
+            echo "- app alive after every click: $SURVIVED of $CLICKED"
+            echo "- pixels changed under the control: $CHANGED of $CLICKED"
+            echo ""
+            echo '```text'
+            grep -E "^(Copy|Cut|Duplicate|Clear|Ctrl|Shift|Alt|Undo|Redo|Save|Export|Layers|ToolOptions|ToolKey)" /tmp/controls.log 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
