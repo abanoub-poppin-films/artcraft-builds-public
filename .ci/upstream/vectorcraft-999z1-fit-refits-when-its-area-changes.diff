@@ -1,0 +1,17 @@
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -169,8 +169,12 @@
+     // A measuring run applies no view request: the view, its request and its fit wait for the pass
+     // that shows the canvas.
+     let measuring = craft::ui::runtime::measure::active(ui.ctx());
+-    // Presentation Mode shows the active artboard on the whole screen: it fits again when the screen changes.
+-    let refits = |v: &crate::state::View| !v.fitted || (presenting && v.rect != area);
++    // A view that is still where its fit left it fits again whenever its area changes size: a fit made
++    // before the shell laid the canvas out would otherwise stay at that first, tiny rect's zoom, which
++    // is what drew a page as a thumbnail in a short window. A view the reader has zoomed or scrolled
++    // is no longer fitted, so it keeps its place.
++    let _ = presenting;
++    let refits = |v: &crate::state::View| !v.fitted || v.rect != area;
+     // The view command this pass runs, made for the display the window is on (Display Print Size at 100% Zoom).
+     let command = doc_windows::view(app, win)
+         .filter(|_| !measuring)
