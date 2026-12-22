@@ -92,7 +92,9 @@ jobs:
           # The bands sit at the bottom of the app's own window: without a window manager the window
           # is not necessarily the full 2400 px, so both rows are computed from its height.
           STRIP_Y=$(python3 -c "print(int(round($WIN_H - 152*2.2 + 56*2.2/2)))")
-          DOCK_Y=$(python3 -c "print(int(round($WIN_H - 96*2.2/2)))")
+          # The dock band is 96 dp tall but its key is only the top 48 dp; the caption sits below it.
+          # The old line used the band's centre, which is 52 px under the key, in the caption.
+          DOCK_Y=$(python3 -c "print(int(round($WIN_H - 96*2.2 + 48*2.2/2)))")
 
           shot() { import -display :99 -window root "png24:$OUT/$1.png" 2>/dev/null; }
           sample() { import -display :99 -window root -crop 120x120+$(( $1 - 60 ))+$(( $2 - 60 )) +repage "png24:$OUT/$3.png" 2>/dev/null; sha1sum "$OUT/$3.png" 2>/dev/null | cut -d' ' -f1; }
