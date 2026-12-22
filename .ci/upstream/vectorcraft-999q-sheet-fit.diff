@@ -1,0 +1,29 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -403,4 +403,2 @@
+-                        let r = app.run("window.panel.dock", json!({ "panel": "layers", "side": "End" }));
+-                        eprintln!("phone dock Layers: {r:?}");
+                         open_sheet("layers");
+                     }
+@@ -415,4 +414,2 @@
+-                        let r = app.run("window.panel.dock", json!({ "panel": "tools", "side": "End" }));
+-                        eprintln!("phone dock ToolKey: {r:?}");
+                         open_sheet(crate::toolbar::TOOLS);
+                     }
+@@ -452,3 +450,5 @@
+             if commands.clicked() {
+-                MENU_OPEN.store(true, Ordering::Relaxed);
++                // Pressing Commands again closes the menu it opened: a menu left open over the canvas
++                // has to be dismissed by a control that is on the screen.
++                MENU_OPEN.store(!MENU_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
+             }
+@@ -560,3 +563,8 @@
+ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+     use std::sync::atomic::Ordering;
+     let mut window_open = true;
++    // Escape closes it too, so a stray key does not leave the menu sitting over the canvas.
++    if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
++        MENU_OPEN.store(false, Ordering::Relaxed);
++        return;
++    }
