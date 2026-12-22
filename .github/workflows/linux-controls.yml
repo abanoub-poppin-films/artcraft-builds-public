@@ -219,7 +219,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p docs/controls
-          for f in Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
+          for f in baseline Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
             if [ -f "/tmp/controls/$f.png" ]; then cp "/tmp/controls/$f.png" "docs/controls/$f.png"; fi
           done
           git config user.name "github-actions[bot]"
