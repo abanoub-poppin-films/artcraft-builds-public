@@ -1,0 +1,263 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -59,16 +59,65 @@
+ /// 248 dp of fixed bands, 30 dp of canvas left).
+ pub const MIN_CANVAS: f32 = 220.0;
+ 
+-/// How much of its design height the bands keep: 1.0 when the window can carry the title band, the
+-/// strip, the dock and a usable canvas, and less when it cannot. The same factor drives the title
+-/// band and the action band, so the three bands shrink together and the canvas keeps the floor.
+-pub fn band_scale(ctx: &egui::Context) -> f32 {
++/// The least the title band may take: the file row, which holds the 48 dp home key. Below this the key
++/// does not fit, so this is where the band stops giving way and the control bar row is what goes.
++pub const TITLE_FLOOR: f32 = FILE_ROW;
++/// The least the action band may take: the strip's 48 dp wells over the dock's 48 dp keys. The dock's band
++/// draws its keys inside a 4 dp band gap and an 8 dp inset (`key = KEY.min(dock_h - 8.0)`), so a 48 dp key
++/// needs 60 dp of dock band; with the strip's 48 that is 108. Below this the band cannot hold its own keys.
++pub const ACTION_FLOOR: f32 = KEY + 4.0 + 8.0 + KEY;
++/// A window shorter than its bands, its floors and this much canvas drops the control bar row.
++pub const MIN_CANVAS_SLIVER: f32 = 120.0;
++/// A window under this height has no status bar on the screen (his own frame: full screen, no status bar),
++/// so the status inset it reserves is reclaimed for the canvas.
++pub const STATUS_RECLAIMED_BELOW: f32 = 400.0;
++
++/// The phone shell's bands for the window: the title band, the action band, and whether the status inset
++/// was reclaimed. A window that can carry the design heights and a usable canvas keeps them; a shorter one
++/// gives the bands way down to what their own contents need ([`TITLE_FLOOR`], [`ACTION_FLOOR`]) and gives
++/// the rest to the canvas. The floors are not a chosen number: a band under its floor cannot hold its keys.
++#[derive(Clone, Copy, Debug)]
++pub struct Bands {
++    pub title: f32,
++    pub actions: f32,
++    pub status_reclaimed: bool,
++}
++
++impl Bands {
++    /// The share of the title band's design height it keeps, which its two rows are drawn at.
++    pub fn k_title(self) -> f32 {
++        self.title / TITLE_BAND
++    }
++
++    /// The share of the action band's design height it keeps, which the strip and the dock are drawn at.
++    pub fn k_actions(self) -> f32 {
++        self.actions / ACTION_BAND
++    }
++}
++
++/// The bands the window can carry (see [`Bands`]).
++pub fn band_heights(ctx: &egui::Context) -> Bands {
+     let height = ctx.content_rect().height();
+-    let need = STATUS + TITLE_BAND + ACTION_BAND + MIN_CANVAS;
+-    if height <= 0.0 || height >= need {
+-        return 1.0;
++    if height <= 0.0 {
++        return Bands { title: TITLE_BAND, actions: ACTION_BAND, status_reclaimed: false };
++    }
++    let status_reclaimed = height < STATUS_RECLAIMED_BELOW;
++    let room = height - if status_reclaimed { 0.0 } else { STATUS };
++    let need = TITLE_BAND + ACTION_BAND + MIN_CANVAS;
++    if room >= need {
++        return Bands { title: TITLE_BAND, actions: ACTION_BAND, status_reclaimed };
++    }
++    // Give way in proportion, then hold each band at what its own contents need.
++    let k = ((room - MIN_CANVAS) / (TITLE_BAND + ACTION_BAND)).clamp(0.0, 1.0);
++    let mut title = (TITLE_BAND * k).max(TITLE_FLOOR).min(TITLE_BAND);
++    let mut actions = (ACTION_BAND * k).max(ACTION_FLOOR).min(ACTION_BAND);
++    // A window too short for both floors and a sliver of canvas drops the control bar row: the title band
++    // keeps the file row alone, which is its floor already, so the canvas takes what the action band leaves.
++    if room - title - actions < MIN_CANVAS_SLIVER {
++        title = TITLE_FLOOR;
++        actions = (room - title - MIN_CANVAS_SLIVER).clamp(ACTION_FLOOR.min(44.0), ACTION_BAND);
+     }
+-    ((height - STATUS - MIN_CANVAS) / (TITLE_BAND + ACTION_BAND)).clamp(0.35, 1.0)
++    Bands { title, actions, status_reclaimed }
+ }
+ 
+ /// The swatch inside a strip cell; both wells are the same box, 48 x 22.
+@@ -154,18 +203,6 @@
+     }
+ 
+     let width = ui.available_width();
+-    // What the shell actually gives these two slots, printed once: the design column needs 96 dp here
+-    // (48 file row + 48 control bar) and 152 dp at the bottom (56 strip + 96 dock), and a capture can
+-    // only be measured against the numbers the app itself reports.
+-    static REPORTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+-    if !REPORTED.swap(true, Ordering::Relaxed) {
+-        eprintln!(
+-            "phone shell slots: title={:.1}dp wide={:.1}dp scale={:.2}",
+-            ui.max_rect().height(),
+-            ui.max_rect().width(),
+-            ui.ctx().pixels_per_point(),
+-        );
+-    }
+     // A phone title is the document's name, not "name — VectorCraft": at 337 dp the app's suffix is
+     // what pushed the name under the Commands face and clipped it.
+     let title = {
+@@ -173,12 +210,17 @@
+         full.split(" \u{2014} ").next().unwrap_or(&full).to_owned()
+     };
+     let count = app.session.documents().len();
+-    // A short window gives the bands less so the canvas keeps its floor (see `band_scale`).
+-    let k = band_scale(ui.ctx());
++    // A short window gives the bands less so the canvas keeps its floor (see `band_heights`). A title
++    // band that cannot carry both rows drops the control bar and gives the file row the whole band: a
++    // half-height file row would cut the 48 dp home key, which is the row's own content.
++    let bands = band_heights(ui.ctx());
++    let k = bands.k_title();
++    let one_row = bands.title < TITLE_BAND - 0.5;
++    let file_row = if one_row { bands.title } else { FILE_ROW * k };
+ 
+     // The file row: the home key at the reading start, the document's name beside it, Commands at
+     // the other end.
+-    band(ui, width, FILE_ROW * k, CHROME, |ui| {
++    band(ui, width, file_row, CHROME, |ui| {
+         ui.add_space(INSET);
+         let (home_rect, home) = ui.allocate_exact_size(egui::vec2(KEY, KEY), Sense::click());
+         ui.painter().rect_filled(home_rect, egui::CornerRadius::same(8), TILE);
+@@ -214,21 +256,24 @@
+     });
+ 
+     // The control bar: the document line at the reading start, the count and the chevron at the end.
+-    band(ui, width, CONTROL_BAR * k, CHROME, |ui| {
+-        ui.add_space(INSET);
+-        ui.add(egui::Label::new(
+-            egui::RichText::new("Fit \u{00B7} CMYK \u{00B7} Preview").size(13.0).color(TEXT_SECONDARY),
+-        ));
+-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
++    // It is the row that gives way in a short window.
++    if !one_row {
++        band(ui, width, CONTROL_BAR * k, CHROME, |ui| {
+             ui.add_space(INSET);
+-            let (chev_rect, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), Sense::hover());
+-            paint_mark(ui, chev_rect.center(), "chevR", TEXT_SECONDARY, 18.0);
+-            ui.add_space(12.0);
+             ui.add(egui::Label::new(
+-                egui::RichText::new(format!("{count} documents")).size(13.0).color(TEXT_MUTED),
++                egui::RichText::new("Fit \u{00B7} CMYK \u{00B7} Preview").size(13.0).color(TEXT_SECONDARY),
+             ));
++            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
++                ui.add_space(INSET);
++                let (chev_rect, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), Sense::hover());
++                paint_mark(ui, chev_rect.center(), "chevR", TEXT_SECONDARY, 18.0);
++                ui.add_space(12.0);
++                ui.add(egui::Label::new(
++                    egui::RichText::new(format!("{count} documents")).size(13.0).color(TEXT_MUTED),
++                ));
++            });
+         });
+-    });
++    }
+ 
+     if MENU_OPEN.load(Ordering::Relaxed) {
+         menu_window(ui.ctx(), app);
+@@ -241,30 +286,26 @@
+     use std::sync::atomic::Ordering;
+ 
+     let width = if cx.rect.width() > 0.0 { cx.rect.width() } else { ui.max_rect().width() };
+-    static REPORTED_ACTIONS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+-    if !REPORTED_ACTIONS.swap(true, Ordering::Relaxed) {
+-        eprintln!(
+-            "phone shell slots: actions={:.1}dp wide={:.1}dp need={:.1}dp",
+-            ui.max_rect().height(),
+-            ui.max_rect().width(),
+-            STRIP + DOCK,
+-        );
+-    }
+ 
+-    // A short window gives the bands less so the canvas keeps its floor (see `band_scale`).
+-    let k = band_scale(ui.ctx());
++    // A short window gives the bands less so the canvas keeps its floor (see `band_heights`). The strip
++    // keeps its 48 dp wells and the dock its 48 dp keys: the band gives way in the caption and the
++    // gesture area, never in a key.
++    let bands = band_heights(ui.ctx());
++    let k = bands.k_actions();
++    let strip_h = (STRIP * k).max(KEY).min(STRIP);
++    let dock_h = (bands.actions - strip_h).clamp(KEY.min(44.0), DOCK);
+     // The strip: nine cells across the window inside the 13.5 inset. The two wells are 48 x 48
+     // boxes inside their cell, the checklist's touch face; the four actions run their command; the three modifiers latch.
+     // Nine cells share the window's width, whatever it is: at his 308 dp the frame's 51.6 dp cells
+     // ran Clear 35 dp off the right edge. The cell is the width left inside the insets, divided nine.
+     let strip_cell = ((width - 2.0 * INSET) / STRIP_LABELS.len() as f32).max(24.0);
+-    let strip_rect = band(ui, width, STRIP * k, RAISED, |ui| {
++    let strip_rect = band(ui, width, strip_h, RAISED, |ui| {
+         // The cells are allocated edge to edge: egui's default item spacing would widen nine
+         // cells past the frame and push the last one, Alt, off the right side.
+         ui.spacing_mut().item_spacing.x = 0.0;
+         ui.add_space(INSET);
+         for (index, label) in STRIP_LABELS.iter().enumerate() {
+-            let (rect, response) = ui.allocate_exact_size(egui::vec2(strip_cell, STRIP - 8.0), Sense::click());
++            let (rect, response) = ui.allocate_exact_size(egui::vec2(strip_cell, strip_h - 8.0), Sense::click());
+             match index {
+                 // The two wells: 48 x 22 with the 1.5 border inside the box, the empty stroke well
+                 // carrying the 1.6 slash. Neither is filled: the app's fill and stroke are not wired
+@@ -361,7 +402,6 @@
+     // three carry the frame's captions; the third of those is the live tool key, which the frames
+     // paint on the accent.
+     let dock_top = ui.cursor().top();
+-    let dock_h = DOCK * k;
+     let _dock_rect = band(ui, width, dock_h - 4.0, RAISED, |ui| {
+         ui.spacing_mut().item_spacing.x = 0.0;
+         ui.add_space(INSET);
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1007,15 +1007,22 @@
+                 #[cfg(any(target_os = "android", feature = "phone-shell"))]
+                 if phone {
+                     let body = ui.available_rect_before_wrap();
+-                    let frame_bottom = ui.ctx().content_rect().bottom();
++                    let frame = ui.ctx().content_rect();
++                    let frame_bottom = frame.bottom();
+                     let slot_top = body.bottom();
+-                    let extra = (phone_shell::ACTION_BAND - (frame_bottom - slot_top)).max(0.0);
++                    // The bands the window can carry, and whether the status inset is reclaimed: a window
++                    // too short for the design heights gives way to what each band's own keys need.
++                    let bands = phone_shell::band_heights(ui.ctx());
++                    let extra = (bands.actions - (frame_bottom - slot_top)).max(0.0);
+                     // The title band is 96 dp (48 file row over 48 control bar), and the shell's title
+                     // slot is 32: it is hidden for a phone, and the band is drawn here like the bottom
+                     // one, with the canvas shortened below it.
++                    // The title band starts at the window's own top: the shell reserves a status area a
++                    // phone running full screen does not draw, and in a short window that inset is the canvas's.
++                    let top = if bands.status_reclaimed { frame.top() } else { body.top() };
+                     let title_band = egui::Rect::from_min_max(
+-                        body.min,
+-                        egui::pos2(body.right(), body.top() + phone_shell::TITLE_BAND),
++                        egui::pos2(body.left(), top),
++                        egui::pos2(body.right(), top + bands.title),
+                     );
+                     let canvas = egui::Rect::from_min_max(
+                         egui::pos2(body.left(), title_band.bottom()),
+@@ -1034,7 +1041,7 @@
+                     title_ui.spacing_mut().item_spacing.y = 0.0;
+                     phone_shell::title_bar(&mut title_ui, cx, app);
+                     let band = egui::Rect::from_min_max(
+-                        egui::pos2(body.left(), frame_bottom - phone_shell::ACTION_BAND),
++                        egui::pos2(body.left(), frame_bottom - bands.actions),
+                         egui::pos2(body.right(), frame_bottom),
+                     );
+                     let mut band_ui = ui.new_child(
+@@ -1043,6 +1050,24 @@
+                             .layout(egui::Layout::top_down(egui::Align::Min)),
+                     );
+                     phone_shell::action_bar(&mut band_ui, cx, app);
++                    {
++                        // One line with the whole layout, so a single frame proves it: the shares the rows are
++                        // drawn at, both slot heights, the canvas rect the fit is given, and whether the status
++                        // inset was reclaimed. Printed when the window's size changes.
++                        use std::sync::atomic::{AtomicU64, Ordering};
++                        static LAST: AtomicU64 = AtomicU64::new(u64::MAX);
++                        let key = ((canvas.width() * 16.0) as u64) << 32 | ((canvas.height() * 16.0) as u64);
++                        if LAST.swap(key, Ordering::Relaxed) != key {
++                            eprintln!(
++                                "phone shell bands: window={:.1}x{:.1}dp status={} k_title={:.3} k_actions={:.3} title={:.1}dp actions={:.1}dp canvas=[{:.1} {:.1}]-[{:.1} {:.1}] {:.1}x{:.1}dp",
++                                frame.width(), frame.height(),
++                                if bands.status_reclaimed { "reclaimed" } else { "kept" },
++                                bands.k_title(), bands.k_actions(), bands.title, bands.actions,
++                                canvas.left(), canvas.top(), canvas.right(), canvas.bottom(),
++                                canvas.width(), canvas.height(),
++                            );
++                        }
++                    }
+                 }
+                 #[cfg(not(any(target_os = "android", feature = "phone-shell")))]
+                 panel_docking::show(app, ui, cx.shell().as_ref());
