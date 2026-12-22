@@ -232,7 +232,7 @@ jobs:
             W=$(echo "$spec" | cut -d: -f3)
             H=$(echo "$spec" | cut -d: -f4)
             TAG=$(echo "$spec" | cut -d: -f5)
-            export DISPLAY=$D
+            export DISPLAY=":$D"
             export WINIT_X11_SCALE_FACTOR=3.2
             export LIBGL_ALWAYS_SOFTWARE=1
             export GALLIUM_DRIVER=llvmpipe
@@ -243,19 +243,19 @@ jobs:
             cd "$ROOT/source/vectorcraft"
             "$BIN" /tmp/doc.svg > /tmp/vc-$TAG.log 2>&1 &
             sleep 25
-            WID=$(DISPLAY=$D xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+            WID=$(DISPLAY=":$D" xdotool search --name "VectorCraft" 2>/dev/null | head -1)
             if [ -z "${WID:-}" ]; then
               echo "no window on $D, retrying once" >> /tmp/vc-$TAG.log
               pkill -f vectorcraft-linux-x86_64
               sleep 3
               "$BIN" /tmp/doc.svg >> /tmp/vc-$TAG.log 2>&1 &
               sleep 25
-              WID=$(DISPLAY=$D xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+              WID=$(DISPLAY=":$D" xdotool search --name "VectorCraft" 2>/dev/null | head -1)
             fi
-            DISPLAY=$D xdotool windowsize "$WID" "$W" "$H" 2>/dev/null
+            DISPLAY=":$D" xdotool windowsize "$WID" "$W" "$H" 2>/dev/null
             sleep 8
-            DISPLAY=$D import -window root "png24:$OUT/window-$TAG.png"
-            DISPLAY=$D xwininfo -id "$WID" > /tmp/w-$TAG.log 2>&1
+            DISPLAY=":$D" import -window root "png24:$OUT/window-$TAG.png"
+            DISPLAY=":$D" xwininfo -id "$WID" > /tmp/w-$TAG.log 2>&1
             pkill -f vectorcraft-linux-x86_64
             sleep 3
             {
