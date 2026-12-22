@@ -214,7 +214,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: His window and the design window, document open
+      - name: His window, document open
         if: always()
         run: |
           set +e
@@ -223,13 +223,17 @@ jobs:
           OUT=/tmp/controls
           pkill -f vectorcraft-linux-x86_64
           sleep 2
-          for spec in 3.5:1080:700:308dp 2.2:1080:2400:900dp; do
-            F=$(echo "$spec" | cut -d: -f1)
-            W=$(echo "$spec" | cut -d: -f2)
-            H=$(echo "$spec" | cut -d: -f3)
-            TAG=$(echo "$spec" | cut -d: -f4)
-            export DISPLAY=:99
-            export WINIT_X11_SCALE_FACTOR=$F
+          # His phone measures about 3.2: 2400x1080 at that density is 750x337 dp, which is the
+          # window the dock, the strip and the canvas have to fit inside.
+          Xvfb :98 -screen 0 2400x1080x24 +extension GLX +render -noreset > /tmp/xvfb98.log 2>&1 &
+          sleep 6
+          for spec in :99:1080:2400:portrait-337x750 :98:2400:1080:his-750x337; do
+            D=$(echo "$spec" | cut -d: -f2)
+            W=$(echo "$spec" | cut -d: -f3)
+            H=$(echo "$spec" | cut -d: -f4)
+            TAG=$(echo "$spec" | cut -d: -f5)
+            export DISPLAY=$D
+            export WINIT_X11_SCALE_FACTOR=3.2
             export LIBGL_ALWAYS_SOFTWARE=1
             export GALLIUM_DRIVER=llvmpipe
             export WINIT_UNIX_BACKEND=x11
@@ -238,17 +242,25 @@ jobs:
             export VECTORCRAFT_PHONE_SHELL=1
             cd "$ROOT/source/vectorcraft"
             "$BIN" /tmp/doc.svg > /tmp/vc-$TAG.log 2>&1 &
-            sleep 22
-            WID=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
-            xdotool windowsize "$WID" "$W" "$H"
+            sleep 25
+            WID=$(DISPLAY=$D xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+            if [ -z "${WID:-}" ]; then
+              echo "no window on $D, retrying once" >> /tmp/vc-$TAG.log
+              pkill -f vectorcraft-linux-x86_64
+              sleep 3
+              "$BIN" /tmp/doc.svg >> /tmp/vc-$TAG.log 2>&1 &
+              sleep 25
+              WID=$(DISPLAY=$D xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+            fi
+            DISPLAY=$D xdotool windowsize "$WID" "$W" "$H" 2>/dev/null
             sleep 8
-            import -window root "png24:$OUT/window-$TAG.png"
-            xwininfo -id "$WID" > /tmp/w-$TAG.log 2>&1
+            DISPLAY=$D import -window root "png24:$OUT/window-$TAG.png"
+            DISPLAY=$D xwininfo -id "$WID" > /tmp/w-$TAG.log 2>&1
             pkill -f vectorcraft-linux-x86_64
             sleep 3
             {
               echo ""
-              echo "### Window $TAG (scale $F, ${W}x${H} px)"
+              echo "### Window $TAG (display $D, scale 3.2, ${W}x${H} px)"
               echo '```text'
               grep -E "Width|Height" /tmp/w-$TAG.log | head -4
               grep -a "phone shell slots\|phone layout installed" /tmp/vc-$TAG.log | head -4
@@ -262,7 +274,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p docs/controls
-          for f in baseline window-308dp window-900dp Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
+          for f in baseline window-portrait-337x750 window-his-750x337 Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
             if [ -f "/tmp/controls/$f.png" ]; then cp "/tmp/controls/$f.png" "docs/controls/$f.png"; fi
           done
           git config user.name "github-actions[bot]"
