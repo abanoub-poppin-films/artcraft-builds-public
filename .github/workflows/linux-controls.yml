@@ -72,7 +72,12 @@ jobs:
           unset WAYLAND_DISPLAY
           export VECTORCRAFT_PHONE_SHELL=1
           cd source/vectorcraft
-          "$BIN" > /tmp/vc.log 2>&1 &
+          # A document, so Layers lists something and the copy/undo family has work to do: the app
+          # takes a file on its command line.
+          cat > /tmp/doc.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect x="40" y="40" width="200" height="120" fill="#1B77D7"/><circle cx="300" cy="300" r="60" fill="#F4F9FD"/></svg>
+          SVG
+          "$BIN" /tmp/doc.svg > /tmp/vc.log 2>&1 &
           APP=$!
           sleep 25
           # The runner starts bash with -e; a probe that finds nothing must not end the run before
