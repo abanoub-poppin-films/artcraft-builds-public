@@ -82,6 +82,13 @@ jobs:
           echo "--- app log tail"
           tail -20 /tmp/vc.log || true
 
+          shot() { # shot <name> - the whole screen
+            import -display :99 -window root "png24:$OUT/$1.png" 2>/dev/null
+            stat -c %s "$OUT/$1.png" 2>/dev/null || echo 0
+          }
+          diffpx() { # diffpx <a> <b> - how many pixels differ
+            compare -metric AE "$OUT/$1.png" "$OUT/$2.png" null: 2>&1 | tr -d '\n' || true
+          }
           sample() { # sample <x> <y> <name>
             import -display :99 -window root -crop 120x120+$(( $1 - 60 ))+$(( $2 - 60 )) +repage "png24:$OUT/$3.png" 2>/dev/null
             sha1sum "$OUT/$3.png" | cut -d' ' -f1
@@ -95,6 +102,9 @@ jobs:
           STRIP_Y=2127
           DOCK_Y=2294
           exec > >(tee /tmp/controls.log) 2>&1
+          echo "window tree:"; cat /tmp/window.log | head -12
+          SHOT0=$(shot baseline)
+          echo "baseline frame bytes: $SHOT0"
           printf '%-14s %-6s %-8s %-8s\n' control alive changed note
           CLICKED=0
           SURVIVED=0
@@ -116,15 +126,20 @@ jobs:
               Y=$DOCK_Y
             fi
             BEFORE=$(sample "$X" "$Y" "$NAME-before")
-            xdotool mousemove "$X" "$Y" click 1
+            xdotool mousemove "$X" "$Y"
+            sleep 0.2
+            WHERE=$(xdotool getmouselocation --shell | tr '\n' ' ')
+            xdotool click 1
             sleep 1
             AFTER=$(sample "$X" "$Y" "$NAME-after")
+            shot "$NAME-full" >/dev/null
+            DP=$(diffpx baseline "$NAME-full")
             A=$(alive)
             CLICKED=$((CLICKED+1))
             [ "$A" = yes ] && SURVIVED=$((SURVIVED+1))
             if [ "$BEFORE" != "$AFTER" ]; then C=yes; CHANGED=$((CHANGED+1)); else C=no; fi
             NOTE=$(tail -3 /tmp/vc.log | tr '\n' ' ' | cut -c1-60)
-            printf '%-14s %-6s %-8s %s\n' "$NAME" "$A" "$C" "$NOTE"
+            printf '%-14s %-6s %-8s frame-diff=%-8s %s\n' "$NAME" "$A" "$C" "$DP" "$WHERE"
             echo "clicked $NAME at ($X,$Y)"
           done
 
