@@ -1,5 +1,5 @@
 diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
-index 3bbe6f2..52c16a2 100644
+index 3bbe6f2..e38d644 100644
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
 @@ -476,11 +476,45 @@ fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
@@ -30,7 +30,7 @@ index 3bbe6f2..52c16a2 100644
 +    egui::ScrollArea::vertical().show(ui, |ui| {
 +        ui.horizontal_wrapped(|ui| {
 +            ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
-+            for tool in vectorcraft_tools::all_tools() {
++            for tool in vectorcraft_tools::catalog::all_tools() {
 +                let selected = tool.id == current;
 +                let label = tool.label.trim_end_matches(" Tool");
 +                let text = egui::RichText::new(label)
