@@ -1,0 +1,54 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 3bbe6f2..52c16a2 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -476,11 +476,45 @@ fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
+             egui::vec2(width, height),
+         ))
+         .show(ctx, |ui| {
+-            egui::ScrollArea::vertical().show(ui, |ui| {
+-                let panel = panel.to_owned();
+-                crate::dock::panel_body(app, ui, &panel);
+-            });
++            if panel == crate::toolbar::TOOLS {
++                tool_picker(app, ui);
++            } else {
++                egui::ScrollArea::vertical().show(ui, |ui| {
++                    let panel = panel.to_owned();
++                    crate::dock::panel_body(app, ui, &panel);
++                });
++            }
++        });
++}
++
++/// The tool picker the tool key's sheet holds. The app has a tool catalogue but no picker panel:
++/// `panels.rs` answers an unimplemented panel with the roadmap note, so the sheet draws the catalogue
++/// itself, one button per tool, and picking one selects it and closes the sheet.
++fn tool_picker(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
++    let current = app.session.tool_id().to_string();
++    let mut chosen: Option<&'static str> = None;
++    egui::ScrollArea::vertical().show(ui, |ui| {
++        ui.horizontal_wrapped(|ui| {
++            ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
++            for tool in vectorcraft_tools::all_tools() {
++                let selected = tool.id == current;
++                let label = tool.label.trim_end_matches(" Tool");
++                let text = egui::RichText::new(label)
++                    .size(12.0)
++                    .color(if selected { ACCENT_TEXT } else { TEXT_PRIMARY });
++                let button = egui::Button::new(text)
++                    .min_size(egui::vec2(104.0, 44.0))
++                    .fill(if selected { TILE } else { RAISED });
++                if ui.add(button).clicked() {
++                    chosen = Some(tool.id);
++                }
++            }
+         });
++    });
++    if let Some(id) = chosen {
++        let _ = app.run("tool.select", json!({ "tool": id }));
++        close_sheet();
++    }
+ }
+ 
+ /// Flip one latched modifier.
