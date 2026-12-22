@@ -1,0 +1,13 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1029,7 +1029,10 @@
+                             .layout(egui::Layout::top_down(egui::Align::Min)),
+                     );
++                    // The two rows of the band sit flush: egui's item spacing between them was 4 dp, so the
++                    // band drew 100 dp into a 96 dp slot and its second row covered the canvas's top 9 px.
++                    title_ui.spacing_mut().item_spacing.y = 0.0;
+                     phone_shell::title_bar(&mut title_ui, cx, app);
+                     let band = egui::Rect::from_min_max(
+                         egui::pos2(body.left(), frame_bottom - phone_shell::ACTION_BAND),
+                         egui::pos2(body.right(), frame_bottom),
