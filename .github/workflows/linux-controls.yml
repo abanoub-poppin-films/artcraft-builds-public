@@ -61,6 +61,11 @@ jobs:
           APP=$!
           sleep 25
           xwininfo -root -tree -display :99 | tee /tmp/window.log
+          echo "--- app alive at start: $(kill -0 "$APP" 2>/dev/null && echo yes || echo no)"
+          echo "--- app log head"
+          head -40 /tmp/vc.log || true
+          echo "--- app log tail"
+          tail -20 /tmp/vc.log || true
 
           sample() { # sample <x> <y> <name>
             import -display :99 -window root -crop 120x120+$(( $1 - 60 ))+$(( $2 - 60 )) +repage "png24:$OUT/$3.png" 2>/dev/null
