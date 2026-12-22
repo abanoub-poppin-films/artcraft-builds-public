@@ -159,6 +159,11 @@ jobs:
             sleep 1.2
             AFTER=$(sample "$X" "$Y" "$NAME-after")
             AFTERFULL=$(full "$NAME-afterfull")
+            # A dialog the previous control opened stays up and swallows the next presses: Export's
+            # dialog covered the whole dock, so every control after it was clicking the dialog, not
+            # the key. Escape between controls puts the app back to its resting state.
+            if [ -n "${WID:-}" ]; then xdotool key --window "$WID" Escape 2>/dev/null || true; else xdotool key Escape 2>/dev/null || true; fi
+            sleep 0.4
             A=$(kill -0 "$APP" 2>/dev/null && echo yes || echo no)
             CLICKED=$((CLICKED+1)); [ "$A" = yes ] && SURVIVED=$((SURVIVED+1))
             if [ "$BEFORE" != "$HOVER" ]; then H=yes; else H=no; fi
