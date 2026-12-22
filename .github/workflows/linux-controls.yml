@@ -99,8 +99,16 @@ jobs:
           # The strip: nine cells at 51.6 dp pitch from the 13.5 dp inset, centred in the strip band.
           # The dock: seven 66.3 dp slots from the same inset, centred in the dock band.
           # Both at scale 2.2 on a 1080x2400 frame.
-          STRIP_Y=2127
-          DOCK_Y=2294
+          # The bands sit at the bottom of the app's own window, not of the screen: without a window
+          # manager the window is not necessarily the full 2400 px tall, so the heights come from the
+          # window geometry that was just printed.
+          WIN_H=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^HEIGHT=//p')
+          WIN_W=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^WIDTH=//p')
+          SCALE=2.2
+          BAND=$(python3 -c "print(int(round(152*$SCALE)))")
+          STRIP_Y=$(python3 -c "print(int(round($WIN_H - 152*$SCALE + 56*$SCALE/2)))")
+          DOCK_Y=$(python3 -c "print(int(round($WIN_H - 96*$SCALE/2)))")
+          echo "window ${WIN_W}x${WIN_H}; strip_y=$STRIP_Y dock_y=$DOCK_Y"
           exec > >(tee /tmp/controls.log) 2>&1
           WID=$(xdotool search --name "VectorCraft" | head -1)
           echo "app window id: ${WID:-none}"
