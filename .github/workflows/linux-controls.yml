@@ -214,7 +214,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Density frames (395 and 440, document open)
+      - name: His window and the design window, document open
         if: always()
         run: |
           set +e
@@ -223,9 +223,11 @@ jobs:
           OUT=/tmp/controls
           pkill -f vectorcraft-linux-x86_64
           sleep 2
-          for spec in 2.5:395 2.75:440; do
-            F=${spec%%:*}
-            D=${spec##*:}
+          for spec in 3.5:1080:700:308dp 2.2:1080:2400:900dp; do
+            F=$(echo "$spec" | cut -d: -f1)
+            W=$(echo "$spec" | cut -d: -f2)
+            H=$(echo "$spec" | cut -d: -f3)
+            TAG=$(echo "$spec" | cut -d: -f4)
             export DISPLAY=:99
             export WINIT_X11_SCALE_FACTOR=$F
             export LIBGL_ALWAYS_SOFTWARE=1
@@ -235,21 +237,21 @@ jobs:
             unset WAYLAND_DISPLAY
             export VECTORCRAFT_PHONE_SHELL=1
             cd "$ROOT/source/vectorcraft"
-            "$BIN" /tmp/doc.svg > /tmp/vc$D.log 2>&1 &
+            "$BIN" /tmp/doc.svg > /tmp/vc-$TAG.log 2>&1 &
             sleep 22
-            W=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
-            xdotool windowsize "$W" 1080 2400
+            WID=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+            xdotool windowsize "$WID" "$W" "$H"
             sleep 8
-            import -window root "png24:$OUT/density-$D.png"
-            xwininfo -root -tree > /tmp/w$D.log 2>&1
+            import -window root "png24:$OUT/window-$TAG.png"
+            xwininfo -id "$WID" > /tmp/w-$TAG.log 2>&1
             pkill -f vectorcraft-linux-x86_64
             sleep 3
             {
               echo ""
-              echo "### Density $D (scale $F)"
+              echo "### Window $TAG (scale $F, ${W}x${H} px)"
               echo '```text'
-              head -6 /tmp/w$D.log
-              grep -a "phone shell slots\|phone layout installed" /tmp/vc$D.log | head -4
+              grep -E "Width|Height" /tmp/w-$TAG.log | head -4
+              grep -a "phone shell slots\|phone layout installed" /tmp/vc-$TAG.log | head -4
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           done
@@ -260,7 +262,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p docs/controls
-          for f in baseline density-395 density-440 Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
+          for f in baseline window-308dp window-900dp Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
             if [ -f "/tmp/controls/$f.png" ]; then cp "/tmp/controls/$f.png" "docs/controls/$f.png"; fi
           done
           git config user.name "github-actions[bot]"
