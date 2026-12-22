@@ -1,0 +1,71 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -166,7 +166,12 @@
+             ui.ctx().pixels_per_point(),
+         );
+     }
+-    let title = crate::chrome::window_title(app);
++    // A phone title is the document's name, not "name — VectorCraft": at 337 dp the app's suffix is
++    // what pushed the name under the Commands face and clipped it.
++    let title = {
++        let full = crate::chrome::window_title(app);
++        full.split(" \u{2014} ").next().unwrap_or(&full).to_owned()
++    };
+     let count = app.session.documents().len();
+     // A short window gives the bands less so the canvas keeps its floor (see `band_scale`).
+     let k = band_scale(ui.ctx());
+@@ -371,6 +376,17 @@
+         // Seven slots share the window's width: at his 308 dp the frame's fixed 66.3 dp slots put the
+         // last three keys past the right edge, where a tap lands on nothing.
+         let dock_slot = ((width - 2.0 * INSET) / DOCK_LABELS.len() as f32).max(28.0);
++        // The captions are a set: either every one of them fits its slot at 9 pt or more, or the dock
++        // drops the row. Overlapping neighbours ("Layers options Selection" run together) is worse
++        // than no captions, so the set goes as a whole.
++        let caption_room = dock_slot - 10.0;
++        let captions_fit = dock_h >= 72.0
++            && ["Layers", "Tool options", tool_label.as_str()].iter().all(|c| {
++                let g = ui.painter().layout_no_wrap((*c).to_owned(), FontId::proportional(9.0), TEXT_SECONDARY);
++                g.size().x <= caption_room || c.split_whitespace().last().is_some_and(|w| {
++                    ui.painter().layout_no_wrap(w.to_owned(), FontId::proportional(9.0), TEXT_SECONDARY).size().x <= caption_room
++                })
++            });
+         for (index, label) in DOCK_LABELS.iter().enumerate() {
+             // The key keeps its 48 dp when the band can carry it and shrinks with the band and the
+             // slot when the window is short or narrow, so the dock always holds seven keys.
+@@ -399,12 +415,12 @@
+                 22.0,
+             );
+             // A compressed dock has no room for a caption row: the keys stay, the words go.
+-            let caption = if dock_h >= 72.0 { caption } else { None };
++            let caption = if captions_fit { caption } else { None };
+             if let Some(caption) = caption {
+                 // A caption stays inside its own 66.3 dp slot, whole: the type steps down from 11 pt
+                 // to 9 pt before the caption gives up a word, and it never draws an ellipsis.
+                 let ink = if tool_key { ACCENT_TEXT } else { TEXT_SECONDARY };
+-                let room = dock_slot - 4.0;
++                let room = caption_room;
+                 let fits = |text: &str, size: f32| {
+                     let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::proportional(size), ink);
+                     (g.size().x <= room).then_some(g)
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -492,6 +492,19 @@
+ ) -> Body {
+     let live = kind == BodyKind::Live;
+     let presenting = app.ui.screen_mode == 3;
++    // One line per run, so a capture's log carries the canvas rect and the content the fit is measured
++    // against: the fit question cannot be settled from a frame alone.
++    {
++        static DIAG: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++        if !DIAG.swap(true, std::sync::atomic::Ordering::Relaxed) {
++            eprintln!(
++                "canvas diag: rect={:?} content={:?} ppp={:.2}",
++                space.view.rect,
++                app.content_bounds(),
++                ui.ctx().pixels_per_point(),
++            );
++        }
++    }
+     let background = space.background();
+     let mut out = Body {
+         context_at: artboards::show(app, ui, space, win, kind).map(|p| space.view.to_screen(p)),
