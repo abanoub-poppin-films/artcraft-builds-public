@@ -180,6 +180,16 @@ jobs:
             # What the app said in its own log right after the press: a command that ran and opened
             # nothing leaves a line here even when no pixel moved.
             LOGTAIL=$(tail -n +$((LOGLINES+1)) /tmp/vc.log 2>/dev/null | tr '\n' ' ' | cut -c1-200)
+            # A sheet covers the canvas, so the next press would land on its backdrop and only close
+            # it. A tap in the dock's caption row dismisses the sheet before the next control.
+            case "$NAME" in
+              Layers|ToolKey|ToolOptions)
+                if [ -n "${WID:-}" ]; then xdotool mousemove --window "$WID" $((WIN_W/2)) $((WIN_H-20)); else xdotool mousemove $((WIN_W/2)) $((WIN_H-20)); fi
+                sleep 0.3
+                xdotool click 1
+                sleep 0.5
+                ;;
+            esac
             printf '%-14s %-6s hover=%-4s click=%-4s full=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$F" "$WHERE"
             echo "  at ($X,$Y) log: $LOGTAIL" | tee -a "$LOG"
             printf '%-14s %-6s hover=%-4s click=%-4s full=%-4s %s\n' "$NAME" "$A" "$H" "$C" "$F" "$WHERE" >> "$LOG"
