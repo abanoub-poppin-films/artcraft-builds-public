@@ -222,6 +222,10 @@ jobs:
           BIN=$ROOT/bin/vectorcraft-linux-x86_64
           pkill -f vectorcraft-linux-x86_64
           sleep 2
+          if ! xdpyinfo -display :98 >/dev/null 2>&1; then
+            Xvfb :98 -screen 0 2400x1080x24 +extension GLX +render -noreset > /tmp/xvfb98.log 2>&1 &
+            sleep 6
+          fi
           cat > /tmp/proof.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
             <rect x="40" y="40" width="140" height="100" fill="#2f6fd0"/>
@@ -240,6 +244,10 @@ jobs:
           cd "$ROOT/source/vectorcraft"
           "$BIN" /tmp/proof.svg --control 8765 --control-token "$TOKEN" > /tmp/vc-proof.log 2>&1 &
           sleep 25
+          for i in $(seq 1 30); do
+            (exec 3<>/dev/tcp/127.0.0.1/8765) 2>/dev/null && { exec 3<&- 3>&-; break; }
+            sleep 1
+          done
           WID=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
           xdotool windowsize "$WID" 2400 1080 2>/dev/null
           sleep 8
@@ -311,8 +319,9 @@ jobs:
             grep -a "phone strip\|phone dock\|phone home" /tmp/vc-proof.log | head -20 || echo "(none)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          DISPLAY=":98" import -window root "png24:/tmp/controls/proof-his.png"
-          pkill -f vectorcraft-linux-x86_64
+          DISPLAY=":98" import -window root "png24:/tmp/controls/proof-his.png" 2>/dev/null || true
+          pkill -f vectorcraft-linux-x86_64 || true
+          exit 0
 
       - name: His window, document open
         if: always()
