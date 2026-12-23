@@ -1,0 +1,28 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 23899df..5970d9f 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -317,6 +317,23 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     // Nine cells share the window's width, whatever it is: at his 308 dp the frame's 51.6 dp cells
+     // ran Clear 35 dp off the right edge. The cell is the width left inside the insets, divided nine.
+     let strip_cell = ((width - 2.0 * INSET) / STRIP_LABELS.len() as f32).max(24.0);
++    {
++        // Where the band thinks it is, against where its keys answer: a key drawn 44 dp below the rect
++        // it responds to is a tap that lands on the canvas, and this line names which value is off.
++        use std::sync::atomic::{AtomicU32, Ordering as AtomicOrdering};
++        static LAST: AtomicU32 = AtomicU32::new(u32::MAX);
++        let cursor = ui.cursor().min;
++        let max = ui.max_rect();
++        let avail = ui.available_rect_before_wrap();
++        let key = ((max.top() * 4.0) as u32) << 16 | ((cursor.y * 4.0) as u32 & 0xFFFF);
++        if LAST.swap(key, AtomicOrdering::Relaxed) != key {
++            eprintln!(
++                "phone band ui: max_rect=[{:.1} {:.1}]-[{:.1} {:.1}] cursor=[{:.1} {:.1}] available=[{:.1} {:.1}]-[{:.1} {:.1}] strip_h={:.1} dock_h={:.1}",
++                max.left(), max.top(), max.right(), max.bottom(), cursor.x, cursor.y,
++                avail.left(), avail.top(), avail.right(), avail.bottom(), strip_h, dock_h,
++            );
++        }
++    }
+     let strip_rect = band(ui, width, strip_h, RAISED, |ui| {
+         // The cells are allocated edge to edge: egui's default item spacing would widen nine
+         // cells past the frame and push the last one, Alt, off the right side.
