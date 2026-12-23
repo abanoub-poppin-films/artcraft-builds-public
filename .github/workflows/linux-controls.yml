@@ -318,6 +318,18 @@ jobs:
             local label="$1"
             grep -a "label=$label " /tmp/vc-proof.log | tail -1 | sed -n 's/.*\(pointer=[^ ]*\).* inside=\([a-z]*\).*/pointer \1 inside=\2/p'
           }
+          # A real press-drag-release, not a control-channel pointer event: every earlier run drew
+          # the rectangle through the control channel and then pressed a key with xdotool, and the
+          # app never saw the press. If the synthetic pointer leaves the app's input state wedged,
+          # the only way to know is to draw with the same hand that presses.
+          drag() {
+            xdotool mousemove --sync $((WX + OFFX + $1)) $((WY + OFFY + $2)); sleep 0.5
+            xdotool mousedown 1; sleep 0.5
+            xdotool mousemove --sync $((WX + OFFX + $3)) $((WY + OFFY + $4)); sleep 0.5
+            xdotool mousemove --sync $((WX + OFFX + $3 + 4)) $((WY + OFFY + $4 + 4)); sleep 0.5
+            xdotool mouseup 1; sleep 4
+            echo "  after the drag, the app says: $(grep -a 'phone strip state: index=5' /tmp/vc-proof.log | tail -1 | cut -c1-150)" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
           count() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '[.result.layers[].children[]] | length'; }
           sel() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '.result.selection | length'; }
           ctl '{"id":1,"method":"app.open","params":{"path":"/tmp/proof.svg"}}' > /tmp/proof-open.json
@@ -325,8 +337,7 @@ jobs:
           echo "frame rate at his window: $(ctl '{"id":8,"method":"ui.inspect"}' | jq -c '.result.perf')" | tee -a "$GITHUB_STEP_SUMMARY"
           C0=$(count); S0=$(sel)
           ctl '{"id":2,"method":"ui.tool.select","params":{"tool":"rectangle"}}' > /tmp/proof-tool.json
-          ctl '{"id":3,"method":"ui.pointer","params":{"events":[{"kind":"down","x":400,"y":300},{"kind":"drag","x":900,"y":600},{"kind":"up","x":900,"y":600}]}}' > /tmp/proof-draw.json
-          sleep 2
+          drag 900 250 1600 520
           C1=$(count)
           tap $(keytap Undo)
           C2=$(count)
@@ -352,7 +363,7 @@ jobs:
             echo "| step | coordinate | before | after | verdict |"
             echo "|---|---|---|---|---|"
             echo "| open /tmp/proof.svg | - | - | objects $C0, selection $S0 | ${C0:+ok} |"
-            echo "| draw a rectangle (control channel) | 400,300 to 900,600 | $C0 | $C1 | $([ "${C1:-0}" -gt "${C0:-0}" ] && echo grew || echo NO CHANGE) |"
+            echo "| draw a rectangle (real drag) | 900,250 to 1600,520 px | $C0 | $C1 | $([ "${C1:-0}" -gt "${C0:-0}" ] && echo grew || echo NO CHANGE) |"
             echo "| real click Undo | $(keytap Undo) (ppp $PPP) $(after Undo) | $C1 | $C2 | $([ "${C2:-0}" -lt "${C1:-0}" ] && echo dropped || echo NO CHANGE) |"
             echo "| select all then real click Clear | $(keytap Clear) (ppp $PPP) $(after Clear) | $C2, selection $S1 | $C3, selection $S2 | $([ "${C3:-0}" -lt "${C2:-0}" ] && echo dropped || echo NO CHANGE) |"
             echo "| select all then real click Duplicate | $(keytap Duplicate) (ppp $PPP) | $C3 | $C4 | $([ "${C4:-0}" -gt "${C3:-0}" ] && echo grew || echo NO CHANGE) |"
