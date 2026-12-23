@@ -214,6 +214,106 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Prove the shell keys by count
+        if: always()
+        run: |
+          set +e
+          ROOT=$PWD
+          BIN=$ROOT/bin/vectorcraft-linux-x86_64
+          pkill -f vectorcraft-linux-x86_64
+          sleep 2
+          cat > /tmp/proof.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+            <rect x="40" y="40" width="140" height="100" fill="#2f6fd0"/>
+            <rect x="220" y="220" width="120" height="120" fill="#d08a2f"/>
+          </svg>
+          SVG
+          export DISPLAY=":98"
+          export WINIT_X11_SCALE_FACTOR=3.2
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export GALLIUM_DRIVER=llvmpipe
+          export WINIT_UNIX_BACKEND=x11
+          export EGL_PLATFORM=x11
+          unset WAYLAND_DISPLAY
+          export VECTORCRAFT_PHONE_SHELL=1
+          TOKEN=$(printf 'a%.0s' $(seq 64))
+          cd "$ROOT/source/vectorcraft"
+          "$BIN" /tmp/proof.svg --control 8765 --control-token "$TOKEN" > /tmp/vc-proof.log 2>&1 &
+          sleep 25
+          WID=$(xdotool search --name "VectorCraft" 2>/dev/null | head -1)
+          xdotool windowsize "$WID" 2400 1080 2>/dev/null
+          sleep 8
+          ctl() {
+            local req="$1"
+            exec 3<>/dev/tcp/127.0.0.1/8765 || { echo '{"ok":false,"error":"no port"}'; return 1; }
+            printf '{"id":"auth","method":"auth","params":{"token":"%s"}}\n' "$TOKEN" >&3
+            read -r auth <&3
+            printf '%s\n' "$req" >&3
+            read -r resp <&3
+            exec 3<&- 3>&-
+            printf '%s\n' "$resp"
+          }
+          tap() { xdotool mousemove --window "$WID" "$1" "$2"; sleep 0.3; xdotool click 1; sleep 1.2; }
+          count() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '[.result.layers[].children[]] | length'; }
+          sel() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '.result.selection | length'; }
+          ctl '{"id":1,"method":"app.open","params":{"path":"/tmp/proof.svg"}}' > /tmp/proof-open.json
+          sleep 2
+          C0=$(count); S0=$(sel)
+          ctl '{"id":2,"method":"ui.tool.select","params":{"tool":"rectangle"}}' > /tmp/proof-tool.json
+          ctl '{"id":3,"method":"ui.pointer","params":{"events":[{"kind":"down","x":400,"y":300},{"kind":"drag","x":900,"y":600},{"kind":"up","x":900,"y":600}]}}' > /tmp/proof-draw.json
+          sleep 2
+          C1=$(count)
+          tap 208 990
+          C2=$(count)
+          ctl '{"id":4,"method":"ui.key","params":{"key":"a","cmd":true}}' > /tmp/proof-sel.json
+          sleep 1
+          S1=$(sel)
+          tap 1457 810
+          C3=$(count); S2=$(sel)
+          ctl '{"id":5,"method":"ui.key","params":{"key":"a","cmd":true}}' > /dev/null
+          sleep 1
+          tap 1200 810
+          C4=$(count)
+          tap 1530 990
+          sleep 2
+          ctl '{"id":6,"method":"ui.inspect","params":{}}' > /tmp/proof-layers.json
+          tap 2192 990
+          sleep 2
+          ctl '{"id":7,"method":"ui.inspect","params":{}}' > /tmp/proof-toolkey.json
+          {
+            echo ""
+            echo "### Shell keys, proved by count (his window 2400x1080)"
+            echo ""
+            echo "| step | coordinate | before | after | verdict |"
+            echo "|---|---|---|---|---|"
+            echo "| open /tmp/proof.svg | - | - | objects $C0, selection $S0 | ${C0:+ok} |"
+            echo "| draw a rectangle (control channel) | 400,300 to 900,600 | $C0 | $C1 | $([ "${C1:-0}" -gt "${C0:-0}" ] && echo grew || echo NO CHANGE) |"
+            echo "| real click Undo | 208,990 | $C1 | $C2 | $([ "${C2:-0}" -lt "${C1:-0}" ] && echo dropped || echo NO CHANGE) |"
+            echo "| select all then real click Clear | 1457,810 | $C2, selection $S1 | $C3, selection $S2 | $([ "${C3:-0}" -lt "${C2:-0}" ] && echo dropped || echo NO CHANGE) |"
+            echo "| select all then real click Duplicate | 1200,810 | $C3 | $C4 | $([ "${C4:-0}" -gt "${C3:-0}" ] && echo grew || echo NO CHANGE) |"
+            echo ""
+            echo "Layers sheet (ui.inspect after the press):"
+            echo '```json'
+            head -c 700 /tmp/proof-layers.json; echo
+            echo '```'
+            echo "Tool key (ui.inspect after the press):"
+            echo '```json'
+            head -c 700 /tmp/proof-toolkey.json; echo
+            echo '```'
+            echo "control channel and draw:"
+            echo '```json'
+            head -c 300 /tmp/proof-open.json; echo
+            head -c 300 /tmp/proof-tool.json; echo
+            head -c 300 /tmp/proof-draw.json; echo
+            echo '```'
+            echo "app log, the wiring lines:"
+            echo '```text'
+            grep -a "phone strip\|phone dock\|phone home" /tmp/vc-proof.log | head -20 || echo "(none)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          DISPLAY=":98" import -window root "png24:/tmp/controls/proof-his.png"
+          pkill -f vectorcraft-linux-x86_64
+
       - name: His window, document open
         if: always()
         run: |
@@ -263,7 +363,7 @@ jobs:
               echo "### Window $TAG (display $D, scale 3.2, ${W}x${H} px)"
               echo '```text'
               grep -E "Width|Height" /tmp/w-$TAG.log | head -4
-              grep -a "phone shell slots\|phone shell bands\|canvas rect chain\|phone layout installed\|canvas diag\|canvas fit:\|canvas zoom:\|phone strip\|phone dock\|phone home\|fit pane\|refit:" /tmp/vc-$TAG.log | head -40
+              grep -a "phone shell slots\|phone shell bands\|canvas rect chain\|phone layout installed\|canvas diag\|canvas fit:\|canvas zoom:\|fit pane\|refit:" /tmp/vc-$TAG.log | head -24
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           done
