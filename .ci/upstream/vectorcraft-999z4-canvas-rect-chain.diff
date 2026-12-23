@@ -1,0 +1,26 @@
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -164,6 +164,23 @@
+ /// background got a press this pass, which asks for a pane's window to become the current one.
+ pub(crate) fn show_document(app: &mut VectorcraftApp, ui: &mut Ui, win: Win, kind: BodyKind) -> bool {
+     let area = ui.available_rect_before_wrap();
++    {
++        // The rect chain the document canvas gets, printed when it changes: the slot the shell gives the
++        // canvas, the rect the canvas widget is built in, and the rect the document is laid out in. Three
++        // bottoms for one region is what a page that does not fill its slot is measured from.
++        use std::sync::atomic::{AtomicU64, Ordering};
++        static LAST: AtomicU64 = AtomicU64::new(u64::MAX);
++        let key = ((area.width() * 16.0) as u64) << 32 | ((area.height() * 16.0) as u64);
++        if LAST.swap(key, Ordering::Relaxed) != key {
++            let max = ui.max_rect();
++            eprintln!(
++                "canvas rect chain: max=[{:.1} {:.1}]-[{:.1} {:.1}] {:.1}x{:.1} available=[{:.1} {:.1}]-[{:.1} {:.1}] {:.1}x{:.1} ppp={:.2}",
++                max.left(), max.top(), max.right(), max.bottom(), max.width(), max.height(),
++                area.left(), area.top(), area.right(), area.bottom(), area.width(), area.height(),
++                ui.ctx().pixels_per_point(),
++            );
++        }
++    }
+     let presenting = app.ui.screen_mode == 3;
+     let scaling = app.ui_scaling();
+     // A measuring run applies no view request: the view, its request and its fit wait for the pass
