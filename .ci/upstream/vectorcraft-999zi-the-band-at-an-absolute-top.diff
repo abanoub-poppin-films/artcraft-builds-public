@@ -1,0 +1,48 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index f79d28f..f8ec46d 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -173,6 +173,22 @@ fn band(ui: &mut Ui, width: f32, height: f32, fill: Color32, add: impl FnOnce(&m
+     rect
+ }
+ 
++/// One band placed at an absolute top: its fill and its children share this rect, whatever the ui's
++/// cursor says. The cursor of the child the shell hands this function sat 44 dp above the band, the
++/// height of the OS inset a short window reclaims, so every key answered where nothing was painted.
++fn band_at(ui: &mut Ui, width: f32, top: f32, height: f32, fill: Color32, add: impl FnOnce(&mut Ui)) -> Rect {
++    let rect = Rect::from_min_size(egui::pos2(ui.max_rect().left(), top), egui::vec2(width, height));
++    ui.painter().rect_filled(rect, 0.0, fill);
++    let mut child = ui.new_child(
++        egui::UiBuilder::new()
++            .max_rect(rect)
++            .layout(egui::Layout::left_to_right(egui::Align::Center)),
++    );
++    add(&mut child);
++    ui.advance_cursor_after_rect(rect);
++    rect
++}
++
+ /// One drawn mark, centred on `at`: the app's own SVG, resolved through `icons::tool_icon` for a
+ /// tool and named directly for a shell mark. The mark carries the ink it is painted in.
+ fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &'static str, ink: Color32, size: f32) {
+@@ -357,7 +373,8 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             );
+         }
+     }
+-    let strip_rect = band(ui, width, strip_h, RAISED, |ui| {
++    let band_top = ui.max_rect().min.y;
++    let strip_rect = band_at(ui, width, band_top, strip_h, RAISED, |ui| {
+         // The cells are allocated edge to edge: egui's default item spacing would widen nine
+         // cells past the frame and push the last one, Alt, off the right side.
+         ui.spacing_mut().item_spacing.x = 0.0;
+@@ -517,8 +534,8 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     // The dock: seven keys across the dock's 464, each 48 x 48 centred in a 66.3 slot. The last
+     // three carry the frame's captions; the third of those is the live tool key, which the frames
+     // paint on the accent.
+-    let dock_top = ui.cursor().top();
+-    let _dock_rect = band(ui, width, dock_h - 4.0, RAISED, |ui| {
++    let dock_top = band_top + strip_h;
++    let _dock_rect = band_at(ui, width, dock_top, dock_h - 4.0, RAISED, |ui| {
+         ui.spacing_mut().item_spacing.x = 0.0;
+         ui.add_space(INSET);
+         // The live tool key's face is the app's own catalogue entry for the chosen tool: its mark
