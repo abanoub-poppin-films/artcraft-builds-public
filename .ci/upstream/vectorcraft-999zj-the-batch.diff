@@ -1,0 +1,107 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index f8ec46d..6c679a1 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -176,7 +176,7 @@ fn band(ui: &mut Ui, width: f32, height: f32, fill: Color32, add: impl FnOnce(&m
+ /// One band placed at an absolute top: its fill and its children share this rect, whatever the ui's
+ /// cursor says. The cursor of the child the shell hands this function sat 44 dp above the band, the
+ /// height of the OS inset a short window reclaims, so every key answered where nothing was painted.
+-fn band_at(ui: &mut Ui, width: f32, top: f32, height: f32, fill: Color32, add: impl FnOnce(&mut Ui)) -> Rect {
++fn band_at(ui: &mut Ui, width: f32, top: f32, height: f32, fill: Color32, add: impl FnOnce(&mut Ui, Rect)) -> Rect {
+     let rect = Rect::from_min_size(egui::pos2(ui.max_rect().left(), top), egui::vec2(width, height));
+     ui.painter().rect_filled(rect, 0.0, fill);
+     let mut child = ui.new_child(
+@@ -184,7 +184,7 @@ fn band_at(ui: &mut Ui, width: f32, top: f32, height: f32, fill: Color32, add: i
+             .max_rect(rect)
+             .layout(egui::Layout::left_to_right(egui::Align::Center)),
+     );
+-    add(&mut child);
++    add(&mut child, rect);
+     ui.advance_cursor_after_rect(rect);
+     rect
+ }
+@@ -374,13 +374,16 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         }
+     }
+     let band_top = ui.max_rect().min.y;
+-    let strip_rect = band_at(ui, width, band_top, strip_h, RAISED, |ui| {
+-        // The cells are allocated edge to edge: egui's default item spacing would widen nine
+-        // cells past the frame and push the last one, Alt, off the right side.
+-        ui.spacing_mut().item_spacing.x = 0.0;
+-        ui.add_space(INSET);
++    let strip_rect = band_at(ui, width, band_top, strip_h, RAISED, |ui, band| {
+         for (index, label) in STRIP_LABELS.iter().enumerate() {
+-            let (rect, response) = ui.allocate_exact_size(egui::vec2(strip_cell, strip_h - 8.0), Sense::click());
++            // Placed on the band's own rect, not on a cursor: a cell that answers anywhere other
++            // than where it is painted is a key no finger can press, and the cursor this ui hands
++            // out has been seen to sit the height of an OS inset above its band.
++            let rect = Rect::from_min_size(
++                egui::pos2(band.left() + INSET + index as f32 * strip_cell, band.top()),
++                egui::vec2(strip_cell, strip_h - 8.0),
++            );
++            let response = ui.interact(rect, ui.scope_id().with(("strip", index)), Sense::click());
+             outline(ui, rect);
+             match index {
+                 // The two wells: 48 x 22 with the 1.5 border inside the box, the empty stroke well
+@@ -535,9 +538,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     // three carry the frame's captions; the third of those is the live tool key, which the frames
+     // paint on the accent.
+     let dock_top = band_top + strip_h;
+-    let _dock_rect = band_at(ui, width, dock_top, dock_h - 4.0, RAISED, |ui| {
+-        ui.spacing_mut().item_spacing.x = 0.0;
+-        ui.add_space(INSET);
++    let _dock_rect = band_at(ui, width, dock_top, dock_h - 4.0, RAISED, |ui, band| {
+         // The live tool key's face is the app's own catalogue entry for the chosen tool: its mark
+         // from `icons::tool_icon` and its label, never a word this file types.
+         let tool_id = app.session.tool_id().to_string();
+@@ -553,7 +554,10 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         // drops the row. Overlapping neighbours ("Layers options Selection" run together) is worse
+         // than no captions, so the set goes as a whole.
+         let caption_room = dock_slot - 10.0;
+-        let captions_fit = dock_h >= 72.0
++        // The caption returns as soon as the band can carry a key and its 9 pt line under it, rather
++        // than waiting for a height the dock only reaches in a tall window.
++        let caption_key = KEY.min(dock_h - 8.0).min(dock_slot - 6.0).max(20.0);
++        let captions_fit = dock_h - caption_key >= 12.0
+             && ["Layers", "Tool options", tool_label.as_str()].iter().all(|c| {
+                 let g = ui.painter().layout_no_wrap((*c).to_owned(), FontId::proportional(9.0), TEXT_SECONDARY);
+                 g.size().x <= caption_room || c.split_whitespace().last().is_some_and(|w| {
+@@ -564,7 +568,10 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             // The key keeps its 48 dp when the band can carry it and shrinks with the band and the
+             // slot when the window is short or narrow, so the dock always holds seven keys.
+             let key = KEY.min(dock_h - 8.0).min(dock_slot - 6.0).max(20.0);
+-            let (slot, _) = ui.allocate_exact_size(egui::vec2(dock_slot, key), Sense::hover());
++            let slot = Rect::from_min_size(
++                egui::pos2(band.left() + INSET + index as f32 * dock_slot, band.top()),
++                egui::vec2(dock_slot, dock_h - 4.0),
++            );
+             let rect = Rect::from_center_size(slot.center(), egui::vec2(key, key));
+             let response = ui.interact(rect, ui.scope_id().with(("dock", index)), Sense::click());
+             outline(ui, rect);
+@@ -844,14 +851,23 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         MENU_OPEN.store(false, Ordering::Relaxed);
+         return;
+     }
+-    egui::Window::new("VectorCraft")
++    // A phone shows the menus as a sheet from the bottom of the screen, one 48 dp row per item:
++    // the desktop menu bar in a 337 dp window was a strip of tiny words at the top of the canvas.
++    let sheet_width = ctx.viewport_rect().width();
++    egui::Window::new("Commands")
+         .id(egui::Id::unique("vectorcraft_phone_menus"))
+         .open(&mut window_open)
+         .collapsible(false)
+         .resizable(false)
+-        .default_pos(egui::pos2(12.0, 96.0))
++        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
++        .default_width(sheet_width)
++        .max_height(ctx.viewport_rect().height() * 0.72)
+         .show(ctx, |ui| {
+-            let _ = MenuBarUi::new(&app.menus.laid).alt_keys(false).show(ui);
++            ui.spacing_mut().interact_size.y = 48.0;
++            ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
++            egui::ScrollArea::vertical().max_height(ctx.viewport_rect().height() * 0.68).show(ui, |ui| {
++                let _ = MenuBarUi::new(&app.menus.laid).alt_keys(false).show(ui);
++            });
+         });
+     if !window_open {
+         MENU_OPEN.store(false, Ordering::Relaxed);
