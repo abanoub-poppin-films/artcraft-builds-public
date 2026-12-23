@@ -349,6 +349,7 @@ jobs:
             export EGL_PLATFORM=x11
             unset WAYLAND_DISPLAY
             export VECTORCRAFT_PHONE_SHELL=1
+            export VECTORCRAFT_PHONE_OUTLINE=1
             cd "$ROOT/source/vectorcraft"
             "$BIN" /tmp/doc.svg > /tmp/vc-$TAG.log 2>&1 &
             sleep 25
@@ -372,7 +373,7 @@ jobs:
               echo "### Window $TAG (display $D, scale 3.2, ${W}x${H} px)"
               echo '```text'
               grep -E "Width|Height" /tmp/w-$TAG.log | head -4
-              grep -a "phone shell slots\|phone shell bands\|canvas rect chain\|phone layout installed\|canvas diag\|canvas fit:\|canvas zoom:\|fit pane\|refit:" /tmp/vc-$TAG.log | head -24
+              grep -a "phone shell slots\|phone shell bands\|phone band ui\|canvas rect chain\|phone layout installed\|canvas diag\|canvas fit:\|canvas zoom:\|fit pane\|refit:" /tmp/vc-$TAG.log | head -40
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           done
