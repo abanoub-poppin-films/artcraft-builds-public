@@ -18,7 +18,7 @@
 +                            eprintln!(
 +                                "phone strip state: index={index} hovered={} down={} clicked={} id={:?} layer={:?} clip={:?} pass={}",
 +                                bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
-+                                response.id, ui.ctx().layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
++                                response.id, ui.layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
 +                            );
 +                        }
 +                    }
@@ -40,7 +40,7 @@
 +                    eprintln!(
 +                        "phone dock state: index={index} hovered={} down={} clicked={} id={:?} layer={:?} clip={:?} pass={}",
 +                        bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
-+                        response.id, ui.ctx().layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
++                        response.id, ui.layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
 +                    );
 +                }
 +            }
