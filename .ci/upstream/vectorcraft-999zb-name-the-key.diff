@@ -1,0 +1,59 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 9122316..bb2a4c1 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -399,7 +399,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         if LAST.swap(bits, Ordering::Relaxed) != bits {
+                             let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                             eprintln!(
+-                                "phone strip state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
++                                "phone strip state: index={index} label={label} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
+                                 bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+                                 rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
+                                 pointer.is_some_and(|p| rect.contains(p)),
+@@ -411,6 +411,21 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     if response.clicked() {
+                         eprintln!("phone strip click: index={index} label={label} enabled={enabled}");
+                     }
++                    if response.clicked() && !enabled {
++                        // A cell that takes the press and does nothing: the engine's own reason, so the log
++                        // names the command that refused instead of leaving it to a guess.
++                        let cmd = match index {
++                            2 => "edit.copy",
++                            3 => "edit.cut",
++                            4 => "edit.duplicate",
++                            _ => "object.delete",
++                        };
++                        eprintln!(
++                            "phone strip refused: index={index} label={label} command={cmd} why={:?} selection={}",
++                            crate::menus::why_off(app, cmd),
++                            app.session.active().map_or(0, |st| st.selection.subjects().len()),
++                        );
++                    }
+                     if response.clicked() && enabled {
+                         match index {
+                             2 => {
+@@ -547,7 +562,8 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 if LAST.swap(bits, Ordering::Relaxed) != bits {
+                     let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                     eprintln!(
+-                        "phone dock state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
++                        "phone dock state: index={index} label={} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
++                        DOCK_LABELS[index],
+                         bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+                         rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
+                         pointer.is_some_and(|p| rect.contains(p)),
+@@ -556,6 +572,13 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     );
+                 }
+             }
++            if response.clicked() && index < 4 && !crate::menus::enabled(app, DOCK_COMMANDS[index]) {
++                eprintln!(
++                    "phone dock refused: index={index} label={} command={} why={:?}",
++                    DOCK_LABELS[index], DOCK_COMMANDS[index],
++                    crate::menus::why_off(app, DOCK_COMMANDS[index]),
++                );
++            }
+             if response.clicked() {
+                 match index {
+                     0..=3 => {
