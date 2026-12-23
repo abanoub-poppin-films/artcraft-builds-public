@@ -1,0 +1,67 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index bb2a4c1..23899df 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -143,7 +143,7 @@ const STRIP_LABELS: [&str; 9] = ["Fill", "Stroke", "Copy", "Cut", "Duplicate", "
+ const DOCK_LABELS: [&str; 7] = ["Undo", "Redo", "Save", "Export", "Layers", "Tool options", "Select"];
+ 
+ /// The command each dock key runs; the empty ones open a panel or the tool picker instead.
+-const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "file.save", "file.exportForScreens", "", "", ""];
++const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "document.save", "document.exportForScreens", "", "", ""];
+ 
+ /// Whether the More sheet is open.
+ static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+@@ -358,7 +358,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         2 => crate::menus::enabled(app, "edit.copy"),
+                         3 => crate::menus::enabled(app, "edit.cut"),
+                         4 => crate::menus::enabled(app, "edit.duplicate"),
+-                        _ => crate::menus::enabled(app, "object.delete"),
++                        _ => crate::menus::enabled(app, "edit.clear"),
+                     };
+                     {
+                         // Why a strip action does nothing: whether the shell finds the command enabled at
+@@ -367,7 +367,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         use std::sync::atomic::{AtomicU8, Ordering};
+                         static LAST: AtomicU8 = AtomicU8::new(u8::MAX);
+                         let bits = [crate::menus::enabled(app, "edit.copy"), crate::menus::enabled(app, "edit.cut"),
+-                            crate::menus::enabled(app, "edit.duplicate"), crate::menus::enabled(app, "object.delete")]
++                            crate::menus::enabled(app, "edit.duplicate"), crate::menus::enabled(app, "edit.clear")]
+                             .iter().enumerate().fold(0u8, |acc, (i, on)| acc | (u8::from(*on) << i));
+                         if LAST.swap(bits, Ordering::Relaxed) != bits {
+                             eprintln!("phone strip enabled: copy={} cut={} duplicate={} delete={} selection={}",
+@@ -418,7 +418,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                             2 => "edit.copy",
+                             3 => "edit.cut",
+                             4 => "edit.duplicate",
+-                            _ => "object.delete",
++                            _ => "edit.clear",
+                         };
+                         eprintln!(
+                             "phone strip refused: index={index} label={label} command={cmd} why={:?} selection={}",
+@@ -438,7 +438,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                                 let _ = app.run("edit.duplicate", json!({}));
+                             }
+                             _ => {
+-                                let _ = app.run("object.delete", json!({}));
++                                let _ = app.run("edit.clear", json!({}));
+                             }
+                         }
+                     }
+@@ -828,7 +828,7 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+                 ui.label("Delete the selection?");
+                 ui.horizontal(|ui| {
+                     if ui.add(egui::Button::new("Delete").min_size(egui::vec2(row / 2.0, row_h))).clicked() {
+-                        let _ = app.run("object.delete", json!({}));
++                        let _ = app.run("edit.clear", json!({}));
+                         DELETE_ASKED.store(false, Ordering::Relaxed);
+                         ran = true;
+                     }
+@@ -837,7 +837,7 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+                     }
+                 });
+             } else if ui
+-                .add_enabled_ui(crate::menus::enabled(app, "object.delete"), |ui| {
++                .add_enabled_ui(crate::menus::enabled(app, "edit.clear"), |ui| {
+                     ui.add(egui::Button::new("Delete").min_size(egui::vec2(row, row_h)))
+                 })
+                 .inner
