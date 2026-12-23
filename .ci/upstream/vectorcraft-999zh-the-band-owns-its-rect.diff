@@ -1,0 +1,26 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 45c4f82..f79d28f 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -159,9 +159,18 @@ static DELETE_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
+ fn band(ui: &mut Ui, width: f32, height: f32, fill: Color32, add: impl FnOnce(&mut Ui)) -> Rect {
+     let rect = Rect::from_min_size(ui.cursor().min, egui::vec2(width, height));
+     ui.painter().rect_filled(rect, 0.0, fill);
+-    ui.allocate_ui_with_layout(egui::vec2(width, height), egui::Layout::left_to_right(egui::Align::Center), add)
+-        .response
+-        .rect
++    // The children are laid out in the rect the fill is painted in, not in whatever space the
++    // placer would hand them: a key that answers anywhere other than where its band is painted is
++    // a key a finger cannot press, and the band's own cursor has already been seen to disagree
++    // with its max_rect by the height of an inset.
++    let mut child = ui.new_child(
++        egui::UiBuilder::new()
++            .max_rect(rect)
++            .layout(egui::Layout::left_to_right(egui::Align::Center)),
++    );
++    add(&mut child);
++    ui.advance_cursor_after_rect(rect);
++    rect
+ }
+ 
+ /// One drawn mark, centred on `at`: the app's own SVG, resolved through `icons::tool_icon` for a
