@@ -1,0 +1,53 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 6c679a1..dccc732 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -450,13 +450,18 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         // The interaction state of this cell, printed when it changes: hovered, pressed and
+                         // clicked on the same rect across press and release says whether the click is lost to
+                         // the id, the layer or the clip, rather than to the rect or the match arm.
+-                        use std::sync::atomic::{AtomicU16, Ordering};
+-                        static LAST: AtomicU16 = AtomicU16::new(u16::MAX);
+-                        let bits = (response.hovered() as u16)
+-                            | ((response.is_pointer_button_down_on() as u16) << 1)
+-                            | ((response.clicked() as u16) << 2)
+-                            | ((ui.is_enabled() as u16) << 3)
+-                            | (((index as u16) & 0xF) << 4);
++                        use std::sync::atomic::{AtomicU32, Ordering};
++                        static LAST: AtomicU32 = AtomicU32::new(u32::MAX);
++                        // The rect is part of the key: a window that changes size moves every cell, and a
++                        // line that only reprinted on a press left the log showing a layout that no longer
++                        // existed, which is how a tap at the strip landed in the dock.
++                        let bits = (response.hovered() as u32)
++                            | ((response.is_pointer_button_down_on() as u32) << 1)
++                            | ((response.clicked() as u32) << 2)
++                            | ((ui.is_enabled() as u32) << 3)
++                            | (((index as u32) & 0xF) << 4)
++                            | ((((rect.top() * 4.0) as u32) & 0x3FF) << 8)
++                            | ((((rect.left() * 4.0) as u32) & 0x3FF) << 18);
+                         if LAST.swap(bits, Ordering::Relaxed) != bits {
+                             let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                             eprintln!(
+@@ -619,13 +624,15 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             }
+             let _ = label;
+             {
+-                use std::sync::atomic::{AtomicU16, Ordering};
+-                static LAST: AtomicU16 = AtomicU16::new(u16::MAX);
+-                let bits = (response.hovered() as u16)
+-                    | ((response.is_pointer_button_down_on() as u16) << 1)
+-                    | ((response.clicked() as u16) << 2)
+-                    | ((ui.is_enabled() as u16) << 3)
+-                    | (((index as u16) & 0xF) << 4);
++                use std::sync::atomic::{AtomicU32, Ordering};
++                static LAST: AtomicU32 = AtomicU32::new(u32::MAX);
++                let bits = (response.hovered() as u32)
++                    | ((response.is_pointer_button_down_on() as u32) << 1)
++                    | ((response.clicked() as u32) << 2)
++                    | ((ui.is_enabled() as u32) << 3)
++                    | (((index as u32) & 0xF) << 4)
++                    | ((((rect.top() * 4.0) as u32) & 0x3FF) << 8)
++                    | ((((rect.left() * 4.0) as u32) & 0x3FF) << 18);
+                 if LAST.swap(bits, Ordering::Relaxed) != bits {
+                     let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                     eprintln!(
