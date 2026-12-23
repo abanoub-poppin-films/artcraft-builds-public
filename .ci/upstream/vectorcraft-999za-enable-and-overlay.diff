@@ -1,0 +1,40 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -394,13 +394,16 @@
+                         let bits = (response.hovered() as u16)
+                             | ((response.is_pointer_button_down_on() as u16) << 1)
+                             | ((response.clicked() as u16) << 2)
+-                            | ((index as u16) << 3);
++                            | ((ui.is_enabled() as u16) << 3)
++                            | (((index as u16) & 0xF) << 4);
+                         if LAST.swap(bits, Ordering::Relaxed) != bits {
+                             let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                             eprintln!(
+-                                "phone strip state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} enabled={} id={:?} layer={:?} pass={}",
++                                "phone strip state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
+                                 bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+                                 rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
++                                pointer.is_some_and(|p| rect.contains(p)),
++                                pointer.and_then(|p| ui.ctx().layer_id_at(p)),
+                                 ui.is_enabled(), response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+                             );
+                         }
+@@ -539,13 +542,16 @@
+                 let bits = (response.hovered() as u16)
+                     | ((response.is_pointer_button_down_on() as u16) << 1)
+                     | ((response.clicked() as u16) << 2)
+-                    | ((index as u16) << 3);
++                    | ((ui.is_enabled() as u16) << 3)
++                    | (((index as u16) & 0xF) << 4);
+                 if LAST.swap(bits, Ordering::Relaxed) != bits {
+                     let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                     eprintln!(
+-                        "phone dock state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} enabled={} id={:?} layer={:?} pass={}",
++                        "phone dock state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
+                         bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+                         rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
++                        pointer.is_some_and(|p| rect.contains(p)),
++                        pointer.and_then(|p| ui.ctx().layer_id_at(p)),
+                         ui.is_enabled(), response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+                     );
+                 }
