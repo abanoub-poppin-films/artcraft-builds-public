@@ -1,0 +1,49 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -371,6 +371,24 @@
+                         FontId::proportional(9.0),
+                         if enabled { TEXT_SECONDARY } else { DISABLED },
+                     );
++                    {
++                        // The interaction state of this cell, printed when it changes: hovered, pressed and
++                        // clicked on the same rect across press and release says whether the click is lost to
++                        // the id, the layer or the clip, rather than to the rect or the match arm.
++                        use std::sync::atomic::{AtomicU16, Ordering};
++                        static LAST: AtomicU16 = AtomicU16::new(u16::MAX);
++                        let bits = (response.hovered() as u16)
++                            | ((response.is_pointer_button_down_on() as u16) << 1)
++                            | ((response.clicked() as u16) << 2)
++                            | ((index as u16) << 3);
++                        if LAST.swap(bits, Ordering::Relaxed) != bits {
++                            eprintln!(
++                                "phone strip state: index={index} hovered={} down={} clicked={} id={:?} layer={:?} clip={:?} pass={}",
++                                bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
++                                response.id, ui.ctx().layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
++                            );
++                        }
++                    }
+                     if response.clicked() {
+                         eprintln!("phone strip click: index={index} label={label} enabled={enabled}");
+                     }
+@@ -499,6 +517,21 @@
+                 ui.painter().galley(at, galley, ink);
+             }
+             let _ = label;
++            {
++                use std::sync::atomic::{AtomicU16, Ordering};
++                static LAST: AtomicU16 = AtomicU16::new(u16::MAX);
++                let bits = (response.hovered() as u16)
++                    | ((response.is_pointer_button_down_on() as u16) << 1)
++                    | ((response.clicked() as u16) << 2)
++                    | ((index as u16) << 3);
++                if LAST.swap(bits, Ordering::Relaxed) != bits {
++                    eprintln!(
++                        "phone dock state: index={index} hovered={} down={} clicked={} id={:?} layer={:?} clip={:?} pass={}",
++                        bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
++                        response.id, ui.ctx().layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
++                    );
++                }
++            }
+             if response.clicked() {
+                 match index {
+                     0..=3 => {
