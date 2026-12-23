@@ -1,0 +1,64 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -226,7 +226,11 @@
+         ui.painter().rect_filled(home_rect, egui::CornerRadius::same(8), TILE);
+         paint_mark(ui, home_rect.center(), "home", GLYPH, 20.0);
+         if home.clicked() {
+-            MENU_OPEN.store(false, Ordering::Relaxed);
++            // The home key was wired to close a menu that was not open, so a press on it did nothing at
++            // all. It opens the app's menus, which is the only "home" a phone has here.
++            let was = MENU_OPEN.load(Ordering::Relaxed);
++            MENU_OPEN.store(!was, Ordering::Relaxed);
++            eprintln!("phone home click: menu {} -> {}", was, !was);
+         }
+         ui.add_space(8.0);
+         ui.add(
+@@ -342,6 +346,21 @@
+                         4 => crate::menus::enabled(app, "edit.duplicate"),
+                         _ => crate::menus::enabled(app, "object.delete"),
+                     };
++                    {
++                        // Why a strip action does nothing: whether the shell finds the command enabled at
++                        // all, printed when that changes. A control that presses and does nothing is either
++                        // a click that never landed or a command the app refuses, and this says which.
++                        use std::sync::atomic::{AtomicU8, Ordering};
++                        static LAST: AtomicU8 = AtomicU8::new(u8::MAX);
++                        let bits = [crate::menus::enabled(app, "edit.copy"), crate::menus::enabled(app, "edit.cut"),
++                            crate::menus::enabled(app, "edit.duplicate"), crate::menus::enabled(app, "object.delete")]
++                            .iter().enumerate().fold(0u8, |acc, (i, on)| acc | (u8::from(*on) << i));
++                        if LAST.swap(bits, Ordering::Relaxed) != bits {
++                            eprintln!("phone strip enabled: copy={} cut={} duplicate={} delete={} selection={}",
++                                bits & 1 != 0, bits & 2 != 0, bits & 4 != 0, bits & 8 != 0,
++                                app.session.active().map_or(0, |st| st.selection.subjects().len()));
++                        }
++                    }
+                     let ink = if enabled { GLYPH } else { DISABLED };
+                     let centre = egui::pos2(rect.center().x, rect.top() + 20.0);
+                     paint_mark(ui, centre, mark, ink, 19.0);
+@@ -352,6 +371,9 @@
+                         FontId::proportional(9.0),
+                         if enabled { TEXT_SECONDARY } else { DISABLED },
+                     );
++                    if response.clicked() {
++                        eprintln!("phone strip click: index={index} label={label} enabled={enabled}");
++                    }
+                     if response.clicked() && enabled {
+                         match index {
+                             2 => {
+@@ -480,11 +502,15 @@
+             if response.clicked() {
+                 match index {
+                     0..=3 => {
+-                        let _ = app.run(DOCK_COMMANDS[index], json!({}));
++                        let enabled = crate::menus::enabled(app, DOCK_COMMANDS[index]);
++                        let r = app.run(DOCK_COMMANDS[index], json!({}));
++                        eprintln!("phone dock click: index={index} command={} enabled={enabled} -> {r:?}",
++                            DOCK_COMMANDS[index]);
+                     }
+                     4 => {
+                         // A phone layout has no dock column for Layers, and activating a panel that has
+                         // no place draws nothing: dock it at the canvas's end, where there is a place.
++                        eprintln!("phone dock click: index=4 sheet=layers");
+                         open_sheet("layers");
+                     }
+                     5 => {
