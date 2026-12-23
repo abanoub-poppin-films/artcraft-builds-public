@@ -400,7 +400,19 @@ jobs:
             echo "| select all then real click Clear | $(keytap Clear) (ppp $PPP) $(after Clear) | $C2, selection $S1 | $C3, selection $S2 | $([ "${C3:-0}" -lt "${C2:-0}" ] && echo dropped || echo NO CHANGE) |"
             echo "| Clear tapped 48 dp higher (probe) | $(keytap Clear | awk '{printf "%d %d", $1, $2 - 154}') | $C3, selection $S2 | $C3b, selection $S2b | $([ "${C3b:-0}" -lt "${C3:-0}" ] && echo dropped || echo NO CHANGE) |"
             echo "| Clear pressed through the control channel (probe 2) | 455,250 dp | $C3b, selection $S2b | $C3c, selection $S2c | $([ "${C3c:-0}" -lt "${C3b:-0}" ] && echo dropped || echo NO CHANGE) |"
-            echo "| select all then real click Duplicate | $(keytap Duplicate) (ppp $PPP) | $C3 | $C4 | $([ "${C4:-0}" -gt "${C3:-0}" ] && echo grew || echo NO CHANGE) |"
+            # Who claims the press? With the select tool a click on the canvas clears the selection, so
+          # the same pixel pressed twice answers it: if the selection drops to zero the canvas took
+          # the press (its interaction area reaches past the rect it reports); if it stays, nothing
+          # took it. No build needed, and it is the difference between a canvas fault and a band one.
+          echo "canvasRect at tap time: $(ctl '{"id":14,"method":"ui.inspect"}' | jq -c '.result.canvasRect')" | tee -a "$GITHUB_STEP_SUMMARY"
+          ctl '{"id":12,"method":"ui.tool.select","params":{"tool":"select"}}' > /dev/null
+          ctl '{"id":13,"method":"ui.key","params":{"key":"a","cmd":true}}' > /dev/null
+          sleep 1
+          SA=$(sel)
+          tap $(keytap Clear)
+          SB=$(sel)
+          echo "| press the Clear cell with the select tool (who claims it) | $(keytap Clear) | selection $SA | selection $SB | $([ "${SB:-1}" -eq 0 ] && echo the-canvas-claimed-it || echo nothing-claimed-it) |" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "| select all then real click Duplicate | $(keytap Duplicate) (ppp $PPP) | $C3 | $C4 | $([ "${C4:-0}" -gt "${C3:-0}" ] && echo grew || echo NO CHANGE) |"
             echo ""
             echo "Layers sheet (ui.inspect after the press):"
             echo '```json'
