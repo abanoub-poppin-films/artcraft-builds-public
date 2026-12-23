@@ -273,7 +273,17 @@ jobs:
           }
           # Root coordinates, not --window: a reparented window's client area does not start at the
           # window's own origin, and the pointer has to be placed where the client actually is.
-          tap() { xdotool mousemove --sync $((WX + OFFX + $1)) $((WY + OFFY + $2)); sleep 0.4; xdotool click 1; sleep 1.4; }
+          # Software rendering at his 2400x1080 is slow: the app repaints at well under one frame a
+          # second (ui.inspect reports fps 0.0), so a press needs time to be painted and read back.
+          # A 1.4 s settle was shorter than one frame, which is how a press that did arrive looked
+          # like a press that never did.
+          tap() {
+            xdotool mousemove --sync $((WX + OFFX + $1)) $((WY + OFFY + $2))
+            echo "  pointer now at: $(xdotool getmouselocation --shell | tr '\n' ' ')" >&2
+            sleep 0.6
+            xdotool click 1
+            sleep 9
+          }
           # The centre of the rect the app itself printed for a named key, in window pixels. The window
           # xdotool is given is the outer one; its client area is shorter by the decoration, so a tap
           # computed from the requested size lands a row off. The app's own rect cannot be wrong.
@@ -312,6 +322,7 @@ jobs:
           sel() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '.result.selection | length'; }
           ctl '{"id":1,"method":"app.open","params":{"path":"/tmp/proof.svg"}}' > /tmp/proof-open.json
           sleep 2
+          echo "frame rate at his window: $(ctl '{"id":8,"method":"ui.inspect"}' | jq -c '.result.perf')" | tee -a "$GITHUB_STEP_SUMMARY"
           C0=$(count); S0=$(sel)
           ctl '{"id":2,"method":"ui.tool.select","params":{"tool":"rectangle"}}' > /tmp/proof-tool.json
           ctl '{"id":3,"method":"ui.pointer","params":{"events":[{"kind":"down","x":400,"y":300},{"kind":"drag","x":900,"y":600},{"kind":"up","x":900,"y":600}]}}' > /tmp/proof-draw.json
