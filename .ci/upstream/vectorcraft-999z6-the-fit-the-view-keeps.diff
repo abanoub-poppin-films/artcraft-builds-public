@@ -1,0 +1,19 @@
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -385,6 +385,16 @@
+         || (edited.is_some() || app.session.tool_id() == "hand" || tool_adapter::view_tool_held(app))
+             && ui.input(|i| i.pointer.any_down() || i.pointer.any_released());
+     let (view_now, pan) = settled_on_device_pixels(pan, view_now, !absolute_drag);
++    // The fit this pass asked for is the fit the view keeps: applied to the view the canvas reports, so no
++    // queued request can leave a zoom fitted to the rect of an earlier pass, which on a window that is still
++    // settling is a smaller canvas than the one on screen.
++    let view_now = if refit {
++        let mut fitted = view_now;
++        let _ = ViewCommands::FitArtboard.apply(&mut fitted, &target, None, ppp, &scheme);
++        fitted
++    } else {
++        view_now
++    };
+     if let Some(view) = doc_windows::view_mut(app, win) {
+         view.set_canvas(&view_now, scaling);
+         if requested {
