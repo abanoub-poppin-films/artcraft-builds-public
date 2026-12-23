@@ -1,0 +1,39 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index b3149ca..82ff921 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1007,7 +1007,12 @@ impl VectorcraftApp {
+                 #[cfg(any(target_os = "android", feature = "phone-shell"))]
+                 if phone {
+                     let body = ui.available_rect_before_wrap();
+-                    let frame = ui.ctx().content_rect();
++                    // The shell draws full-bleed: the window's own rect, not the content rect that
++                    // subtracts the OS's status and navigation insets. Reading the bottom band from
++                    // content_rect put it 44 dp above the window's bottom edge in a short window,
++                    // inside the canvas, while the canvas and the title band were placed from the
++                    // body's rect: the keys then answered 44 dp away from where they were painted.
++                    let frame = ui.ctx().viewport_rect();
+                     let frame_bottom = frame.bottom();
+                     let slot_top = body.bottom();
+                     // The bands the window can carry, and whether the status inset is reclaimed: a window
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 8a4db12..689104d 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -336,13 +336,13 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         let key = ((max.top() * 4.0) as u32) << 16 | ((cursor.y * 4.0) as u32 & 0xFFFF);
+         if LAST.swap(key, AtomicOrdering::Relaxed) != key {
+             eprintln!(
+-                "phone band ui: max_rect=[{:.1} {:.1}]-[{:.1} {:.1}] cursor=[{:.1} {:.1}] available=[{:.1} {:.1}]-[{:.1} {:.1}] strip_h={:.1} dock_h={:.1} content=[{:.1} {:.1}]-[{:.1} {:.1}] screen=[{:.1} {:.1}]-[{:.1} {:.1}] inner={:?} pointer={:?}",
++                "phone band ui: max_rect=[{:.1} {:.1}]-[{:.1} {:.1}] cursor=[{:.1} {:.1}] available=[{:.1} {:.1}]-[{:.1} {:.1}] strip_h={:.1} dock_h={:.1} content=[{:.1} {:.1}]-[{:.1} {:.1}] viewport=[{:.1} {:.1}]-[{:.1} {:.1}] inner={:?} pointer={:?}",
+                 max.left(), max.top(), max.right(), max.bottom(), cursor.x, cursor.y,
+                 avail.left(), avail.top(), avail.right(), avail.bottom(), strip_h, dock_h,
+                 ui.ctx().content_rect().left(), ui.ctx().content_rect().top(),
+                 ui.ctx().content_rect().right(), ui.ctx().content_rect().bottom(),
+-                ui.ctx().screen_rect().left(), ui.ctx().screen_rect().top(),
+-                ui.ctx().screen_rect().right(), ui.ctx().screen_rect().bottom(),
++                ui.ctx().viewport_rect().left(), ui.ctx().viewport_rect().top(),
++                ui.ctx().viewport_rect().right(), ui.ctx().viewport_rect().bottom(),
+                 ui.ctx().input(|i| i.viewport().inner_rect),
+                 ui.ctx().input(|i| i.pointer.hover_pos()),
+             );
