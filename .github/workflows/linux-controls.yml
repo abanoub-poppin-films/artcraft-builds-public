@@ -263,7 +263,7 @@ jobs:
               echo "### Window $TAG (display $D, scale 3.2, ${W}x${H} px)"
               echo '```text'
               grep -E "Width|Height" /tmp/w-$TAG.log | head -4
-              grep -a "phone shell slots\|phone layout installed\|canvas diag\|fit pane\|refit:" /tmp/vc-$TAG.log | head -12
+              grep -a "phone shell slots\|phone shell bands\|canvas rect chain\|phone layout installed\|canvas diag\|canvas fit:\|canvas zoom:\|fit pane\|refit:" /tmp/vc-$TAG.log | head -24
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           done
