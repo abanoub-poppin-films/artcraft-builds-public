@@ -262,6 +262,15 @@ jobs:
             printf '%s\n' "$resp"
           }
           tap() { xdotool mousemove --window "$WID" "$1" "$2"; sleep 0.3; xdotool click 1; sleep 1.2; }
+          # The centre of the rect the app itself printed for a named key, in window pixels. The window
+          # xdotool is given is the outer one; its client area is shorter by the decoration, so a tap
+          # computed from the requested size lands a row off. The app's own rect cannot be wrong.
+          keytap() {
+            local label="$1" line
+            line=$(grep -a "label=$label " /tmp/vc-proof.log | tail -1)
+            test -n "$line" || { echo "no printed rect for $label" >&2; return 1; }
+            echo "$line" | sed -n 's/.*rect=\[\([0-9.]*\) \([0-9.]*\)\]-\[\([0-9.]*\) \([0-9.]*\)\].*/\1 \2 \3 \4/p' | awk '{printf "%d %d\n", (($1+$3)/2)*3.2+0.5, (($2+$4)/2)*3.2+0.5}'
+          }
           count() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '[.result.layers[].children[]] | length'; }
           sel() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '.result.selection | length'; }
           ctl '{"id":1,"method":"app.open","params":{"path":"/tmp/proof.svg"}}' > /tmp/proof-open.json
@@ -271,21 +280,21 @@ jobs:
           ctl '{"id":3,"method":"ui.pointer","params":{"events":[{"kind":"down","x":400,"y":300},{"kind":"drag","x":900,"y":600},{"kind":"up","x":900,"y":600}]}}' > /tmp/proof-draw.json
           sleep 2
           C1=$(count)
-          tap 208 990
+          tap $(keytap Undo)
           C2=$(count)
           ctl '{"id":4,"method":"ui.key","params":{"key":"a","cmd":true}}' > /tmp/proof-sel.json
           sleep 1
           S1=$(sel)
-          tap 1457 810
+          tap $(keytap Clear)
           C3=$(count); S2=$(sel)
           ctl '{"id":5,"method":"ui.key","params":{"key":"a","cmd":true}}' > /dev/null
           sleep 1
-          tap 1200 810
+          tap $(keytap Duplicate)
           C4=$(count)
-          tap 1530 990
+          tap $(keytap Layers)
           sleep 2
           ctl '{"id":6,"method":"ui.inspect","params":{}}' > /tmp/proof-layers.json
-          tap 2192 990
+          tap $(keytap Select)
           sleep 2
           ctl '{"id":7,"method":"ui.inspect","params":{}}' > /tmp/proof-toolkey.json
           {
