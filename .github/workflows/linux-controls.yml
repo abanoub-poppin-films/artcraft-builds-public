@@ -350,6 +350,11 @@ jobs:
           ctl '{"id":1,"method":"app.open","params":{"path":"/tmp/proof.svg"}}' > /tmp/proof-open.json
           sleep 2
           echo "frame rate at his window: $(ctl '{"id":8,"method":"ui.inspect"}' | jq -c '.result.perf')" | tee -a "$GITHUB_STEP_SUMMARY"
+          # The app's own access tree, which is what a screen reader and the control channel see: if a
+          # key is not in it, no press of any kind can reach it.
+          for want in Clear Undo Duplicate; do
+            echo "ui.find $want: $(ctl "{\"id\":20,\"method\":\"ui.find\",\"params\":{\"name\":\"$want\"}}" | head -c 400)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
           C0=$(count); S0=$(sel)
           ctl '{"id":2,"method":"ui.tool.select","params":{"tool":"rectangle"}}' > /tmp/proof-tool.json
           drag 900 250 1600 520
