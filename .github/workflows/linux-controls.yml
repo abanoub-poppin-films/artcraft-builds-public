@@ -316,7 +316,7 @@ jobs:
             echo '```'
             echo "app log, the wiring lines:"
             echo '```text'
-            grep -a "phone strip\|phone dock\|phone home" /tmp/vc-proof.log | head -20 || echo "(none)"
+            grep -a "phone strip\|phone dock\|phone home" /tmp/vc-proof.log | head -80 || echo "(none)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           DISPLAY=":98" import -window root "png24:/tmp/controls/proof-his.png" 2>/dev/null || true
