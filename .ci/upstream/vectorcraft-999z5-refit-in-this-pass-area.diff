@@ -1,0 +1,18 @@
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -240,6 +240,15 @@
+     let mut moved = moved;
+     if let Some(request) = queued.first().copied().filter(|r| crate::app::view::fits_window(r.command()) == Some(false)) {
+         let layers = move || bounds;
++    // A refit is applied here, in this pass's area, not queued: the canvas applies a queued fit against the
++    // rect of the pass before, which on a window that is still settling is the size the window had then, and
++    // the zoom it leaves sticks (the view counts as fitted once the request has run).
++    if refit && queued.len() == 1 {
++        if let ViewRequest::Place(ViewCommands::FitArtboard) = queued[0] {
++            let _ = ViewCommands::FitArtboard.apply(&mut cv, &target, Some(&layers), ppp, &scheme);
++            queued.clear();
++        }
++    }
+         if request.command().apply(&mut cv, &target, Some(&layers), ppp, &scheme) && matches!(request, ViewRequest::Command(_)) {
+             moved = Some(ViewMove::Ease(given));
+         }
