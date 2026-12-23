@@ -1,0 +1,37 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 689104d..45c4f82 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -431,12 +431,13 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         if LAST.swap(bits, Ordering::Relaxed) != bits {
+                             let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                             eprintln!(
+-                                "phone strip state: index={index} label={label} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
++                                "phone strip state: index={index} label={label} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} band_top={:.1} ui_cursor={:.1} id={:?} layer={:?} pass={}",
+                                 bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+                                 rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
+                                 pointer.is_some_and(|p| rect.contains(p)),
+                                 pointer.and_then(|p| ui.ctx().layer_id_at(p)),
+-                                ui.is_enabled(), response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
++                                ui.is_enabled(), ui.max_rect().top(), ui.cursor().min.y,
++                                response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+                             );
+                         }
+                     }
+@@ -595,13 +596,14 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 if LAST.swap(bits, Ordering::Relaxed) != bits {
+                     let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                     eprintln!(
+-                        "phone dock state: index={index} label={} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} id={:?} layer={:?} pass={}",
++                        "phone dock state: index={index} label={} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} band_top={:.1} ui_cursor={:.1} id={:?} layer={:?} pass={}",
+                         DOCK_LABELS[index],
+                         bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+                         rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
+                         pointer.is_some_and(|p| rect.contains(p)),
+                         pointer.and_then(|p| ui.ctx().layer_id_at(p)),
+-                        ui.is_enabled(), response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
++                        ui.is_enabled(), ui.max_rect().top(), ui.cursor().min.y,
++                        response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+                     );
+                 }
+             }
