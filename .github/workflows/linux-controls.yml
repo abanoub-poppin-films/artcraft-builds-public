@@ -361,6 +361,11 @@ jobs:
           S1=$(sel)
           tap $(keytap Clear)
           C3=$(count); S2=$(sel)
+          # The probe: the paint rects moved to absolute coordinates but the clickable area may have
+          # stayed where the layout cursor was - 48 dp (154 px at ppp 3.20) higher. One tap there
+          # settles whether paint and hit area disagree, without touching the app.
+          tap $(keytap Clear | awk '{printf "%d %d\n", $1, $2 - 154}')
+          C3b=$(count); S2b=$(sel)
           ctl '{"id":5,"method":"ui.key","params":{"key":"a","cmd":true}}' > /dev/null
           sleep 1
           tap $(keytap Duplicate)
@@ -381,6 +386,7 @@ jobs:
             echo "| draw a rectangle (real drag) | 900,250 to 1600,520 px | $C0 | $C1 | $([ "${C1:-0}" -gt "${C0:-0}" ] && echo grew || echo NO CHANGE) |"
             echo "| real click Undo | $(keytap Undo) (ppp $PPP) $(after Undo) | $C1 | $C2 | $([ "${C2:-0}" -lt "${C1:-0}" ] && echo dropped || echo NO CHANGE) |"
             echo "| select all then real click Clear | $(keytap Clear) (ppp $PPP) $(after Clear) | $C2, selection $S1 | $C3, selection $S2 | $([ "${C3:-0}" -lt "${C2:-0}" ] && echo dropped || echo NO CHANGE) |"
+            echo "| Clear tapped 48 dp higher (probe) | $(keytap Clear | awk '{printf "%d %d", $1, $2 - 154}') | $C3, selection $S2 | $C3b, selection $S2b | $([ "${C3b:-0}" -lt "${C3:-0}" ] && echo dropped || echo NO CHANGE) |"
             echo "| select all then real click Duplicate | $(keytap Duplicate) (ppp $PPP) | $C3 | $C4 | $([ "${C4:-0}" -gt "${C3:-0}" ] && echo grew || echo NO CHANGE) |"
             echo ""
             echo "Layers sheet (ui.inspect after the press):"
