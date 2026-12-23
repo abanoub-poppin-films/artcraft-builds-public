@@ -1,0 +1,53 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -251,6 +251,20 @@
+                 FontId::proportional(13.0),
+                 TEXT_PRIMARY,
+             );
++            {
++                use std::sync::atomic::{AtomicU8, Ordering};
++                static LASTC: AtomicU8 = AtomicU8::new(u8::MAX);
++                let bits = (commands.hovered() as u8) | ((commands.is_pointer_button_down_on() as u8) << 1) | ((commands.clicked() as u8) << 2);
++                if LASTC.swap(bits, Ordering::Relaxed) != bits {
++                    eprintln!(
++                        "phone commands state: hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} enabled={} id={:?} layer={:?} pass={}",
++                        bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
++                        cmd_rect.left(), cmd_rect.top(), cmd_rect.right(), cmd_rect.bottom(),
++                        ui.ctx().input(|i| i.pointer.hover_pos()), ui.is_enabled(), commands.id, ui.layer_id(),
++                        ui.ctx().cumulative_pass_nr(),
++                    );
++                }
++            }
+             if commands.clicked() {
+                 // Pressing Commands again closes the menu it opened: a menu left over the canvas has
+                 // to be dismissed by a control that is on the screen.
+@@ -382,10 +396,12 @@
+                             | ((response.clicked() as u16) << 2)
+                             | ((index as u16) << 3);
+                         if LAST.swap(bits, Ordering::Relaxed) != bits {
++                            let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                             eprintln!(
+-                                "phone strip state: index={index} hovered={} down={} clicked={} id={:?} layer={:?} clip={:?} pass={}",
++                                "phone strip state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} enabled={} id={:?} layer={:?} pass={}",
+                                 bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+-                                response.id, ui.layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
++                                rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
++                                ui.is_enabled(), response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+                             );
+                         }
+                     }
+@@ -525,10 +541,12 @@
+                     | ((response.clicked() as u16) << 2)
+                     | ((index as u16) << 3);
+                 if LAST.swap(bits, Ordering::Relaxed) != bits {
++                    let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+                     eprintln!(
+-                        "phone dock state: index={index} hovered={} down={} clicked={} id={:?} layer={:?} clip={:?} pass={}",
++                        "phone dock state: index={index} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} enabled={} id={:?} layer={:?} pass={}",
+                         bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+-                        response.id, ui.layer_id(), ui.clip_rect(), ui.ctx().cumulative_pass_nr(),
++                        rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
++                        ui.is_enabled(), response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+                     );
+                 }
+             }
