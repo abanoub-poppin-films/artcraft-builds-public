@@ -456,13 +456,13 @@ jobs:
             echo "what each key registered and who gets the press:"
             echo '```text'
             echo "-- the live layout (last 30 lines) --"
-            grep -a "phone key diag\|phone press layer" /tmp/vc-proof.log | tail -30 || echo "(none)"
+            grep -a "phone key diag\|phone press" /tmp/vc-proof.log | tail -30 || echo "(none)"
             echo "-- the first layout the app drew (first 8 lines) --"
             grep -a "phone key diag" /tmp/vc-proof.log | head -8 || echo "(none)"
             echo '```'
             echo "app log, the wiring lines:"
             echo '```text'
-            grep -a "phone strip\|phone dock\|phone home\|phone key diag\|phone press layer" /tmp/vc-proof.log | head -200 || echo "(none)"
+            grep -a "phone strip\|phone dock\|phone home\|phone key diag\|phone press" /tmp/vc-proof.log | head -200 || echo "(none)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           DISPLAY=":98" import -window root "png24:/tmp/controls/proof-his.png" 2>/dev/null || true
