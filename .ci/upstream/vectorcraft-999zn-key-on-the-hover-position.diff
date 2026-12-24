@@ -1,0 +1,19 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1069,8 +1069,13 @@
+                             (i.pointer.interact_pos(), i.pointer.hover_pos(), i.pointer.any_down(), i.pointer.any_pressed(), i.pointer.any_released())
+                         });
+                         let layer = pos.and_then(|p| ui.ctx().layer_id_at(p));
+-                        let key = ((pos.map_or(0.0, |p| p.x) * 4.0) as u64 & 0xFFFFF) << 30
+-                            | ((pos.map_or(0.0, |p| p.y) * 4.0) as u64 & 0xFFFFF) << 10
++                        // Keyed on the hover position, not the interact position: interact_pos is
++                        // None whenever no widget is under the pointer, which is exactly the case a
++                        // press that reaches nothing leaves behind, and keying on it printed once and
++                        // then never again.
++                        let seen_pos = hover.or(pos);
++                        let key = ((seen_pos.map_or(0.0, |p| p.x) * 4.0) as u64 & 0xFFFFF) << 30
++                            | ((seen_pos.map_or(0.0, |p| p.y) * 4.0) as u64 & 0xFFFFF) << 10
+                             | ((pressed as u64) << 9) | ((released as u64) << 8) | ((down as u64) << 7);
+                         if SEEN.swap(key, Ordering::Relaxed) != key {
+                             eprintln!(
