@@ -1,7 +1,7 @@
 diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
-@@ -205,6 +205,12 @@ fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &'static str, ink: Color32, size: f32) {
+@@ -205,5 +205,11 @@ fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &'static str, ink: Color32, size: f32) {
       let rect = Rect::from_center_size(at, egui::vec2(size, size)); 
      let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)));
 +    // The mark is paint, not a control. IconButton registers a click-sensing widget at the
