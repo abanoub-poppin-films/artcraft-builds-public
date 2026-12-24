@@ -315,9 +315,9 @@ jobs:
           PPP=${PPP:-3.2}
           VPW=$(grep -a 'phone band ui:' /tmp/vc-proof.log | tail -1 | sed -n 's/.*viewport=\[[0-9.]* [0-9.]*\]-\[\([0-9.]*\) \([0-9.]*\)\].*/\1/p')
           VPH=$(grep -a 'phone band ui:' /tmp/vc-proof.log | tail -1 | sed -n 's/.*viewport=\[[0-9.]* [0-9.]*\]-\[\([0-9.]*\) \([0-9.]*\)\].*/\2/p')
-          OFFX=$(awk -v px="$PXW" -v vp="${VPW:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }')
-          OFFY=$(awk -v px="$PXH" -v vp="${VPH:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }')
-          echo "window ${PXW}x${PXH} px at ${WX},${WY}; app viewport ${VPW}x${VPH} dp at ppp ${PPP}; client offset ${OFFX},${OFFY}" | tee -a "$GITHUB_STEP_SUMMARY"
+          DIFFX=$(awk -v px="$PXW" -v vp="${VPW:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }'); OFFX=0
+          DIFFY=$(awk -v px="$PXH" -v vp="${VPH:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }'); OFFY=0
+          echo "window ${PXW}x${PXH} px at ${WX},${WY}; app viewport ${VPW}x${VPH} dp at ppp ${PPP}; client offset ${OFFX},${OFFY} (zeroed; computed diff ${DIFFX},${DIFFY})" | tee -a "$GITHUB_STEP_SUMMARY"
           # For one key, all four numbers in one line: the rect the app printed, the dp centre taken
           # from it, the pixel asked for, and that centre converted to pixels. If the last two differ,
           # the conversion is the bug. If they agree and the press still does nothing, the press is
@@ -513,7 +513,7 @@ jobs:
             grep -a "phone press:" /tmp/vc-proof.log | tail -40 || echo "(none)"
             echo "-- the two Areas, every sample the app printed --"
             grep -a "phone area:" /tmp/vc-proof.log | tail -40 || echo "(none)"
-            echo "-- the live layout's keys (last 12) --"
+            echo "-- phone band draws (tail) --"; grep -a "phone band draw" /tmp/vc-proof.log | tail -40 || echo "(none)"; echo "-- the live layout's keys (last 12) --"
             grep -a "phone key diag" /tmp/vc-proof.log | tail -12 || echo "(none)"
             echo "-- the first layout the app drew (first 8 lines) --"
             grep -a "phone key diag" /tmp/vc-proof.log | head -8 || echo "(none)"
