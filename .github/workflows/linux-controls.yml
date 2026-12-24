@@ -422,6 +422,18 @@ jobs:
           C3d=$(count); S2d=$(sel)
           echo "  after the low tap the app says: $(grep -a 'label=Clear ' /tmp/vc-proof.log | tail -1 | sed -n 's/.*\(pointer=[^ ]*\).* inside=\([a-z]*\).*/\1 inside=\2/p')" >> "$GITHUB_STEP_SUMMARY"
           ctl '{"id":5,"method":"ui.key","params":{"key":"a","cmd":true}}' > /dev/null
+          # Is the contextual task bar the thing over the dock? It is drawn whenever the selection
+          # offers actions and it is the one widget in the same layer drawn after the band. Escape
+          # clears the selection, so no task bar: then the same dock key is pressed.
+          P0=$(ctl '{"id":41,"method":"ui.inspect"}' | jq -c '.result.panes')
+          ctl '{"id":42,"method":"ui.key","params":{"key":"Escape"}}' > /dev/null
+          sleep 2
+          SEL0=$(sel)
+          tap $(keytap Layers)
+          sleep 2
+          P1=$(ctl '{"id":43,"method":"ui.inspect"}' | jq -c '.result.panes')
+          echo "| tap Layers after Escape (no task bar) | $(keytap Layers) | selection $SEL0, panes $P0 | panes $P1 | $([ "$P0" != "$P1" ] && echo opened || echo NO CHANGE) |" >> "$GITHUB_STEP_SUMMARY"
+          ctl '{"id":44,"method":"ui.key","params":{"key":"Escape"}}' > /dev/null
           sleep 1
           tap $(keytap Duplicate)
           C4=$(count)
