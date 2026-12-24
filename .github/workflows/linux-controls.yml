@@ -474,8 +474,10 @@ jobs:
             echo '```'
             echo "what each key registered and who gets the press:"
             echo '```text'
-            echo "-- the live layout (last 30 lines) --"
-            grep -a "phone key diag\|phone press" /tmp/vc-proof.log | tail -30 || echo "(none)"
+            echo "-- every pointer the app received (last 40) --"
+            grep -a "phone press:" /tmp/vc-proof.log | tail -40 || echo "(none)"
+            echo "-- the live layout's keys (last 12) --"
+            grep -a "phone key diag" /tmp/vc-proof.log | tail -12 || echo "(none)"
             echo "-- the first layout the app drew (first 8 lines) --"
             grep -a "phone key diag" /tmp/vc-proof.log | head -8 || echo "(none)"
             echo '```'
