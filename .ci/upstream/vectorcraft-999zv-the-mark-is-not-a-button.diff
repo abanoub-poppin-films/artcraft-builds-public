@@ -2,7 +2,7 @@ diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
 @@ -216,3 +216,9 @@ fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &'static str, ink: Color32, size: f32) {
-    +    // The mark is paint, not a control. IconButton registers a click-sensing widget at the
+   +    // The mark is paint, not a control. IconButton registers a click-sensing widget at the
 +    // exact centre of the key that owns this mark, after that key registered itself, so egui
 +    // hands hover and the press to the icon and this function discards them: the key beneath
 +    // reports hovered=false with the pointer inside its rect (Controls run 81). Disabling the
