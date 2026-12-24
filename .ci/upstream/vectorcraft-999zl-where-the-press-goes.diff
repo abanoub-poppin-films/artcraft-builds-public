@@ -1,0 +1,52 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -384,6 +384,24 @@
+                 egui::vec2(strip_cell, strip_h - 8.0),
+             );
+             let response = ui.interact(rect, ui.scope_id().with(("strip", index)), Sense::click());
++            {
++                // What the widget actually registered, not what it painted: the layer it lives in,
++                // the clip its interaction was cut to, and the rect egui will hit-test. Printed once
++                // per cell position, so one frame with one press names where a press goes.
++                use std::sync::atomic::{AtomicU32, Ordering};
++                static SEEN: AtomicU32 = AtomicU32::new(u32::MAX);
++                let key = (((rect.top() * 4.0) as u32) & 0xFFFF) << 16 | (((rect.left() * 4.0) as u32) & 0xFFFF);
++                if SEEN.swap(key, Ordering::Relaxed) != key {
++                    eprintln!(
++                        "phone key diag: label={label} ui_layer={:?} ui_clip=[{:.1} {:.1}]-[{:.1} {:.1}] interact_rect=[{:.1} {:.1}]-[{:.1} {:.1}] ui_max=[{:.1} {:.1}]-[{:.1} {:.1}] visible={} enabled={}",
++                        ui.layer_id(),
++                        ui.clip_rect().left(), ui.clip_rect().top(), ui.clip_rect().right(), ui.clip_rect().bottom(),
++                        response.interact_rect.left(), response.interact_rect.top(), response.interact_rect.right(), response.interact_rect.bottom(),
++                        ui.max_rect().left(), ui.max_rect().top(), ui.max_rect().right(), ui.max_rect().bottom(),
++                        ui.is_visible(), ui.is_enabled(),
++                    );
++                }
++            }
+             outline(ui, rect);
+             match index {
+                 // The two wells: 48 x 22 with the 1.5 border inside the box, the empty stroke well
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1056,6 +1056,20 @@
+                     );
+                     phone_shell::action_bar(&mut band_ui, cx, app);
+                     {
++                        // The layer egui will hand a press to at the pointer, beside the layer the
++                        // band's own keys registered in. If those two differ, the band is under
++                        // something and no rect of its own can win.
++                        if let Some(pos) = ui.ctx().input(|i| i.pointer.hover_pos()) {
++                            use std::sync::atomic::{AtomicU64, Ordering};
++                            static SEEN: AtomicU64 = AtomicU64::new(u64::MAX);
++                            let layer = ui.ctx().layer_id_at(pos);
++                            let key = ((pos.x * 4.0) as u64 & 0xFFFFF) << 20 | ((pos.y * 4.0) as u64 & 0xFFFFF);
++                            if SEEN.swap(key, Ordering::Relaxed) != key {
++                                eprintln!("phone press layer: pointer={:?} top_layer={:?} band_layer={:?}", pos, layer, ui.layer_id());
++                            }
++                        }
++                    }
++                    {
+                         // One line with the whole layout, so a single frame proves it: the shares the rows are
+                         // drawn at, both slot heights, the canvas rect the fit is given, and whether the status
+                         // inset was reclaimed. Printed when the window's size changes.
