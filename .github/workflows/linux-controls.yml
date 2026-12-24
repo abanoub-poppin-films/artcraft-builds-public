@@ -403,6 +403,12 @@ jobs:
           ctl '{"id":10,"method":"ui.pointer","params":{"events":[{"kind":"down","x":455,"y":250},{"kind":"up","x":455,"y":250}]}}' > /tmp/proof-ctlclick.json
           sleep 2
           C3c=$(count); S2c=$(sel)
+          # Differential: the same x, 133 px lower. If the app scaled incoming pointer y by the
+          # window/client ratio it would read this as the cell's centre; if it does not, this is the
+          # dock row. Both taps in one pass, so the answer cannot be misread.
+          tap 1457 931
+          C3d=$(count); S2d=$(sel)
+          echo "  after the low tap the app says: $(grep -a 'label=Clear ' /tmp/vc-proof.log | tail -1 | sed -n 's/.*\(pointer=[^ ]*\).* inside=\([a-z]*\).*/\1 inside=\2/p')" >> "$GITHUB_STEP_SUMMARY"
           ctl '{"id":5,"method":"ui.key","params":{"key":"a","cmd":true}}' > /dev/null
           sleep 1
           tap $(keytap Duplicate)
@@ -437,6 +443,7 @@ jobs:
           tap $(keytap Clear)
           SB=$(sel)
           echo "| press the Clear cell with the select tool (who claims it) | $(keytap Clear) | selection $SA | selection $SB | $([ "${SB:-1}" -eq 0 ] && echo the-canvas-claimed-it || echo nothing-claimed-it) |" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "| tap 133 px lower, same x (differential) | 1457 931 | $C3c, selection $S2c | $C3d, selection $S2d | $([ "${C3d:-9}" -lt "${C3c:-0}" ] && echo dropped || echo NO CHANGE) |"
           echo "| select all then real click Duplicate | $(keytap Duplicate) (ppp $PPP) | $C3 | $C4 | $([ "${C4:-0}" -gt "${C3:-0}" ] && echo grew || echo NO CHANGE) |"
             echo ""
             echo "Layers sheet (ui.inspect after the press):"
