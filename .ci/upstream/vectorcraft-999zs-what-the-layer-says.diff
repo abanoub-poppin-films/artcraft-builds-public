@@ -1,0 +1,65 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1043,8 +1043,9 @@
+                     // in it was painted, registered, visible and enabled, the pointer reached it to
+                     // the tenth of a dp, and egui still handed the press to the background layer:
+                     // the band now sits above whatever the body draws after it.
+-                    egui::Area::new(egui::Id::new("vc-phone-title-band"))
++                    let title_area = egui::Area::new(egui::Id::new("vc-phone-title-band"))
+                         .order(egui::Order::Foreground)
++                        .interactable(true)
+                         .fixed_pos(title_band.min)
+                         .show(ui.ctx(), |ui| {
+                             ui.set_max_width(title_band.width());
+@@ -1055,12 +1056,29 @@
+                             ui.spacing_mut().item_spacing.y = 0.0;
+                             phone_shell::title_bar(ui, cx, app);
+                         });
++                    {
++                        // What the layer itself says, not what the builder chain looks like: a layer
++                        // that is not interactable paints its children and never gives them hover or
++                        // clicks, which is exactly the signature the keys show.
++                        use std::sync::atomic::{AtomicU32, Ordering};
++                        static SEEN: AtomicU32 = AtomicU32::new(u32::MAX);
++                        let r = title_area.response.rect;
++                        let key = ((r.top() * 4.0) as u32) << 16 | ((r.left() * 4.0) as u32 & 0xFFFF);
++                        if SEEN.swap(key, Ordering::Relaxed) != key {
++                            eprintln!(
++                                "phone area: title rect=[{:.1} {:.1}]-[{:.1} {:.1}] contains_pointer={} hovered={} enabled={}",
++                                r.left(), r.top(), r.right(), r.bottom(),
++                                title_area.response.contains_pointer(), title_area.response.hovered(), title_area.response.enabled(),
++                            );
++                        }
++                    }
+                     let band = egui::Rect::from_min_max(
+                         egui::pos2(body.left(), frame_bottom - bands.actions),
+                         egui::pos2(body.right(), frame_bottom),
+                     );
+-                    egui::Area::new(egui::Id::new("vc-phone-action-band"))
++                    let action_area = egui::Area::new(egui::Id::new("vc-phone-action-band"))
+                         .order(egui::Order::Foreground)
++                        .interactable(true)
+                         .fixed_pos(band.min)
+                         .show(ui.ctx(), |ui| {
+                             ui.set_max_width(band.width());
+@@ -1068,6 +1086,19 @@
+                             phone_shell::action_bar(ui, cx, app);
+                         });
+                     {
++                        use std::sync::atomic::{AtomicU32, Ordering};
++                        static SEEN: AtomicU32 = AtomicU32::new(u32::MAX);
++                        let r = action_area.response.rect;
++                        let key = ((r.top() * 4.0) as u32) << 16 | ((r.left() * 4.0) as u32 & 0xFFFF);
++                        if SEEN.swap(key, Ordering::Relaxed) != key {
++                            eprintln!(
++                                "phone area: action rect=[{:.1} {:.1}]-[{:.1} {:.1}] contains_pointer={} hovered={} enabled={}",
++                                r.left(), r.top(), r.right(), r.bottom(),
++                                action_area.response.contains_pointer(), action_area.response.hovered(), action_area.response.enabled(),
++                            );
++                        }
++                    }
++                    {
+                         // The layer egui will hand a press to at the pointer, beside the layer the
+                         // band's own keys registered in. If those two differ, the band is under
+                         // something and no rect of its own can win.

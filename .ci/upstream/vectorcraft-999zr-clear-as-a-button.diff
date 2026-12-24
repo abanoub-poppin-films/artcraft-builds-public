@@ -1,0 +1,21 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -383,7 +383,16 @@
+                 egui::pos2(band.left() + INSET + index as f32 * strip_cell, band.top()),
+                 egui::vec2(strip_cell, strip_h - 8.0),
+             );
+-            let response = ui.interact(rect, ui.scope_id().with(("strip", index)), Sense::click());
++            // Clear, as a real egui Button placed on the cell's own rect. Every other key is still a
++            // raw interact rect, and not one of them has ever reported hover or a click at this
++            // window size even with the pointer inside the rect and the band on top. If this one
++            // hovers and fires, the keys become Buttons; if it does not, the fault is in how the
++            // window's pointer reaches egui's hit test at all.
++            let response = if index == 5 {
++                ui.put(rect, egui::Button::new("").frame(false))
++            } else {
++                ui.interact(rect, ui.scope_id().with(("strip", index)), Sense::click())
++            };
+             {
+                 // What the widget actually registered, not what it painted: the layer it lives in,
+                 // the clip its interaction was cut to, and the rect egui will hit-test. Printed once
