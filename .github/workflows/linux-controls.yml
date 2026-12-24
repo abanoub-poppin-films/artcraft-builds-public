@@ -372,6 +372,18 @@ jobs:
           }
           count() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '[.result.layers[].children[]] | length'; }
           sel() { ctl '{"id":9,"method":"document.inspect","params":{"depth":1}}' | jq '.result.selection | length'; }
+          # Ordering test: press the band on a fresh app, before the canvas has ever been touched, so
+          # a pointer grab left behind by a canvas drag cannot be the reason. A selection is made
+          # through the control channel, then one press on Clear.
+          ctl '{"id":31,"method":"app.open","params":{"path":"/tmp/proof.svg"}}' > /dev/null
+          sleep 2
+          ctl '{"id":32,"method":"ui.key","params":{"key":"a","cmd":true}}' > /dev/null
+          sleep 1
+          F1=$(count); FS=$(sel)
+          tap $(keytap Clear)
+          F2=$(count); FS2=$(sel)
+          echo "| fresh app: press Clear before any canvas drag | $(keytap Clear) | $F1, selection $FS | $F2, selection $FS2 | $([ "${F2:-9}" -lt "${F1:-0}" ] && echo dropped || echo NO CHANGE) |" >> "$GITHUB_STEP_SUMMARY"
+          echo "  after the fresh press the app says: $(grep -a 'label=Clear ' /tmp/vc-proof.log | tail -1 | sed -n 's/.*\(pointer=[^ ]*\).* inside=\([a-z]*\).*/\1 inside=\2/p')" >> "$GITHUB_STEP_SUMMARY"
           ctl '{"id":1,"method":"app.open","params":{"path":"/tmp/proof.svg"}}' > /tmp/proof-open.json
           sleep 2
           echo "frame rate at his window: $(ctl '{"id":8,"method":"ui.inspect"}' | jq -c '.result.perf')" | tee -a "$GITHUB_STEP_SUMMARY"
