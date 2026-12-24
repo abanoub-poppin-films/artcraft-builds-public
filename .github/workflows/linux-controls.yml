@@ -435,6 +435,15 @@ jobs:
           echo "| tap Layers after Escape (no task bar) | $(keytap Layers) | selection $SEL0, panes $P0 | panes $P1 | $([ "$P0" != "$P1" ] && echo opened || echo NO CHANGE) |" >> "$GITHUB_STEP_SUMMARY"
           ctl '{"id":44,"method":"ui.key","params":{"key":"Escape"}}' > /dev/null
           sleep 1
+          # Does anything in the shell take a press at all at this size? The Commands button sits in
+          # the title band at the top, far from the bottom band: if it responds, the shell's
+          # interaction works and only the bottom is covered; if it does not, the whole body is
+          # covered by something drawn after it.
+          D0=$(ctl '{"id":45,"method":"ui.inspect"}' | jq -c '{dialogs: .result.dialogs, panes: .result.panes}')
+          tap 1336 58
+          sleep 2
+          D1=$(ctl '{"id":46,"method":"ui.inspect"}' | jq -c '{dialogs: .result.dialogs, panes: .result.panes}')
+          echo "| tap Commands in the title band | 1336 58 | $D0 | $D1 | $([ "$D0" != "$D1" ] && echo opened || echo NO CHANGE) |" >> "$GITHUB_STEP_SUMMARY"
           tap $(keytap Duplicate)
           C4=$(count)
           tap $(keytap Layers)
