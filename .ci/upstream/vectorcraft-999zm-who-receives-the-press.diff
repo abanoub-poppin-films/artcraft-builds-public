@@ -1,0 +1,36 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1059,14 +1059,24 @@
+                         // The layer egui will hand a press to at the pointer, beside the layer the
+                         // band's own keys registered in. If those two differ, the band is under
+                         // something and no rect of its own can win.
+-                        if let Some(pos) = ui.ctx().input(|i| i.pointer.hover_pos()) {
+-                            use std::sync::atomic::{AtomicU64, Ordering};
+-                            static SEEN: AtomicU64 = AtomicU64::new(u64::MAX);
+-                            let layer = ui.ctx().layer_id_at(pos);
+-                            let key = ((pos.x * 4.0) as u64 & 0xFFFFF) << 20 | ((pos.y * 4.0) as u64 & 0xFFFFF);
+-                            if SEEN.swap(key, Ordering::Relaxed) != key {
+-                                eprintln!("phone press layer: pointer={:?} top_layer={:?} band_layer={:?}", pos, layer, ui.layer_id());
+-                            }
++                        // Unconditional on change: every pointer position, press and release the app
++                        // actually received, and the layer egui would hand it to. If the taps produce
++                        // no line at all, the window is receiving no pointer input; if they produce a
++                        // line with a different top layer, that layer is the one taking the press.
++                        use std::sync::atomic::{AtomicU64, Ordering};
++                        static SEEN: AtomicU64 = AtomicU64::new(u64::MAX);
++                        let (pos, hover, down, pressed, released) = ui.ctx().input(|i| {
++                            (i.pointer.interact_pos(), i.pointer.hover_pos(), i.pointer.any_down(), i.pointer.any_pressed(), i.pointer.any_released())
++                        });
++                        let layer = pos.and_then(|p| ui.ctx().layer_id_at(p));
++                        let key = ((pos.map_or(0.0, |p| p.x) * 4.0) as u64 & 0xFFFFF) << 30
++                            | ((pos.map_or(0.0, |p| p.y) * 4.0) as u64 & 0xFFFFF) << 10
++                            | ((pressed as u64) << 9) | ((released as u64) << 8) | ((down as u64) << 7);
++                        if SEEN.swap(key, Ordering::Relaxed) != key {
++                            eprintln!(
++                                "phone press: interact_pos={:?} hover_pos={:?} down={} pressed={} released={} top_layer={:?} band_layer={:?}",
++                                pos, hover, down, pressed, released, layer, ui.layer_id()
++                            );
+                         }
+                     }
+                     {
