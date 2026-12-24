@@ -1,0 +1,53 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1036,25 +1036,34 @@
+                     ui.scope_builder(egui::UiBuilder::new().max_rect(canvas), |ui| {
+                         panel_docking::show(app, ui, cx.shell().as_ref());
+                     });
+-                    let mut title_ui = ui.new_child(
+-                        egui::UiBuilder::new()
+-                            .max_rect(title_band)
+-                            .layout(egui::Layout::top_down(egui::Align::Min)),
+-                    );
+-                    // The two rows of the band sit flush: egui's item spacing between them was 4 dp, so the
+-                    // band drew 100 dp into a 96 dp slot and its second row covered the canvas's top 9 px.
+-                    title_ui.spacing_mut().item_spacing.y = 0.0;
+-                    phone_shell::title_bar(&mut title_ui, cx, app);
++                    // The shell's chrome goes in its own foreground layer. At his window every key
++                    // in it was painted, registered, visible and enabled, the pointer reached it to
++                    // the tenth of a dp, and egui still handed the press to the background layer:
++                    // the band now sits above whatever the body draws after it.
++                    egui::Area::new(egui::Id::new("vc-phone-title-band"))
++                        .order(egui::Order::Foreground)
++                        .fixed_pos(title_band.min)
++                        .show(ui.ctx(), |ui| {
++                            ui.set_max_width(title_band.width());
++                            ui.set_max_height(title_band.height());
++                            // The two rows of the band sit flush: egui's item spacing between them was
++                            // 4 dp, so the band drew 100 dp into a 96 dp slot and its second row
++                            // covered the canvas's top 9 px.
++                            ui.spacing_mut().item_spacing.y = 0.0;
++                            phone_shell::title_bar(ui, cx, app);
++                        });
+                     let band = egui::Rect::from_min_max(
+                         egui::pos2(body.left(), frame_bottom - bands.actions),
+                         egui::pos2(body.right(), frame_bottom),
+                     );
+-                    let mut band_ui = ui.new_child(
+-                        egui::UiBuilder::new()
+-                            .max_rect(band)
+-                            .layout(egui::Layout::top_down(egui::Align::Min)),
+-                    );
+-                    phone_shell::action_bar(&mut band_ui, cx, app);
++                    egui::Area::new(egui::Id::new("vc-phone-action-band"))
++                        .order(egui::Order::Foreground)
++                        .fixed_pos(band.min)
++                        .show(ui.ctx(), |ui| {
++                            ui.set_max_width(band.width());
++                            ui.set_max_height(band.height());
++                            phone_shell::action_bar(ui, cx, app);
++                        });
+                     {
+                         // The layer egui will hand a press to at the pointer, beside the layer the
+                         // band's own keys registered in. If those two differ, the band is under
