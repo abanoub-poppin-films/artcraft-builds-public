@@ -353,6 +353,20 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             printf '%d %d\n' "$px" "$py"
           }
+          # The press, split in two. A tap that never clicks can be a press whose release egui never
+          # sees; this prints the app's own state after the move, after the down, while it is held,
+          # and after the up, so the answer is which half egui actually received.
+          split() {
+            local label="$1" x="$2" y="$3" state="$4"
+            xdotool mousemove --sync $((WX + OFFX + x)) $((WY + OFFY + y)); sleep 0.4
+            echo "  $label: after the MOVE, the app says: $(grep -a "$state" /tmp/vc-proof.log | tail -1 | cut -c1-240)" | tee -a "$GITHUB_STEP_SUMMARY"
+            xdotool mousedown 1; sleep 0.15
+            echo "  $label: after the DOWN +150 ms, the app says: $(grep -a "$state" /tmp/vc-proof.log | tail -1 | cut -c1-240)" | tee -a "$GITHUB_STEP_SUMMARY"
+            sleep 0.6
+            echo "  $label: still held at 750 ms, the app says: $(grep -a "$state" /tmp/vc-proof.log | tail -1 | cut -c1-240)" | tee -a "$GITHUB_STEP_SUMMARY"
+            xdotool mouseup 1; sleep 0.6
+            echo "  $label: after the UP, the app says: $(grep -a "$state" /tmp/vc-proof.log | tail -1 | cut -c1-240)" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
           # What the app itself said about the pointer right after a press, for the same key.
           after() {
             local label="$1"
@@ -406,6 +420,7 @@ jobs:
           # The probe: the paint rects moved to absolute coordinates but the clickable area may have
           # stayed where the layout cursor was - 48 dp (154 px at ppp 3.20) higher. One tap there
           # settles whether paint and hit area disagree, without touching the app.
+          split Clear $(keytap Clear) "label=Clear "
           tap $(keytap Clear | awk '{printf "%d %d\n", $1, $2 - 154}')
           C3b=$(count); S2b=$(sel)
           # Second probe: press the same painted cell through the control channel's own pointer. If
@@ -440,8 +455,7 @@ jobs:
           # interaction works and only the bottom is covered; if it does not, the whole body is
           # covered by something drawn after it.
           D0=$(ctl '{"id":45,"method":"ui.inspect"}' | jq -c '{dialogs: .result.dialogs, panes: .result.panes}')
-          tap 1336 58
-          sleep 2
+          split Commands 1336 58 "phone commands state"
           D1=$(ctl '{"id":46,"method":"ui.inspect"}' | jq -c '{dialogs: .result.dialogs, panes: .result.panes}')
           echo "| tap Commands in the title band | 1336 58 | $D0 | $D1 | $([ "$D0" != "$D1" ] && echo opened || echo NO CHANGE) |" >> "$GITHUB_STEP_SUMMARY"
           tap $(keytap Duplicate)
@@ -497,6 +511,8 @@ jobs:
             echo '```text'
             echo "-- every pointer the app received (last 40) --"
             grep -a "phone press:" /tmp/vc-proof.log | tail -40 || echo "(none)"
+            echo "-- the two Areas, every sample the app printed --"
+            grep -a "phone area:" /tmp/vc-proof.log | tail -40 || echo "(none)"
             echo "-- the live layout's keys (last 12) --"
             grep -a "phone key diag" /tmp/vc-proof.log | tail -12 || echo "(none)"
             echo "-- the first layout the app drew (first 8 lines) --"
@@ -504,7 +520,7 @@ jobs:
             echo '```'
             echo "app log, the wiring lines:"
             echo '```text'
-            grep -a "phone strip\|phone dock\|phone home\|phone key diag\|phone press" /tmp/vc-proof.log | head -200 || echo "(none)"
+            grep -a "phone strip\|phone dock\|phone home\|phone key diag\|phone press\|phone area\|phone commands" /tmp/vc-proof.log | head -240 || echo "(none)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           DISPLAY=":98" import -window root "png24:/tmp/controls/proof-his.png" 2>/dev/null || true
