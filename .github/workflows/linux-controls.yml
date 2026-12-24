@@ -255,12 +255,24 @@ jobs:
           sleep 8
           GW=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^WIDTH=//p')
           GH=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^HEIGHT=//p')
-          if [ "${GW:-0}" != "2400" ] || [ "${GH:-0}" != "1080" ]; then
-            xdotool windowsize "$WID" $((2400 + 2400 - ${GW:-2400})) $((1080 + 1080 - ${GH:-1080})) 2>/dev/null
-            sleep 6
+          # xdotool reports the window it was given, which is 1080 even when the app's own viewport is
+          # 926: the client area is shorter than the window. The shortfall is measured from the app's
+          # own viewport at its own ppp and added to the request, twice, until the app itself says
+          # 2400x1080.
+          for pass in 1 2 3; do
+            VPW_NOW=$(grep -a 'phone band ui:' /tmp/vc-proof.log | tail -1 | sed -n 's/.*viewport=\[[0-9.]* [0-9.]*\]-\[\([0-9.]*\) \([0-9.]*\)\].*/\1/p')
+            VPH_NOW=$(grep -a 'phone band ui:' /tmp/vc-proof.log | tail -1 | sed -n 's/.*viewport=\[[0-9.]* [0-9.]*\]-\[\([0-9.]*\) \([0-9.]*\)\].*/\2/p')
+            P_NOW=$(grep -a 'ppp=' /tmp/vc-proof.log | tail -1 | sed -n 's/.*ppp=\([0-9.]*\).*/\1/p')
+            P_NOW=${P_NOW:-3.2}
+            SHORT_W=$(awk -v vp="${VPW_NOW:-0}" -v p="$P_NOW" 'BEGIN { printf "%d", 2400 - vp * p + 0.5 }')
+            SHORT_H=$(awk -v vp="${VPH_NOW:-0}" -v p="$P_NOW" 'BEGIN { printf "%d", 1080 - vp * p + 0.5 }')
+            if [ "${SHORT_W:-0}" -eq 0 ] && [ "${SHORT_H:-0}" -eq 0 ]; then break; fi
             GW=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^WIDTH=//p')
             GH=$(xdotool getwindowgeometry --shell "$WID" | sed -n 's/^HEIGHT=//p')
-          fi
+            xdotool windowsize "$WID" $(( ${GW:-2400} + SHORT_W )) $(( ${GH:-1080} + SHORT_H )) 2>/dev/null
+            sleep 5
+          done
+          echo "app viewport now $(grep -a 'phone band ui:' /tmp/vc-proof.log | tail -1 | sed -n 's/.*viewport=\(\[[^]]*\]-\[[^]]*\]\).*/\1/p')" | tee -a "$GITHUB_STEP_SUMMARY"
           ctl() {
             local req="$1"
             exec 3<>/dev/tcp/127.0.0.1/8765 || { echo '{"ok":false,"error":"no port"}'; return 1; }
@@ -310,9 +322,22 @@ jobs:
           # from it, the pixel asked for, and that centre converted to pixels. If the last two differ,
           # the conversion is the bug. If they agree and the press still does nothing, the press is
           # not the problem.
+          # A key's line is only usable if it belongs to the layout the app is in now: the strip band
+          # starts at the viewport's height minus 108 dp and the dock's at minus 60. The log carries
+          # every layout the window passed through, and taking the last line regardless is how a tap
+          # anchored to a 337.5 dp layout landed 28 dp below a 289.4 dp cell.
+          keyband() { case "$1" in Undo|Redo|Save|Export|Layers|"Tool options"|Select) echo 60 ;; *) echo 108 ;; esac; }
           keytap() {
-            local label="$1" line rect cx cy px py dpcx dpcy
-            line=$(grep -a "label=$label " /tmp/vc-proof.log | tail -1)
+            local label="$1" line rect cx cy px py dpcx dpcy want tol pick
+            want=$(awk -v v="${VPH:-0}" -v off="$(keyband "$label")" 'BEGIN { printf "%.1f", v - off }')
+            tol=3
+            pick=""
+            while IFS= read -r cand; do
+              bt=$(printf '%s\n' "$cand" | sed -n 's/.*band_top=\([0-9.]*\).*/\1/p')
+              [ -n "$bt" ] || continue
+              if awk -v a="$bt" -v b="$want" -v t="$tol" 'BEGIN { d = a - b; if (d < 0) d = -d; exit !(d <= t) }'; then pick="$cand"; fi
+            done < <(grep -a "label=$label " /tmp/vc-proof.log)
+            line="${pick:-$(grep -a "label=$label " /tmp/vc-proof.log | tail -1)}"
             test -n "$line" || { echo "no printed rect for $label" >&2; return 1; }
             rect=$(echo "$line" | sed -n 's/.*rect=\(\)\{0,1\}\(\[[0-9.]* [0-9.]*\]-\[[0-9.]* [0-9.]*\]\).*/\2/p')
             [ -n "$rect" ] || rect=$(echo "$line" | sed -n 's/.*\(\[[0-9.]* [0-9.]*\]-\[[0-9.]* [0-9.]*\]\).*/\1/p')
