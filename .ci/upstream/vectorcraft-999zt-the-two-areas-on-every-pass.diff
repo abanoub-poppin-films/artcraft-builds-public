@@ -1,0 +1,67 @@
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1057,18 +1057,26 @@
+                             phone_shell::title_bar(ui, cx, app);
+                         });
+                     {
+-                        // What the layer itself says, not what the builder chain looks like: a layer
+-                        // that is not interactable paints its children and never gives them hover or
+-                        // clicks, which is exactly the signature the keys show.
+-                        use std::sync::atomic::{AtomicU32, Ordering};
+-                        static SEEN: AtomicU32 = AtomicU32::new(u32::MAX);
++                        // Same key as the press line: the pointer's own position and the button's
++                        // state, so every move, press and release prints a fresh reading for this
++                        // Area. Keyed on the rect it printed once and then never again, which is why
++                        // the action band's line never appeared in the last run.
++                        use std::sync::atomic::{AtomicU64, Ordering};
++                        static SEEN: AtomicU64 = AtomicU64::new(u64::MAX);
+                         let r = title_area.response.rect;
+-                        let key = ((r.top() * 4.0) as u32) << 16 | ((r.left() * 4.0) as u32 & 0xFFFF);
++                        let (pos, hover, down, pressed, released) = ui.ctx().input(|i| {
++                            (i.pointer.interact_pos(), i.pointer.hover_pos(), i.pointer.any_down(), i.pointer.any_pressed(), i.pointer.any_released())
++                        });
++                        let seen_pos = hover.or(pos);
++                        let key = ((seen_pos.map_or(0.0, |p| p.x) * 4.0) as u64 & 0xFFFFF) << 30
++                            | ((seen_pos.map_or(0.0, |p| p.y) * 4.0) as u64 & 0xFFFFF) << 10
++                            | ((pressed as u64) << 9) | ((released as u64) << 8) | ((down as u64) << 7);
+                         if SEEN.swap(key, Ordering::Relaxed) != key {
+                             eprintln!(
+-                                "phone area: title rect=[{:.1} {:.1}]-[{:.1} {:.1}] contains_pointer={} hovered={} enabled={}",
++                                "phone area: title rect=[{:.1} {:.1}]-[{:.1} {:.1}] contains_pointer={} hovered={} enabled={} layer={:?} pointer={:?} down={} pressed={} released={}",
+                                 r.left(), r.top(), r.right(), r.bottom(),
+                                 title_area.response.contains_pointer(), title_area.response.hovered(), title_area.response.enabled(),
++                                title_area.response.layer_id, hover, down, pressed, released,
+                             );
+                         }
+                     }
+@@ -1086,15 +1094,26 @@
+                             phone_shell::action_bar(ui, cx, app);
+                         });
+                     {
+-                        use std::sync::atomic::{AtomicU32, Ordering};
+-                        static SEEN: AtomicU32 = AtomicU32::new(u32::MAX);
++                        // Same key as the press line: the pointer's own position and the button's
++                        // state, so every move, press and release prints a fresh reading for this
++                        // Area. Keyed on the rect it printed once and then never again, which is why
++                        // the action band's line never appeared in the last run.
++                        use std::sync::atomic::{AtomicU64, Ordering};
++                        static SEEN: AtomicU64 = AtomicU64::new(u64::MAX);
+                         let r = action_area.response.rect;
+-                        let key = ((r.top() * 4.0) as u32) << 16 | ((r.left() * 4.0) as u32 & 0xFFFF);
++                        let (pos, hover, down, pressed, released) = ui.ctx().input(|i| {
++                            (i.pointer.interact_pos(), i.pointer.hover_pos(), i.pointer.any_down(), i.pointer.any_pressed(), i.pointer.any_released())
++                        });
++                        let seen_pos = hover.or(pos);
++                        let key = ((seen_pos.map_or(0.0, |p| p.x) * 4.0) as u64 & 0xFFFFF) << 30
++                            | ((seen_pos.map_or(0.0, |p| p.y) * 4.0) as u64 & 0xFFFFF) << 10
++                            | ((pressed as u64) << 9) | ((released as u64) << 8) | ((down as u64) << 7);
+                         if SEEN.swap(key, Ordering::Relaxed) != key {
+                             eprintln!(
+-                                "phone area: action rect=[{:.1} {:.1}]-[{:.1} {:.1}] contains_pointer={} hovered={} enabled={}",
++                                "phone area: action rect=[{:.1} {:.1}]-[{:.1} {:.1}] contains_pointer={} hovered={} enabled={} layer={:?} pointer={:?} down={} pressed={} released={}",
+                                 r.left(), r.top(), r.right(), r.bottom(),
+                                 action_area.response.contains_pointer(), action_area.response.hovered(), action_area.response.enabled(),
++                                action_area.response.layer_id, hover, down, pressed, released,
+                             );
+                         }
+                     }
