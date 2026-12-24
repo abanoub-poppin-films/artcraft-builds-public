@@ -1,0 +1,59 @@
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -226,7 +226,48 @@
+ }
+ 
+ /// The title band: the file row and the control bar, in the shell's title slot.
++/// Counts how many times each band is drawn in one frame. A band drawn twice in the same frame
++/// registers the same widget id twice, and egui then resolves the interaction against one
++/// registration while the state line prints the other: the signature is a rect that is right, a
++/// layer that is right, enabled, the pointer inside, and hovered=false. One line per frame with
++/// both counts, and a line at the moment a band is drawn a second time in the same frame. Quiet
++/// once the counts are 1 and 1, so the log stays readable.
++pub fn note_band_draw(ui: &Ui, band: &str) {
++    use std::sync::atomic::{AtomicU64, Ordering};
++    static FRAME: AtomicU64 = AtomicU64::new(u64::MAX);
++    static TITLE: AtomicU64 = AtomicU64::new(0);
++    static ACTION: AtomicU64 = AtomicU64::new(0);
++    static PRINTED: AtomicU64 = AtomicU64::new(0);
++    let f = ui.ctx().cumulative_frame_nr();
++    let prev = FRAME.load(Ordering::Relaxed);
++    if prev != f {
++        if prev != u64::MAX {
++            let t = TITLE.swap(0, Ordering::Relaxed);
++            let a = ACTION.swap(0, Ordering::Relaxed);
++            let printed = PRINTED.fetch_add(1, Ordering::Relaxed);
++            if printed < 3 || t != 1 || a != 1 {
++                eprintln!("phone band draws: frame={prev} title={t} action={a}");
++            }
++        }
++        FRAME.store(f, Ordering::Relaxed);
++    }
++    let n = if band == "title" {
++        TITLE.fetch_add(1, Ordering::Relaxed) + 1
++    } else {
++        ACTION.fetch_add(1, Ordering::Relaxed) + 1
++    };
++    if n > 1 {
++        eprintln!(
++            "phone band draw: REPEAT frame={f} band={band} n={n} layer={:?} ui_id={:?} rect=[{:.1} {:.1}]-[{:.1} {:.1}]",
++            ui.layer_id(),
++            ui.id(),
++            ui.max_rect().left(), ui.max_rect().top(), ui.max_rect().right(), ui.max_rect().bottom(),
++        );
++    }
++}
++
+ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
++    note_band_draw(ui, "title");
+     use std::sync::atomic::Ordering;
+     // The phone layout installs itself once. Until it runs, the saved desktop workspace draws its
+     // own tool rail over the shell, which is the one thing the design does not have.
+@@ -334,6 +375,7 @@
+ /// The strip and the dock, in the shell's bottom slot: 56 of strip over 96 of dock, both on
+ /// `color.raised`, which is what the frames paint from y=2206 to y=2539 (151.8 dp).
+ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
++    note_band_draw(ui, "action");
+     use std::sync::atomic::Ordering;
+ 
+     let width = if cx.rect.width() > 0.0 { cx.rect.width() } else { ui.max_rect().width() };
