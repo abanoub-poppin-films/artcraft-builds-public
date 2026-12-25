@@ -12,8 +12,8 @@ diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
 @@ -20,5 +20,6 @@
  interface-fonts = []
  # The Android phone shell, compiled into a desktop build for the Linux harness that captures the
- # phone's screens. Off by default: an ordinary desktop or web build keeps its desktop chrome, and
- # the phone's screens are not compiled into it.
+ # phone's screens at the phone's size (491x1091 dp at 1080x2400, density 2.2). Off, a desktop
+ # build keeps its title bar, menus, options bar and status row.
  phone-shell = []
 +phone-dock = ["dep:egui_dock", "dep:egui_tiles"]
 @@ -80,3 +81,5 @@
