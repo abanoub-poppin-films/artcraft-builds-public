@@ -1,0 +1,24 @@
+diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
+--- a/apps/vectorcraft/Cargo.toml
++++ b/apps/vectorcraft/Cargo.toml
+@@ -15,3 +15,4 @@
+ accessibility = ["eframe/accesskit"]
+ # The Android phone shell on a desktop build, for the Linux harness (see vectorcraft-ui-egui).
+ phone-shell = ["vectorcraft-ui-egui/phone-shell"]
++phone-dock = ["vectorcraft-ui-egui/phone-dock"]
+diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+--- a/crates/ui-egui/Cargo.toml
++++ b/crates/ui-egui/Cargo.toml
+@@ -20,5 +20,6 @@
+ interface-fonts = []
+ # The Android phone shell, compiled into a desktop build for the Linux harness that captures the
+ # phone's screens. Off by default: an ordinary desktop or web build keeps its desktop chrome, and
+ # the phone's screens are not compiled into it.
+ phone-shell = []
++phone-dock = ["dep:egui_dock", "dep:egui_tiles"]
+@@ -80,3 +81,5 @@
+ egui = { workspace = true, features = ["serde", "bytemuck"] }
+ # With egui's `bytemuck` feature the `Pod` impls for the egui types live in egui itself.
+ bytemuck = { workspace = true }
++egui_dock = { version = "0.22", features = ["serde"], optional = true }
++egui_tiles = { version = "0.18", optional = true }
