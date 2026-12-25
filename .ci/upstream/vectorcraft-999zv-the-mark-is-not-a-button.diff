@@ -7,6 +7,6 @@ diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.
 +    // hands hover and the press to the icon and this function discards them: the key beneath
 +    // reports hovered=false with the pointer inside its rect (Controls run 81). Disabling the
 +    // child makes the icon sense nothing, so the press reaches the key that was meant to get it.
-+    child.set_enabled(false);
++    child.disable();
      let spec = IconSpec::svg(IconId::new(name)).data_color(DataColor::new(ink));
      let _ = IconButton::new(spec).show(&mut child);
