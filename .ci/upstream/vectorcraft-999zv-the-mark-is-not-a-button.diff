@@ -10,4 +10,4 @@ diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.
 +    child.set_enabled(false);
       let spec = IconSpec::svg(IconId::new(name)).data_color(DataColor::new(ink)); 
      let _ = IconButton::new(spec).show(&mut child);
- }
+  }
