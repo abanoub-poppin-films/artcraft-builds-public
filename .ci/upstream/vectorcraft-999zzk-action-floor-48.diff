@@ -1,7 +1,9 @@
 diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 7c42008..9bf18a7 100644
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
-@@ -65,7 +65,7 @@ pub const TITLE_FLOOR: f32 = FILE_ROW;
+@@ -64,8 +64,8 @@ pub const MIN_CANVAS: f32 = 220.0;
+ /// does not fit, so this is where the band stops giving way and the control bar row is what goes.
  pub const TITLE_FLOOR: f32 = FILE_ROW;
  /// The least the action band may take: the dock alone, 56 dp. `STRIP` is 0, so this floor equals
 -/// `ACTION_BAND` and the band does not give way below its design height; only the sliver branch in
