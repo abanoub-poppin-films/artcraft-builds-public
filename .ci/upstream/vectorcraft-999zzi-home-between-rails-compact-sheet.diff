@@ -1,0 +1,117 @@
+diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
+index d34e62d..9bcb63e 100644
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -124,6 +124,11 @@ pub(crate) fn show(app: &mut VectorcraftApp, ui: &mut Ui) {
+         marks::release_text_marks(app);
+     }
+     let full = ui.available_rect_before_wrap();
++    // Phone shell rails overlay the canvas edges: home and document get the
++    // rect between the rails, so nothing is clipped under them.
++    let full = crate::phone_shell::content_rect(ui.ctx(), full);
++    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(full).layout(egui::Layout::top_down(egui::Align::Min)));
++    let ui = &mut child;
+     if crate::menus::home_showing(app) {
+         // No type editor shows to lose the keys: the marked text stays as typed.
+         crate::type_editing::keep_marked_text(app);
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index d45ea5f..9cf73f0 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -333,9 +333,24 @@ const RAIL_W: f32 = 56.0;
+ /// Landscape left rail width: two columns of 48 dp keys plus 4 dp padding each side.
+ const RAIL_W_LAND: f32 = 104.0;
+ /// Landscape right panel column width.
+-const PANEL_W_LAND: f32 = 296.0;
+-/// Portrait contextual sheet height above the status bar.
++const PANEL_W_LAND: f32 = 232.0;
++/// Portrait contextual sheet height above the status bar, expanded.
+ const SHEET_H: f32 = 176.0;
++/// Collapsed contextual sheet: one 48 dp row plus padding, canvas stays visible.
++const SHEET_H_COLLAPSED: f32 = 64.0;
++static CTX_EXPANDED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// The rect the canvas/home may use: between the rails, never under them.
++/// Portrait: tool rail left, panel rail right. Landscape: two-column tool
++/// rail left, panel column right.
++pub fn content_rect(ctx: &Context, rect: Rect) -> Rect {
++    if !enabled() { return rect; }
++    let (left, right) = if landscape(ctx) { (RAIL_W_LAND, PANEL_W_LAND) } else { (RAIL_W, RAIL_W) };
++    Rect::from_min_max(
++        egui::pos2(rect.left() + left, rect.top()),
++        egui::pos2((rect.right() - right).max(rect.left() + left + 120.0), rect.bottom()),
++    )
++}
+ 
+ fn landscape(ctx: &Context) -> bool {
+     let r = ctx.viewport_rect();
+@@ -437,10 +452,10 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         let full = crate::chrome::window_title(app);
+         full.split(" \u{2014} ").next().unwrap_or(&full).to_owned()
+     };
+-    let bands = band_heights(ui.ctx());
+-    let k = bands.k_title();
+-    let doc_row = FILE_ROW * k;
+-    let menu_row = (bands.title - doc_row).max(0.0);
++    // Both rows always full height: shrinking them hid the menu row in
++    // landscape and overlapped the title. Menu visibility is not negotiable.
++    let doc_row = FILE_ROW;
++    let menu_row = CONTROL_BAR;
+ 
+     // Document row: Home, name + saved state, Commands search. Nothing sits
+     // under the punch-hole: the row starts below the status inset the shell
+@@ -458,6 +473,7 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         }
+         ui.add_space(4.0);
+         ui.vertical(|ui| {
++            ui.set_max_width((width - 2.0 * KEY - 32.0).max(80.0));
+             ui.add_space(4.0);
+             ui.add(egui::Label::new(egui::RichText::new(title).size(15.0).strong().color(TEXT_PRIMARY)).truncate().selectable(false));
+             // Real save state, never a hard-coded "Saved": a false Saved loses work.
+@@ -487,7 +503,7 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+ 
+     // Menu row: exact original order and names, each key at least 48x48,
+     // horizontally scrollable in portrait, all visible in landscape.
+-    if menu_row >= KEY {
++    {
+         band(ui, width, menu_row, CHROME, |ui| {
+             egui::ScrollArea::horizontal().id_salt("vc-phone-menus").show(ui, |ui| {
+                 ui.spacing_mut().item_spacing.x = 0.0;
+@@ -537,7 +553,9 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     let bands = band_heights(&ctx);
+     let top = frame.top() + bands.title;
+     let status_top = frame.bottom() - bands.actions;
+-    let sheet_h = if land { 0.0 } else { SHEET_H };
++    let selection0 = app.session.active().map_or(0, |st| st.selection.subjects().len());
++    let ctx_expanded = CTX_EXPANDED.load(std::sync::atomic::Ordering::Relaxed) || selection0 > 0;
++    let sheet_h = if land { 0.0 } else if ctx_expanded { SHEET_H } else { SHEET_H_COLLAPSED };
+     let rail_bottom = status_top - sheet_h;
+ 
+     // Left tool rail.
+@@ -744,7 +762,7 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         // row + actions. Honest state: no selection disables the actions.
+         let selection = app.session.active().map_or(0, |st| st.selection.subjects().len());
+         let sheet_rect = Rect::from_min_max(
+-            egui::pos2(frame.left() + INSET, status_top - SHEET_H),
++            egui::pos2(frame.left() + INSET, status_top - sheet_h),
+             egui::pos2(frame.right() - INSET, status_top - 4.0),
+         );
+         let mut act: Option<&'static str> = None;
+@@ -776,6 +794,17 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     FontId::proportional(13.0),
+                     TEXT_SECONDARY,
+                 );
++                // 48 dp collapse/expand toggle at the sheet's top-right.
++                let toggle = Rect::from_min_size(
++                    egui::pos2(sheet_rect.right() - 56.0, sheet_rect.top() + 8.0),
++                    egui::vec2(48.0, 48.0),
++                );
++                if wide_button(ui, toggle, ("ctx", 9), if ctx_expanded { "\u{2304}" } else { "\u{2303}" }, true) {
++                    CTX_EXPANDED.store(!ctx_expanded, std::sync::atomic::Ordering::Relaxed);
++                }
++                if !ctx_expanded {
++                    return;
++                }
+                 let half = (sheet_rect.width() - 24.0) / 2.0;
+                 let y = sheet_rect.top() + 76.0;
+                 let r1 = Rect::from_min_size(egui::pos2(sheet_rect.left() + 8.0, y), egui::vec2(half, 48.0));
