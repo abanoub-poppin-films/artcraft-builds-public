@@ -1,0 +1,257 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index ed520f2..66afc9f 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -143,7 +143,11 @@ const STRIP_LABELS: [&str; 9] = ["Fill", "Stroke", "Copy", "Cut", "Duplicate", "
+ const DOCK_LABELS: [&str; 7] = ["Undo", "Redo", "Save", "Export", "Layers", "Tool options", "Select"];
+ 
+ /// The command each dock key runs; the empty ones open a panel or the tool picker instead.
+-const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "document.save", "document.exportForScreens", "", "", ""];
++// Save and Export run the UI commands, not the engine ones: `document.save` with no path
++// errors on an untitled document and `document.exportForScreens` with no folder returns
++// bytes nobody writes, while `file.save` / `file.exportForScreens` open the host picker
++// (SAF on Android) or the export dialog first.
++const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "file.save", "file.exportForScreens", "", "", ""];
+ 
+ /// Whether the More sheet is open.
+ static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+@@ -932,6 +936,29 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         .show(ctx, |ui| {
+             ui.spacing_mut().interact_size.y = 48.0;
+             ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
++            // The four file flows direct, one 48 dp row each, above the menus: Open and
++            // Place otherwise sit two submenu taps deep, and each of these runs the real
++            // UI command, so the host picker (SAF on Android) or dialog follows.
++            let mut ran_file = false;
++            for (label, command) in
++                [("Open…", "file.open"), ("Place…", "file.place"), ("Save", "file.save"), ("Export…", "file.exportForScreens")]
++            {
++                let enabled = crate::menus::enabled(app, command);
++                let hit = ui
++                    .add_enabled_ui(enabled, |ui| {
++                        ui.add(egui::Button::new(label).min_size(egui::vec2(ui.available_width(), 48.0)))
++                    })
++                    .inner;
++                if hit.clicked() {
++                    let r = app.run(command, json!({}));
++                    eprintln!("phone file click: command={command} enabled={enabled} -> {r:?}");
++                    ran_file = true;
++                }
++            }
++            if ran_file {
++                MENU_OPEN.store(false, Ordering::Relaxed);
++            }
++            ui.separator();
+             egui::ScrollArea::vertical().max_height(ctx.viewport_rect().height() * 0.68).show(ui, |ui| {
+                 let _ = MenuBarUi::new(&app.menus.laid).alt_keys(false).show(ui);
+             });
+diff --git a/crates/engine/src/cmd/preflight.rs b/crates/engine/src/cmd/preflight.rs
+index c2a0ab9..c1e7866 100644
+--- a/crates/engine/src/cmd/preflight.rs
++++ b/crates/engine/src/cmd/preflight.rs
+@@ -10,6 +10,10 @@ use super::{CommandSpec, Result, Session, bad, cmd, has_doc, number_or, text_par
+ 
+ const COMMAND: &str = "document.preflight";
+ const KINDS: [&str; 4] = ["fonts", "text", "links", "resolution"];
++/// Points in one millimetre.
++const PT_PER_MM: f64 = 72.0 / 25.4;
++/// The safe-area rule applies from this trim size up, in millimetres (2 cm).
++const SAFE_FROM_MM: f64 = 20.0;
+ 
+ pub fn specs() -> Vec<CommandSpec> {
+     vec![cmd!(
+@@ -17,7 +21,7 @@ pub fn specs() -> Vec<CommandSpec> {
+         "Production Preflight",
+         [],
+         None,
+-        "{output?: pdf|print|screen (pdf), minPpi?: 1..9600 (300, or 96 for screen), artboards?: [index, …] (0-based whole numbers; default all)} check the selected output without writing files or editing the document; print reuses the saved print settings with these artboards, pdf and screen check visible artwork on these artboards. Reuses output-aware font and overflow checks, Links file status and image.info effective resolution. Resource findings locate their first visible canvas owner; resolution inside resource art is reported as not checked because its placed scale can differ. → {output, minPpi, artboards, checks: [{kind: fonts|text|links|resolution, status: passed|failed|notChecked, count, notChecked}], findings: [{kind, code, ids (canvas objects), name, detail?, sourceId?, effectivePpi?, threshold?}], outputWarnings (print: the print preview's warnings; pdf: in a CMYK document, the PDF export's warning about its RGB colors and images with the default settings, Output › Color conversion › No conversion, which writes RGB images in RGB; the check uses the same linked image contents as PDF export and rechecks images shown as saved previews), limitations}; a pass covers only these checks, not certification of a produced file",
++        "{output?: pdf|print|screen (pdf), minPpi?: 1..9600 (300, or 96 for screen), artboards?: [index, …] (0-based whole numbers; default all), bleedMm?: 0..25.4, safeMm?: 0..25.4} check the selected output without writing files or editing the document; print reuses the saved print settings with these artboards, pdf and screen check visible artwork on these artboards. Reuses output-aware font and overflow checks, Links file status and image.info effective resolution. Giving bleedMm or safeMm adds the print check (detection only, nothing is generated or moved): bleedTooSmall when a document bleed side is under bleedMm, artboardGapTooSmall when neighbouring artboards' trim gap is under bleedMm (the shared footprint gap: 1.5 + 1.5 = 3 mm at a 3 mm bleed, so a 90 mm item takes a 93 mm pitch), and safeArea when visible art on an artboard at least 20 mm in both dimensions ends inside the trim but within safeMm of its edge (art crossing the trim into the bleed is not flagged). Resource findings locate their first visible canvas owner; resolution inside resource art is reported as not checked because its placed scale can differ. → {output, minPpi, artboards, checks: [{kind: fonts|text|links|resolution|print, status: passed|failed|notChecked, count, notChecked}], findings: [{kind, code, ids (canvas objects), name, detail?, sourceId?, effectivePpi?, threshold?}], outputWarnings (print: the print preview's warnings; pdf: in a CMYK document, the PDF export's warning about its RGB colors and images with the default settings, Output › Color conversion › No conversion, which writes RGB images in RGB; the check uses the same linked image contents as PDF export and rechecks images shown as saved previews), limitations}; a pass covers only these checks, not certification of a produced file",
+         has_doc,
+         check
+     )]
+@@ -73,6 +77,17 @@ fn check_with_plates(s: &mut Session, p: &Value, checks: Option<PlateChecks>, ca
+     if !min_ppi.is_finite() || !(1.0..=9600.0).contains(&min_ppi) {
+         return Err(bad(COMMAND, "minPpi must be from 1 to 9600"));
+     }
++    let print_mm = |key: &str| -> Result<Option<f64>> {
++        match p.get(key).filter(|v| !v.is_null()) {
++            None => Ok(None),
++            Some(v) => v
++                .as_f64()
++                .filter(|n| n.is_finite() && (0.0..=25.4).contains(n))
++                .map(Some)
++                .ok_or_else(|| bad(COMMAND, format!("{key} must be from 0 to 25.4"))),
++        }
++    };
++    let (bleed_mm, safe_mm) = (print_mm("bleedMm")?, print_mm("safeMm")?);
+     let indices = match p.get("artboards").filter(|v| !v.is_null()) {
+         Some(v) => super::panelcmds::listed_artboards(&s.doc()?.doc, v, "artboards", COMMAND)?,
+         None => (0..s.doc()?.doc.artboards.len()).collect(),
+@@ -175,7 +190,81 @@ fn check_with_plates(s: &mut Session, p: &Value, checks: Option<PlateChecks>, ca
+             findings.push(f);
+         }
+     }
+-    let checks = KINDS.map(|kind| {
++    // The print check: detection and warning only. It never generates bleed, moves art
++    // or edits the document; a no-bleed file stays the owner's to fix by hand.
++    if bleed_mm.is_some() || safe_mm.is_some() {
++        let boards: Vec<_> = indices.iter().filter_map(|i| doc.artboards.get(*i)).collect();
++        if let Some(want) = bleed_mm {
++            let sides = doc.setup.bleed.map(|b| b / PT_PER_MM);
++            if sides.iter().any(|b| *b < want - 1e-9) {
++                findings.push(json!({
++                    "kind": "print", "code": "bleedTooSmall", "ids": [], "name": "Document bleed",
++                    "detail": format!("bleed {:.2} mm top, {:.2} mm bottom, {:.2} mm left, {:.2} mm right; {:.2} mm a side wanted", sides[0], sides[1], sides[2], sides[3], want),
++                    "threshold": want,
++                }));
++            }
++            // Neighbouring artboards: the trim gap is the sum of the two footprint
++            // bleeds (1.5 + 1.5 = 3 mm at a 3 mm bleed), not twice the full bleed.
++            for (a, x) in boards.iter().enumerate() {
++                for y in &boards[a + 1..] {
++                    let (r, q) = (x.rect, y.rect);
++                    let overlap_x = r.x0.max(q.x0) < r.x1.min(q.x1);
++                    let overlap_y = r.y0.max(q.y0) < r.y1.min(q.y1);
++                    let gap = if overlap_y && (r.x1 <= q.x0 || q.x1 <= r.x0) {
++                        Some((q.x0 - r.x1).max(r.x0 - q.x1) / PT_PER_MM)
++                    } else if overlap_x && (r.y1 <= q.y0 || q.y1 <= r.y0) {
++                        Some((q.y0 - r.y1).max(r.y0 - q.y1) / PT_PER_MM)
++                    } else {
++                        None
++                    };
++                    if let Some(gap) = gap.filter(|g| *g < want - 1e-9) {
++                        findings.push(json!({
++                            "kind": "print", "code": "artboardGapTooSmall", "ids": [],
++                            "name": format!("{} / {}", x.name, y.name),
++                            "detail": format!("trim gap {gap:.2} mm; {want:.2} mm wanted (1.5 + 1.5 mm footprint bleed)"),
++                            "threshold": want,
++                        }));
++                    }
++                }
++            }
++        }
++        if let Some(safe) = safe_mm {
++            let safe_pt = safe * PT_PER_MM;
++            let from_pt = SAFE_FROM_MM * PT_PER_MM;
++            doc.walk(|n| {
++                if !n.visible || n.is_layer() || n.children().is_some_and(|c| !c.is_empty()) {
++                    return;
++                }
++                if !doc.ancestry(n.id).is_some_and(|a| a.iter().all(|i| doc.node(*i).is_some_and(|m| m.visible))) {
++                    return;
++                }
++                let Some(b) = vectorcraft_render::painted_bounds(&doc, n).filter(|b| b.area() > 0.0) else { return };
++                for board in &boards {
++                    let r = board.rect;
++                    if r.width() < from_pt || r.height() < from_pt || b.intersect(r).area() <= 0.0 {
++                        continue;
++                    }
++                    // An edge that crosses the trim continues into the bleed and is
++                    // fine; an edge ending inside the trim within the safe inset is not.
++                    let inside = |edge: f64, trim: f64, inward: f64| {
++                        let d = (edge - trim) * inward;
++                        (0.0..safe_pt - 1e-9).contains(&d)
++                    };
++                    if inside(b.x0, r.x0, 1.0) || inside(b.x1, r.x1, -1.0) || inside(b.y0, r.y0, 1.0) || inside(b.y1, r.y1, -1.0) {
++                        findings.push(json!({
++                            "kind": "print", "code": "safeArea", "ids": [n.id.0],
++                            "name": n.display_name(),
++                            "detail": format!("art ends inside the trim within {safe:.2} mm of the edge of {}; keep it {safe:.2} mm inside or run it into the bleed", board.name),
++                            "threshold": safe,
++                        }));
++                        break;
++                    }
++                }
++            });
++        }
++    }
++    let kinds: Vec<&str> = KINDS.into_iter().chain((bleed_mm.is_some() || safe_mm.is_some()).then_some("print")).collect();
++    let checks = kinds.iter().map(|&kind| {
+         let count = findings.iter().filter(|f| f["kind"] == kind).count();
+         let not_checked = match kind {
+             "links" => links_unchecked,
+@@ -190,7 +279,7 @@ fn check_with_plates(s: &mut Session, p: &Value, checks: Option<PlateChecks>, ca
+             "passed"
+         };
+         json!({ "kind": kind, "status": status, "count": count, "notChecked": not_checked })
+-    });
++    }).collect::<Vec<_>>();
+     Ok(json!({
+         "output": output, "minPpi": min_ppi, "artboards": indices, "checks": checks,
+         "findings": findings, "outputWarnings": output_warnings,
+diff --git a/crates/ui-egui/src/panels/preflight.rs b/crates/ui-egui/src/panels/preflight.rs
+index 1abec53..607b0bb 100644
+--- a/crates/ui-egui/src/panels/preflight.rs
++++ b/crates/ui-egui/src/panels/preflight.rs
+@@ -77,6 +77,12 @@ fn cached(app: &mut VectorcraftApp, ui: &Ui, force: bool) -> Cache {
+     if due || links_changed {
+         let output = ["pdf", "print", "screen"].get(o.output).copied().unwrap_or("pdf");
+         let mut params = json!({ "output": output, "minPpi": o.min_ppi });
++        // Print criteria, detection only: 3 mm bleed a side and a 2 mm safe area
++        // inside the trim. Screen output is not held to either.
++        if output != "screen" {
++            params["bleedMm"] = json!(3.0);
++            params["safeMm"] = json!(2.0);
++        }
+         if let Some(i) = board {
+             params["artboards"] = json!([i]);
+         }
+@@ -108,6 +114,7 @@ fn kind_label(kind: &str) -> &str {
+         "fonts" => tl!("Fonts"),
+         "text" => tl!("Text Overflow"),
+         "links" => tl!("Linked Files"),
++        "print" => tl!("Print Bleed and Safe Area"),
+         _ => tl!("Image Resolution"),
+     }
+ }
+@@ -119,6 +126,9 @@ fn reason(code: &str) -> &str {
+         "overflow" => tl!("Text past the frame will be left out"),
+         "missingLink" => tl!("Linked file is missing"),
+         "modifiedLink" => tl!("Linked file changed; update it before delivery"),
++        "bleedTooSmall" => tl!("Bleed is under 3 mm a side; add bleed by hand, nothing is generated"),
++        "artboardGapTooSmall" => tl!("Neighbouring artboards are closer than the 3 mm shared bleed gap"),
++        "safeArea" => tl!("Art ends within 2 mm of the trim; move it in or run it into the bleed"),
+         _ => tl!("Image resolution is below the minimum"),
+     }
+ }
+diff --git a/crates/engine/tests/it/preflight.rs b/crates/engine/tests/it/preflight.rs
+index e7a8e39..d464bab 100644
+--- a/crates/engine/tests/it/preflight.rs
++++ b/crates/engine/tests/it/preflight.rs
+@@ -270,6 +270,36 @@ fn save_pdf_warns_only_while_a_cmyk_documents_rgb_image_stays_rgb() {
+     }
+ }
+ 
++/// Print criteria: 3 mm bleed a side, 2 mm safe area inside the trim from 2 cm up,
++/// and a 3 mm neighbour gap (1.5 + 1.5 mm footprint bleed, 90 mm item = 93 mm pitch).
++/// Detection only: the check edits nothing and generates no bleed.
++#[test]
++fn preflight_print_check_warns_on_bleed_safe_area_and_neighbour_gap() {
++    let mm = 72.0 / 25.4;
++    let mut s = Session::new();
++    s.execute("file.new", &json!({ "width": 90.0 * mm, "height": 50.0 * mm })).unwrap();
++    let near = s.execute("shape.rectangle", &json!({ "x": 1.0 * mm, "y": 20.0 * mm, "width": 30.0 * mm, "height": 10.0 * mm })).unwrap()["id"].clone();
++    s.execute("artboard.new", &json!({ "x": 91.5 * mm, "y": 0, "width": 90.0 * mm, "height": 50.0 * mm })).unwrap();
++    let p = json!({ "bleedMm": 3.0, "safeMm": 2.0 });
++    let report = s.execute("document.preflight", &p).unwrap();
++    for code in ["bleedTooSmall", "safeArea", "artboardGapTooSmall"] {
++        assert!(codes(&report).contains(&code), "{code}: {report}");
++    }
++    assert!(report["checks"].as_array().unwrap().iter().any(|c| c["kind"] == "print" && c["status"] == "failed"), "{report}");
++    // Without the print params the check does not run.
++    assert!(!codes(&check(&mut s)).iter().any(|c| ["bleedTooSmall", "safeArea", "artboardGapTooSmall"].contains(c)));
++    // Fix by hand: 3 mm bleed, neighbour at the 93 mm pitch, art running into the bleed.
++    s.execute("document.setup", &json!({ "bleed": 3.0 * mm })).unwrap();
++    s.execute("artboard.setProps", &json!({ "index": 1, "x": 93.0 * mm })).unwrap();
++    s.execute("select.set", &json!({ "ids": [near] })).unwrap();
++    s.execute("edit.clear", &json!({})).unwrap();
++    s.execute("shape.rectangle", &json!({ "x": -3.0 * mm, "y": 20.0 * mm, "width": 30.0 * mm, "height": 10.0 * mm })).unwrap();
++    let clean = s.execute("document.preflight", &p).unwrap();
++    assert!(!codes(&clean).iter().any(|c| ["bleedTooSmall", "safeArea", "artboardGapTooSmall"].contains(c)), "{clean}");
++    assert!(clean["checks"].as_array().unwrap().iter().any(|c| c["kind"] == "print" && c["status"] == "passed"), "{clean}");
++    assert!(s.execute("document.preflight", &json!({ "bleedMm": 99.0 })).is_err());
++}
++
+ struct Folder(std::path::PathBuf);
+ impl Folder {
+     fn new(name: &str) -> Self {

@@ -1,0 +1,49 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index e6a7199..d23d791 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -992,6 +992,14 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         bar.menus = bar.menus.into_iter().enumerate().filter(|(n, _)| *n == i).map(|(_, m)| m).collect();
+     }
+     let heading = pick.and_then(|i| MENUS.get(i).copied()).unwrap_or("Commands");
++    // Search is the sheet's first row, not only Help's first item: the Commands
++    // key carries the search mark, and a phone has no Cmd+Shift+/ to press.
++    // The row runs Help › Search Commands… itself, with its real shortcut.
++    let search_label = match crate::menus::shortcut_of(app, "help.commandPalette") {
++        Some(chord) => format!("Search Commands\u{2026}  {}", chord.display(crate::keymap::platform())),
++        None => "Search Commands\u{2026}".to_string(),
++    };
++    let mut search = false;
+     // MenuBarUi reads a Tracked<MenuBar> (as app.menus.laid is), not a bare MenuBar.
+     let bar = craft::tracked::Tracked::new(bar);
+     egui::Window::new(heading)
+@@ -1005,10 +1013,28 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         .show(ctx, |ui| {
+             ui.spacing_mut().interact_size.y = 48.0;
+             ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
+-            egui::ScrollArea::vertical().max_height(ctx.viewport_rect().height() * 0.68).show(ui, |ui| {
++            if ui
++                .add(egui::Button::new(search_label.as_str()).min_size(egui::vec2(ui.available_width(), 48.0)))
++                .clicked()
++            {
++                search = true;
++            }
++            ui.separator();
++            // The search row and its separator take their height from the scroll
++            // area, so the sheet still ends inside its 0.72 window height.
++            let scroll_h = (ctx.viewport_rect().height() * 0.68 - 56.0).max(96.0);
++            egui::ScrollArea::vertical().max_height(scroll_h).show(ui, |ui| {
+                 let _ = MenuBarUi::new(&bar).alt_keys(false).show(ui);
+             });
+         });
++    if search {
++        MENU_OPEN.store(false, Ordering::Relaxed);
++        // help.commandPalette toggles the palette: only open it, never close
++        // a palette that is already up behind the sheet.
++        if !app.ui.palette_open {
++            let _ = app.run("help.commandPalette", json!({}));
++        }
++    }
+     if !window_open {
+         MENU_OPEN.store(false, Ordering::Relaxed);
+     }
