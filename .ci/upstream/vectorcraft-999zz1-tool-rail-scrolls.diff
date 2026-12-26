@@ -1,0 +1,34 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index c5387b3..960c6de 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -503,21 +503,21 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             ui.painter().rect_filled(left_rect, 0.0, CHROME);
+             egui::ScrollArea::vertical().id_salt("vc-phone-tools").show(ui, |ui| {
+                 ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
++                // Allocate each key inside the ScrollArea so its content height is
++                // real: absolute rects alone give the area nothing to scroll, and
++                // in landscape (10 keys x 56 dp) the last tools were unreachable.
++                ui.add_space(4.0);
+                 for (i, (id, short, full)) in RAIL_TOOLS.iter().enumerate() {
+-                    let rect = Rect::from_min_size(
+-                        egui::pos2(left_rect.left() + 4.0, left_rect.top() + 4.0 + i as f32 * RAIL_KEY_H),
+-                        egui::vec2(left_w - 8.0, RAIL_KEY_H),
+-                    );
++                    let (rect, _) = ui.allocate_exact_size(egui::vec2(left_w - 8.0, RAIL_KEY_H), Sense::hover());
++                    let rect = rect.translate(egui::vec2(4.0, 0.0));
+                     let mark = vectorcraft_tools::tool_info(id).map_or("select", |t| crate::icons::tool_icon(t.icon));
+                     let label = if land { full } else { short };
+                     if rail_key(ui, rect, ("tool", i), mark, label, *id == current_tool, true, land) {
+                         pick_tool = Some(id);
+                     }
+                 }
+-                let rect = Rect::from_min_size(
+-                    egui::pos2(left_rect.left() + 4.0, left_rect.top() + 4.0 + RAIL_TOOLS.len() as f32 * RAIL_KEY_H),
+-                    egui::vec2(left_w - 8.0, RAIL_KEY_H),
+-                );
++                let (rect, _) = ui.allocate_exact_size(egui::vec2(left_w - 8.0, RAIL_KEY_H), Sense::hover());
++                let rect = rect.translate(egui::vec2(4.0, 0.0));
+                 let label = if land { "All Tools..." } else { "All" };
+                 if rail_key(ui, rect, ("tool", 99), "options", label, false, true, land) {
+                     open_tools = true;

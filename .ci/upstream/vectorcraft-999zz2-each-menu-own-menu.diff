@@ -1,0 +1,71 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 960c6de..962f8aa 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -151,6 +151,9 @@ static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
+ /// Whether the menu window is open.
+ static MENU_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+ 
++/// Which menu the window shows: its index in MENUS, or None for Commands (all).
++static MENU_PICK: std::sync::Mutex<Option<usize>> = std::sync::Mutex::new(None);
++
+ /// Whether the More sheet is asking before it deletes.
+ static DELETE_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+ 
+@@ -412,8 +415,7 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         paint_mark(ui, home_rect.center(), "home", GLYPH, 22.0);
+         outline(ui, home_rect);
+         if home.clicked() {
+-            let was = MENU_OPEN.load(Ordering::Relaxed);
+-            MENU_OPEN.store(!was, Ordering::Relaxed);
++            let _ = app.run("app.home", json!({}));
+         }
+         ui.add_space(4.0);
+         ui.vertical(|ui| {
+@@ -430,6 +432,9 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             paint_mark(ui, cmd_rect.center(), "search", GLYPH, 22.0);
+             outline(ui, cmd_rect);
+             if commands.clicked() {
++                if let Ok(mut pick) = MENU_PICK.lock() {
++                    *pick = None;
++                }
+                 MENU_OPEN.store(!MENU_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
+             }
+         });
+@@ -450,8 +455,10 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     }
+                     ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, FontId::proportional(14.0), TEXT_PRIMARY);
+                     outline(ui, rect);
+-                    let _ = i;
+                     if resp.clicked() {
++                        if let Ok(mut pick) = MENU_PICK.lock() {
++                            *pick = Some(i);
++                        }
+                         MENU_OPEN.store(true, Ordering::Relaxed);
+                     }
+                 }
+@@ -879,7 +886,14 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+     // A phone shows the menus as a sheet from the bottom of the screen, one 48 dp row per item:
+     // the desktop menu bar in a 337 dp window was a strip of tiny words at the top of the canvas.
+     let sheet_width = ctx.viewport_rect().width();
+-    egui::Window::new("Commands")
++    // Each menu key opens its own menu; Commands (no pick) shows them all.
++    let pick = MENU_PICK.lock().ok().and_then(|slot| *slot);
++    let mut bar = (*app.menus.laid).clone();
++    if let Some(i) = pick {
++        bar.menus = bar.menus.into_iter().enumerate().filter(|(n, _)| *n == i).map(|(_, m)| m).collect();
++    }
++    let heading = pick.and_then(|i| MENUS.get(i).copied()).unwrap_or("Commands");
++    egui::Window::new(heading)
+         .id(egui::Id::unique("vectorcraft_phone_menus"))
+         .open(&mut window_open)
+         .collapsible(false)
+@@ -891,7 +905,7 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+             ui.spacing_mut().interact_size.y = 48.0;
+             ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
+             egui::ScrollArea::vertical().max_height(ctx.viewport_rect().height() * 0.68).show(ui, |ui| {
+-                let _ = MenuBarUi::new(&app.menus.laid).alt_keys(false).show(ui);
++                let _ = MenuBarUi::new(&bar).alt_keys(false).show(ui);
+             });
+         });
+     if !window_open {

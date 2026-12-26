@@ -1,0 +1,83 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 655c148..9429c72 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -552,6 +552,12 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             egui::pos2(frame.right() - PANEL_W_LAND, top),
+             egui::pos2(frame.right(), status_top),
+         );
++        // Panel rail beside the column, same keys as portrait, so Properties,
++        // Align and the rest stay reachable in landscape; Select Similar sits
++        // over the panel body when something is selected.
++        let selection = app.session.active().map_or(0, |st| st.selection.subjects().len());
++        let mut pick_panel: Option<&'static str> = None;
++        let mut run_similar = false;
+         egui::Area::new(egui::Id::new("vc-phone-panel-column"))
+             .order(egui::Order::Foreground)
+             .interactable(true)
+@@ -559,11 +565,47 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             .show(&ctx, |ui| {
+                 ui.set_max_size(right_rect.size());
+                 ui.painter().rect_filled(right_rect, 0.0, RAISED);
++                let rail_rect = Rect::from_min_max(right_rect.min, egui::pos2(right_rect.left() + RAIL_W, right_rect.bottom()));
++                ui.painter().rect_filled(rail_rect, 0.0, CHROME);
++                let mut rail = ui.new_child(
++                    egui::UiBuilder::new()
++                        .max_rect(rail_rect)
++                        .layout(egui::Layout::top_down(egui::Align::LEFT)),
++                );
++                egui::ScrollArea::vertical().id_salt("vc-phone-panels-land").show(&mut rail, |ui| {
++                    ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
++                    ui.add_space(4.0);
++                    for (i, (id, label)) in RAIL_PANELS.iter().enumerate() {
++                        let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_W - 8.0, RAIL_KEY_H), Sense::hover());
++                        let rect = rect.translate(egui::vec2(4.0, 0.0));
++                        let mark = match *id {
++                            "layers" => "layers",
++                            "history" => "undo",
++                            "libraries" => "home",
++                            "more" => "search",
++                            _ => "options",
++                        };
++                        if rail_key(ui, rect, ("panel-land", i), mark, label, panel == *id, true, false) {
++                            pick_panel = Some(id);
++                        }
++                    }
++                });
++                let body_rect = Rect::from_min_max(
++                    egui::pos2(right_rect.left() + RAIL_W, right_rect.top()),
++                    right_rect.max,
++                );
+                 let mut child = ui.new_child(
+                     egui::UiBuilder::new()
+-                        .max_rect(right_rect.shrink(8.0))
++                        .max_rect(body_rect.shrink(8.0))
+                         .layout(egui::Layout::top_down(egui::Align::LEFT)),
+                 );
++                if selection > 0 {
++                    let (rect, _) = child.allocate_exact_size(egui::vec2(body_rect.width() - 16.0, 48.0), Sense::hover());
++                    if wide_button(&mut child, rect, ("ctx-land", 0), "Select Similar", true) {
++                        run_similar = true;
++                    }
++                    child.add_space(8.0);
++                }
+                 if panel == crate::toolbar::TOOLS {
+                     tool_picker(app, &mut child);
+                 } else {
+@@ -572,6 +614,16 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     });
+                 }
+             });
++        if run_similar {
++            let _ = app.run("select.similar", json!({}));
++        }
++        if let Some(id) = pick_panel {
++            if id == "more" {
++                SHEET_OPEN.store(true, std::sync::atomic::Ordering::Relaxed);
++            } else {
++                open_sheet(id);
++            }
++        }
+     } else {
+         // Portrait right panel rail.
+         let right_rect = Rect::from_min_max(

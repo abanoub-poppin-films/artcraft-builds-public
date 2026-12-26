@@ -1,0 +1,23 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index f2f03e9..655c148 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -671,6 +671,9 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 }
+             });
+         match act {
++            Some("similar") => {
++                let _ = app.run("select.similar", json!({}));
++            }
+             Some("properties") => open_sheet("properties"),
+             Some("align") => open_sheet("align"),
+             _ => {}
+@@ -711,7 +714,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             let keys: [(&str, &str, &str); 3] = [
+                 ("undo", "Undo", "edit.undo"),
+                 ("redo", "Redo", "edit.redo"),
+-                ("options", "Keys", ""),
++                ("options", "Keys", "edit.keyboardShortcuts"),
+             ];
+             for (i, (mark, label, cmd)) in keys.iter().enumerate() {
+                 let x = status_rect.right() - INSET - (3 - i) as f32 * 60.0;

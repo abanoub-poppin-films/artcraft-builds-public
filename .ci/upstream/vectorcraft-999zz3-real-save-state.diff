@@ -1,0 +1,42 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 962f8aa..f2f03e9 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -421,7 +421,13 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         ui.vertical(|ui| {
+             ui.add_space(4.0);
+             ui.add(egui::Label::new(egui::RichText::new(title).size(15.0).strong().color(TEXT_PRIMARY)).truncate().selectable(false));
+-            ui.add(egui::Label::new(egui::RichText::new("\u{25CF} Saved").size(11.0).color(TEXT_SECONDARY)).selectable(false));
++            // Real save state, never a hard-coded "Saved": a false Saved loses work.
++            let (dot, state) = match app.session.active() {
++                Some(doc) if doc.is_dirty() => ("\u{25CF}", "Unsaved changes"),
++                Some(_) => ("\u{25CF}", "Saved"),
++                None => ("\u{25CB}", "No document"),
++            };
++            ui.add(egui::Label::new(egui::RichText::new(format!("{dot} {state}")).size(11.0).color(TEXT_SECONDARY)).selectable(false));
+         });
+         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+             ui.add_space(INSET);
+@@ -684,10 +690,21 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         .show(&ctx, |ui| {
+             ui.set_max_size(status_rect.size());
+             ui.painter().rect_filled(status_rect, 0.0, CHROME);
++            let artboard_line = match app.session.active() {
++                Some(doc) => {
++                    let total = doc.doc.artboards.len();
++                    let active_id = doc.active_artboard.or(doc.doc.opened_artboard);
++                    let index = active_id
++                        .and_then(|id| doc.doc.artboards.iter().position(|a| a.id == id))
++                        .unwrap_or(0);
++                    format!("Artboard {} of {}", index + 1, total.max(1))
++                }
++                None => "No document".to_owned(),
++            };
+             ui.painter().text(
+                 egui::pos2(status_rect.left() + 16.0, status_rect.center().y),
+                 Align2::LEFT_CENTER,
+-                "Artboard 1 of 1 \u{00B7} Fit",
++                artboard_line,
+                 FontId::proportional(13.0),
+                 TEXT_SECONDARY,
+             );
