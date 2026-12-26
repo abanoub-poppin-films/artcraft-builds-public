@@ -1,0 +1,22 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index b028817..515db55 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -868,14 +868,15 @@ fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
+     let width = (screen.width() - 2.0 * INSET).max(240.0);
+     // The sheet ends at the strip, not at the screen's foot: the dock's keys stay on the screen, so a
+     // tap on them is the tap outside that closes the sheet.
+-    let height = (screen.height() - TITLE_BAND - ACTION_BAND).max(200.0);
++    let bands = band_heights(ctx);
++    let height = (screen.height() - bands.title - bands.actions).max(200.0);
+     egui::Window::new("sheet")
+         .id(egui::Id::unique("vectorcraft_phone_sheet"))
+         .title_bar(false)
+         .resizable(false)
+         .collapsible(false)
+         .fixed_rect(egui::Rect::from_min_size(
+-            egui::pos2(screen.left() + INSET, screen.top() + TITLE_BAND),
++            egui::pos2(screen.left() + INSET, screen.top() + bands.title),
+             egui::vec2(width, height),
+         ))
+         .show(ctx, |ui| {
