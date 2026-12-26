@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "storytold/deckcraft",
   "branch": "main",
-  "head": "9b308ec5f201bfa2d85e30d0949ba2974bf42872",
+  "head": "cf4aeb02a34afd3d2a900f551ec5d454497c9920",
   "head_date": "2026-12-25T00:34:27Z",
-  "commits": 3502,
+  "commits": 3506,
   "unattributed_commits": 222,
   "contributors": [
     {
@@ -90,13 +90,13 @@
       "people_entry": false,
       "github_name": null,
       "prs": 17,
-      "commits": 114,
+      "commits": 115,
       "lines_added": 4718,
       "lines_deleted": 7976,
       "binary_added": 1,
       "binary_deleted": 0,
       "first_commit": "2026-11-01T20:36:45Z",
-      "last_commit": "2026-12-24T15:01:25Z"
+      "last_commit": "2026-12-25T00:34:27Z"
     },
     {
       "login": "Naseq",
@@ -580,6 +580,19 @@
       "last_commit": "2026-12-21T23:06:41Z"
     },
     {
+      "login": "xaoseric",
+      "people_entry": false,
+      "github_name": null,
+      "prs": 2,
+      "commits": 9,
+      "lines_added": 489,
+      "lines_deleted": 107,
+      "binary_added": 0,
+      "binary_deleted": 0,
+      "first_commit": "2026-11-22T21:53:20Z",
+      "last_commit": "2026-12-18T18:32:39Z"
+    },
+    {
       "login": "xmaks82",
       "people_entry": false,
       "github_name": null,
@@ -760,19 +773,6 @@
       "binary_deleted": 0,
       "first_commit": "2026-10-14T17:15:46Z",
       "last_commit": "2026-11-25T14:05:27Z"
-    },
-    {
-      "login": "xaoseric",
-      "people_entry": false,
-      "github_name": null,
-      "prs": 1,
-      "commits": 6,
-      "lines_added": 398,
-      "lines_deleted": 85,
-      "binary_added": 0,
-      "binary_deleted": 0,
-      "first_commit": "2026-11-23T00:34:10Z",
-      "last_commit": "2026-12-18T18:32:39Z"
     },
     {
       "login": "h-a-n-a-s-h-i",
@@ -1587,9 +1587,9 @@
       "company": "Anthropic",
       "model": "Claude Opus",
       "version": "5.5",
-      "commits": 641,
-      "lines_added": 184526,
-      "lines_deleted": 24317
+      "commits": 643,
+      "lines_added": 184617,
+      "lines_deleted": 24339
     },
     {
       "id": "anthropic/claude-sonnet/5.5",
