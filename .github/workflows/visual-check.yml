@@ -92,6 +92,19 @@ jobs:
           echo "APK: $apk ($(stat -c%s "$apk") bytes)"
           mkdir -p screenshots
 
+      # ABI gate: this emulator is x86_64. An arm64-only APK dies at install
+      # with INSTALL_FAILED_NO_MATCHING_ABIS after the emulator already booted
+      # (run #37); fail here, before boot, naming the ABIs the APK carries.
+      - name: Verify the APK carries x86_64
+        run: |
+          apk="${{ steps.apk.outputs.apk }}"
+          if ! unzip -l "$apk" | grep -q 'lib/x86_64/'; then
+            echo "::error::ABI mismatch: $apk has no lib/x86_64/ for this x86_64 emulator"
+            unzip -l "$apk" | grep -o 'lib/[^/]*/' | sort -u || true
+            exit 1
+          fi
+          echo "ABI ok: $apk carries lib/x86_64/"
+
       - name: Run on his screen size and capture
         uses: reactivecircus/android-emulator-runner@v2
         with:
