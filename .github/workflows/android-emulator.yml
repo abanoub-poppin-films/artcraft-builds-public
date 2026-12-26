@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p apk
-          gh release download apk-arm64 --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir apk --clobber
+          gh release download apk-x86_64 --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir apk --clobber
           ls -l apk
           APK=$(ls apk/*.apk | head -1)
           echo "apk=$APK" >> "$GITHUB_OUTPUT"
@@ -63,9 +63,8 @@ jobs:
             echo "target=google_apis" >> "$GITHUB_OUTPUT"
             NOTE="accelerated x86_64: the APK carries an x86_64 ABI and the runner has KVM"
           elif echo "$ABIS" | grep -q arm64; then
-            echo "arch=arm64-v8a" >> "$GITHUB_OUTPUT"
-            echo "target=google_apis" >> "$GITHUB_OUTPUT"
-            NOTE="arm64 only: an arm64 image on an x86 host has no KVM, so this runs in full software emulation and may time out"
+            echo "::error::APK has no x86_64 ABI; emulator gate fails explicitly instead of slow arm64 emulation"
+            exit 1
           else
             echo "arch=none" >> "$GITHUB_OUTPUT"
             echo "target=none" >> "$GITHUB_OUTPUT"
@@ -109,6 +108,9 @@ jobs:
               adb shell getprop ro.kernel.qemu.gles
               echo '```'
             } | tee -a "$GITHUB_STEP_SUMMARY"
+            adb wait-for-device
+            for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done
+            [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] || { echo "FAIL: sys.boot_completed never became 1"; exit 1; }
             APK="${{ steps.apk.outputs.apk }}"
             INSTALL_OUT=$(adb install -r "$APK" 2>&1)
             echo "$INSTALL_OUT" | tee -a "$GITHUB_STEP_SUMMARY"

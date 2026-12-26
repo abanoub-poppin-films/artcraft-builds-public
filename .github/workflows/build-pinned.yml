@@ -52,7 +52,6 @@ on:
         required: false
         default: 'apk-arm64'
         type: string
-          - 'on'
       abi:
         description: 'ABI to build: arm64-v8a for the phone, x86_64 only for the emulator screenshot job'
         required: false
@@ -427,10 +426,13 @@ jobs:
             exit 1
           fi
           size="$(stat -c%s "$apk")"
-          asset="${{ matrix.app }}-arm64.apk"
+          abi="${{ inputs.abi || 'arm64-v8a' }}"
+          if [ "$abi" = "x86_64" ]; then suffix="x86_64"; default_tag="apk-x86_64"; else suffix="arm64"; default_tag="apk-arm64"; fi
+          asset="${{ matrix.app }}-$suffix.apk"
           tag="${{ inputs.tag }}"
+          if [ "$tag" = "apk-arm64" ] && [ "$abi" = "x86_64" ]; then tag="$default_tag"; fi
           gh release view "$tag" >/dev/null 2>&1 || \
-            gh release create "$tag" --title "APK for the phone" --notes "VectorCraft and PhotoCraft, arm64-v8a"
+            gh release create "$tag" --title "APK ($abi)" --notes "VectorCraft and PhotoCraft, $abi"
           gh release upload "$tag" "$apk#$asset" --clobber
           url="https://github.com/${GITHUB_REPOSITORY}/releases/download/$tag/$asset"
           {

@@ -1,0 +1,94 @@
+name: Android live test (x86_64 emulator, taps + screenshots + logcat)
+
+# Free, no third-party minutes: standard runners are free/unlimited on public repos.
+# Builds nothing and uploads nothing externally; APK comes from a URL input (default: this
+# repo's x86_64 release asset once published). Evidence lands as a workflow artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: Direct URL of an x86_64 APK
+        required: true
+        default: https://github.com/abanoub-poppin-films/artcraft-builds-public/releases/download/apk-x86_64/vectorcraft-x86_64.apk
+      package:
+        description: Package name to launch/assert (blank = detect craft package)
+        required: false
+        default: ''
+
+jobs:
+  live-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Download APK and verify x86_64 ABI
+        env:
+          APK_URL: ${{ inputs.apk_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          curl -fL --retry 3 -o evidence/app.apk "$APK_URL"
+          ls -l evidence/app.apk
+          unzip -l evidence/app.apk | awk -F'lib/' '/lib\// {split($2,a,"/"); print a[1]}' | sort -u | tee evidence/abis.txt
+          grep -qx x86_64 evidence/abis.txt || { echo "::error::APK has no x86_64 ABI; build/publish x86_64 first"; exit 1; }
+
+      - name: Boot emulator, install, tap, capture
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          script: |
+            set -uo pipefail
+            mkdir -p evidence
+            adb wait-for-device
+            for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done
+            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+            adb shell getprop ro.product.cpu.abi | tee evidence/abi.txt
+            adb install -r evidence/app.apk | tee evidence/install.txt
+            grep -q Success evidence/install.txt
+            PKG="${{ inputs.package }}"
+            if [ -z "$PKG" ]; then PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/package://' | grep -i vectorcraft | head -1); fi
+            echo "$PKG" | tee evidence/package.txt
+            test -n "$PKG"
+            adb logcat -c || true
+            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 | tee evidence/launch.txt
+            sleep 20
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | tee evidence/focus.txt
+            grep -q "$PKG" evidence/focus.txt
+            SIZE=$(adb shell wm size | tr -d '\r' | sed -E 's/.*: ([0-9]+)x([0-9]+)/\1 \2/')
+            W=${SIZE% *}; H=${SIZE#* }; echo "size ${W}x${H}" | tee evidence/size.txt
+            shot(){ adb exec-out screencap -p > "evidence/$1.png"; }
+            tap(){ X=$((W*$2/1000)); Y=$((H*$3/1000)); echo "tap $1 $X $Y" | tee -a evidence/taps.txt; adb shell input tap "$X" "$Y"; sleep 3; shot "$1"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb pull /sdcard/ui.xml "evidence/$1.xml" >/dev/null 2>&1 || true; }
+            shot 00-launch
+            tap 01-center 500 500
+            tap 02-top-left 80 80
+            tap 03-top-right 920 80
+            tap 04-bottom-left 80 920
+            tap 05-bottom-right 920 920
+            adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 3; shot 06-swipe-up
+            adb shell input keyevent 4; sleep 2; shot 07-back
+            adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | tee evidence/focus-after.txt
+            adb logcat -d > evidence/logcat.txt || true
+            grep -iE 'FATAL EXCEPTION|AndroidRuntime.*'"$PKG"'|panic' evidence/logcat.txt > evidence/fatals.txt || true
+            ls -l evidence
+            test ! -s evidence/fatals.txt
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-live-test-evidence
+          path: evidence/
+          retention-days: 14
