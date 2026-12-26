@@ -1,0 +1,22 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 90293b8..c5387b3 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -318,7 +318,7 @@ fn landscape(ctx: &Context) -> bool {
+ /// One rail key: whole rect senses the tap, icon is paint only (999zv lesson),
+ /// selected = accent fill, pressed = lighter fill, disabled = muted ink.
+ /// Returns true when tapped.
+-fn rail_key(ui: &mut Ui, rect: Rect, id: (&str, usize), mark: &str, label: &str, selected: bool, enabled: bool, wide: bool) -> bool {
++fn rail_key(ui: &mut Ui, rect: Rect, id: (&str, usize), mark: &'static str, label: &str, selected: bool, enabled: bool, wide: bool) -> bool {
+     let response = ui.interact(rect, ui.scope_id().with(id), Sense::click());
+     let fill = if selected {
+         ACCENT
+@@ -693,7 +693,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 let x = status_rect.right() - INSET - (3 - i) as f32 * 60.0;
+                 let rect = Rect::from_min_size(egui::pos2(x, status_rect.top() + 4.0), egui::vec2(56.0, 56.0));
+                 let enabled = cmd.is_empty() || crate::menus::enabled(app, cmd);
+-                if rail_key(ui, rect, ("status", i), mark, label, false, enabled, false) {
++                if rail_key(ui, rect, ("status", i), *mark, label, false, enabled, false) {
+                     if cmd.is_empty() {
+                         SHEET_OPEN.store(true, std::sync::atomic::Ordering::Relaxed);
+                     } else {
