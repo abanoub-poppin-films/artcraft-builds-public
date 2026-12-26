@@ -1,0 +1,34 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 3f145fe..ed520f2 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -994,6 +994,29 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+                 MENU_OPEN.store(true, Ordering::Relaxed);
+                 SHEET_OPEN.store(false, Ordering::Relaxed);
+             }
++            ui.separator();
++            ui.label("Panels");
++            // Every panel direct, not Window-menu only: all 61 from the app's own
++            // catalogue, deduped by id, one 48 dp row each, scrolling in both
++            // orientations. Tapping a row opens that panel's sheet.
++            let max_h = (ctx.viewport_rect().height() * 0.5).max(row_h * 3.0);
++            let mut picked: Option<&'static str> = None;
++            egui::ScrollArea::vertical().max_height(max_h).show(ui, |ui| {
++                let mut seen: Vec<&'static str> = Vec::new();
++                for (id, label) in crate::state::all_panels() {
++                    if seen.contains(&id) {
++                        continue;
++                    }
++                    seen.push(id);
++                    if ui.add(egui::Button::new(label).min_size(egui::vec2(row, row_h))).clicked() {
++                        picked = Some(id);
++                    }
++                }
++            });
++            if let Some(id) = picked {
++                open_sheet(id);
++                SHEET_OPEN.store(false, Ordering::Relaxed);
++            }
+         });
+     if ran || !open {
+         SHEET_OPEN.store(false, Ordering::Relaxed);
