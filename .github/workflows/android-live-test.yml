@@ -93,6 +93,8 @@ jobs:
           sleep 20
           adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | tee evidence/focus.txt
           grep -q "$PKG" evidence/focus.txt
+          adb shell pidof "$PKG" | tr -d '\r' | tee evidence/pid.txt
+          grep -qE '^[0-9]+$' evidence/pid.txt
           SIZE=$(adb shell wm size | tr -d '\r' | sed -E 's/.*: ([0-9]+)x([0-9]+)/\1 \2/')
           W=${SIZE% *}; H=${SIZE#* }; echo "size ${W}x${H}" | tee evidence/size.txt
           shot(){ adb exec-out screencap -p > "evidence/$1.png"; }
@@ -104,9 +106,26 @@ jobs:
           tap 04-bottom-left 80 920
           tap 05-bottom-right 920 920
           adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 400; sleep 3; shot 06-swipe-up
+          # Strong asserts before Back (Back may legitimately exit): still
+          # focused, still alive, every screenshot real and non-blank-sized,
+          # taps actually recorded, UI dump captured, screens not all identical.
+          adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | tee evidence/focus-after-taps.txt
+          grep -q "$PKG" evidence/focus-after-taps.txt
+          adb shell pidof "$PKG" | tr -d '\r' | grep -qE '^[0-9]+$'
+          test "$(wc -l < evidence/taps.txt)" -ge 5
+          for f in 00-launch 01-center 02-top-left 03-top-right 04-bottom-left 05-bottom-right 06-swipe-up; do
+            test -s "evidence/$f.png" || { echo "::error::missing screenshot $f"; exit 1; }
+            SZ=$(stat -c%s "evidence/$f.png"); echo "$f $SZ" >> evidence/screenshot-sizes.txt
+            test "$SZ" -gt 10000 || { echo "::error::screenshot $f suspiciously small: $SZ bytes"; exit 1; }
+          done
+          ls evidence/*.xml >/dev/null 2>&1 && test -s evidence/01-center.xml || { echo "::error::no UI dump captured"; exit 1; }
+          md5sum evidence/0*.png | awk '{print $1}' | sort -u | wc -l | tee evidence/distinct-screens.txt
+          test "$(cat evidence/distinct-screens.txt)" -ge 2 || { echo "::error::all screenshots identical; taps had no visible effect"; exit 1; }
           adb shell input keyevent 4; sleep 2; shot 07-back
+          test -s evidence/07-back.png
           adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' | tee evidence/focus-after.txt
           adb logcat -d > evidence/logcat.txt || true
+          grep -q "$PKG" evidence/logcat.txt
           grep -iE "FATAL EXCEPTION|AndroidRuntime.*$PKG|panic" evidence/logcat.txt > evidence/fatals.txt || true
           ls -l evidence
           test ! -s evidence/fatals.txt
