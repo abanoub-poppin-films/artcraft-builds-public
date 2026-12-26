@@ -1,0 +1,22 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -65,7 +65,7 @@ pub const TITLE_FLOOR: f32 = FILE_ROW;
+ pub const TITLE_FLOOR: f32 = FILE_ROW;
+ /// The least the action band may take: the dock alone, 56 dp. `STRIP` is 0, so this floor equals
+-/// `ACTION_BAND` and the band does not give way below its design height; only the sliver branch in
+-/// [`band_heights`] may clamp it lower, to 44 dp, on a window too short for both floors.
++/// `ACTION_BAND` and the band does not give way below its design height, so its 48 dp status
++/// keys always fit inside it.
+ pub const ACTION_FLOOR: f32 = DOCK;
+ /// A window shorter than its bands, its floors and this much canvas drops the control bar row.
+ pub const MIN_CANVAS_SLIVER: f32 = 120.0;
+@@ -116,7 +116,7 @@ pub fn band_heights(ctx: &egui::Context) -> Bands {
+     // keeps the file row alone, which is its floor already, so the canvas takes what the action band leaves.
+     if room - title - actions < MIN_CANVAS_SLIVER {
+         title = TITLE_FLOOR;
+-        actions = (room - title - MIN_CANVAS_SLIVER).clamp(ACTION_FLOOR.min(44.0), ACTION_BAND);
++        actions = (room - title - MIN_CANVAS_SLIVER).clamp(ACTION_FLOOR, ACTION_BAND);
+     }
+     Bands { title, actions, status_reclaimed }
+ }
