@@ -44,6 +44,15 @@ W0="${size%x*}"
 H0="${size#*x}"
 echo "capture geometry: ${W0}x${H0}"
 
+# ABI gate, second line: the emulator's own ABI must be inside the APK, or
+# install dies with INSTALL_FAILED_NO_MATCHING_ABIS and no screenshot exists.
+emu_abi="$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
+if ! unzip -l "$APK" | grep -q "lib/${emu_abi}/"; then
+  echo "::error::ABI mismatch: emulator is ${emu_abi}, $APK carries:"
+  unzip -l "$APK" | grep -o 'lib/[^/]*/' | sort -u || true
+  exit 1
+fi
+echo "ABI ok: emulator ${emu_abi} present in $APK"
 adb install -r -g "$APK"
 # First launch opens the system "All files access" page instead of the editor: the app asks for
 # MANAGE_EXTERNAL_STORAGE and Android takes it there. Grant the app op from the shell before
