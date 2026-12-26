@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
-index e6a7199..d23d791 100644
+index 7671a83..157b21a 100644
 --- a/crates/ui-egui/src/phone_shell.rs
 +++ b/crates/ui-egui/src/phone_shell.rs
-@@ -992,6 +992,14 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+@@ -996,6 +996,14 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
          bar.menus = bar.menus.into_iter().enumerate().filter(|(n, _)| *n == i).map(|(_, m)| m).collect();
      }
      let heading = pick.and_then(|i| MENUS.get(i).copied()).unwrap_or("Commands");
@@ -17,11 +17,10 @@ index e6a7199..d23d791 100644
      // MenuBarUi reads a Tracked<MenuBar> (as app.menus.laid is), not a bare MenuBar.
      let bar = craft::tracked::Tracked::new(bar);
      egui::Window::new(heading)
-@@ -1005,10 +1013,28 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+@@ -1009,6 +1017,13 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
          .show(ctx, |ui| {
              ui.spacing_mut().interact_size.y = 48.0;
              ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
--            egui::ScrollArea::vertical().max_height(ctx.viewport_rect().height() * 0.68).show(ui, |ui| {
 +            if ui
 +                .add(egui::Button::new(search_label.as_str()).min_size(egui::vec2(ui.available_width(), 48.0)))
 +                .clicked()
@@ -29,10 +28,20 @@ index e6a7199..d23d791 100644
 +                search = true;
 +            }
 +            ui.separator();
-+            // The search row and its separator take their height from the scroll
-+            // area, so the sheet still ends inside its 0.72 window height.
-+            let scroll_h = (ctx.viewport_rect().height() * 0.68 - 56.0).max(96.0);
-+            egui::ScrollArea::vertical().max_height(scroll_h).show(ui, |ui| {
+             // The four file flows direct, one 48 dp row each, above the menus: Open and
+             // Place otherwise sit two submenu taps deep, and each of these runs the real
+             // UI command, so the host picker (SAF on Android) or dialog follows.
+@@ -1032,13 +1047,21 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+                 MENU_OPEN.store(false, Ordering::Relaxed);
+             }
+             ui.separator();
+-            // The file rows and their separator take their height from the scroll
+-            // area, so the sheet still ends inside its 0.72 window height.
+-            let scroll_h = (ctx.viewport_rect().height() * 0.68 - 208.0).max(96.0);
++            // The search and file rows and their separators take their height from
++            // the scroll area, so the sheet still ends inside its 0.72 window height.
++            let scroll_h = (ctx.viewport_rect().height() * 0.68 - 264.0).max(96.0);
+             egui::ScrollArea::vertical().max_height(scroll_h).show(ui, |ui| {
                  let _ = MenuBarUi::new(&bar).alt_keys(false).show(ui);
              });
          });

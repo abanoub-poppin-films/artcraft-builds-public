@@ -1,50 +1,3 @@
-diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
-index ed520f2..66afc9f 100644
---- a/crates/ui-egui/src/phone_shell.rs
-+++ b/crates/ui-egui/src/phone_shell.rs
-@@ -143,7 +143,11 @@ const STRIP_LABELS: [&str; 9] = ["Fill", "Stroke", "Copy", "Cut", "Duplicate", "
- const DOCK_LABELS: [&str; 7] = ["Undo", "Redo", "Save", "Export", "Layers", "Tool options", "Select"];
- 
- /// The command each dock key runs; the empty ones open a panel or the tool picker instead.
--const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "document.save", "document.exportForScreens", "", "", ""];
-+// Save and Export run the UI commands, not the engine ones: `document.save` with no path
-+// errors on an untitled document and `document.exportForScreens` with no folder returns
-+// bytes nobody writes, while `file.save` / `file.exportForScreens` open the host picker
-+// (SAF on Android) or the export dialog first.
-+const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "file.save", "file.exportForScreens", "", "", ""];
- 
- /// Whether the More sheet is open.
- static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-@@ -932,6 +936,29 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
-         .show(ctx, |ui| {
-             ui.spacing_mut().interact_size.y = 48.0;
-             ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
-+            // The four file flows direct, one 48 dp row each, above the menus: Open and
-+            // Place otherwise sit two submenu taps deep, and each of these runs the real
-+            // UI command, so the host picker (SAF on Android) or dialog follows.
-+            let mut ran_file = false;
-+            for (label, command) in
-+                [("Open…", "file.open"), ("Place…", "file.place"), ("Save", "file.save"), ("Export…", "file.exportForScreens")]
-+            {
-+                let enabled = crate::menus::enabled(app, command);
-+                let hit = ui
-+                    .add_enabled_ui(enabled, |ui| {
-+                        ui.add(egui::Button::new(label).min_size(egui::vec2(ui.available_width(), 48.0)))
-+                    })
-+                    .inner;
-+                if hit.clicked() {
-+                    let r = app.run(command, json!({}));
-+                    eprintln!("phone file click: command={command} enabled={enabled} -> {r:?}");
-+                    ran_file = true;
-+                }
-+            }
-+            if ran_file {
-+                MENU_OPEN.store(false, Ordering::Relaxed);
-+            }
-+            ui.separator();
-             egui::ScrollArea::vertical().max_height(ctx.viewport_rect().height() * 0.68).show(ui, |ui| {
-                 let _ = MenuBarUi::new(&app.menus.laid).alt_keys(false).show(ui);
-             });
 diff --git a/crates/engine/src/cmd/preflight.rs b/crates/engine/src/cmd/preflight.rs
 index c2a0ab9..c1e7866 100644
 --- a/crates/engine/src/cmd/preflight.rs
@@ -179,41 +132,6 @@ index c2a0ab9..c1e7866 100644
      Ok(json!({
          "output": output, "minPpi": min_ppi, "artboards": indices, "checks": checks,
          "findings": findings, "outputWarnings": output_warnings,
-diff --git a/crates/ui-egui/src/panels/preflight.rs b/crates/ui-egui/src/panels/preflight.rs
-index 1abec53..607b0bb 100644
---- a/crates/ui-egui/src/panels/preflight.rs
-+++ b/crates/ui-egui/src/panels/preflight.rs
-@@ -77,6 +77,12 @@ fn cached(app: &mut VectorcraftApp, ui: &Ui, force: bool) -> Cache {
-     if due || links_changed {
-         let output = ["pdf", "print", "screen"].get(o.output).copied().unwrap_or("pdf");
-         let mut params = json!({ "output": output, "minPpi": o.min_ppi });
-+        // Print criteria, detection only: 3 mm bleed a side and a 2 mm safe area
-+        // inside the trim. Screen output is not held to either.
-+        if output != "screen" {
-+            params["bleedMm"] = json!(3.0);
-+            params["safeMm"] = json!(2.0);
-+        }
-         if let Some(i) = board {
-             params["artboards"] = json!([i]);
-         }
-@@ -108,6 +114,7 @@ fn kind_label(kind: &str) -> &str {
-         "fonts" => tl!("Fonts"),
-         "text" => tl!("Text Overflow"),
-         "links" => tl!("Linked Files"),
-+        "print" => tl!("Print Bleed and Safe Area"),
-         _ => tl!("Image Resolution"),
-     }
- }
-@@ -119,6 +126,9 @@ fn reason(code: &str) -> &str {
-         "overflow" => tl!("Text past the frame will be left out"),
-         "missingLink" => tl!("Linked file is missing"),
-         "modifiedLink" => tl!("Linked file changed; update it before delivery"),
-+        "bleedTooSmall" => tl!("Bleed is under 3 mm a side; add bleed by hand, nothing is generated"),
-+        "artboardGapTooSmall" => tl!("Neighbouring artboards are closer than the 3 mm shared bleed gap"),
-+        "safeArea" => tl!("Art ends within 2 mm of the trim; move it in or run it into the bleed"),
-         _ => tl!("Image resolution is below the minimum"),
-     }
- }
 diff --git a/crates/engine/tests/it/preflight.rs b/crates/engine/tests/it/preflight.rs
 index e7a8e39..d464bab 100644
 --- a/crates/engine/tests/it/preflight.rs
@@ -255,3 +173,90 @@ index e7a8e39..d464bab 100644
  struct Folder(std::path::PathBuf);
  impl Folder {
      fn new(name: &str) -> Self {
+diff --git a/crates/ui-egui/src/panels/preflight.rs b/crates/ui-egui/src/panels/preflight.rs
+index 1abec53..607b0bb 100644
+--- a/crates/ui-egui/src/panels/preflight.rs
++++ b/crates/ui-egui/src/panels/preflight.rs
+@@ -77,6 +77,12 @@ fn cached(app: &mut VectorcraftApp, ui: &Ui, force: bool) -> Cache {
+     if due || links_changed {
+         let output = ["pdf", "print", "screen"].get(o.output).copied().unwrap_or("pdf");
+         let mut params = json!({ "output": output, "minPpi": o.min_ppi });
++        // Print criteria, detection only: 3 mm bleed a side and a 2 mm safe area
++        // inside the trim. Screen output is not held to either.
++        if output != "screen" {
++            params["bleedMm"] = json!(3.0);
++            params["safeMm"] = json!(2.0);
++        }
+         if let Some(i) = board {
+             params["artboards"] = json!([i]);
+         }
+@@ -108,6 +114,7 @@ fn kind_label(kind: &str) -> &str {
+         "fonts" => tl!("Fonts"),
+         "text" => tl!("Text Overflow"),
+         "links" => tl!("Linked Files"),
++        "print" => tl!("Print Bleed and Safe Area"),
+         _ => tl!("Image Resolution"),
+     }
+ }
+@@ -119,6 +126,9 @@ fn reason(code: &str) -> &str {
+         "overflow" => tl!("Text past the frame will be left out"),
+         "missingLink" => tl!("Linked file is missing"),
+         "modifiedLink" => tl!("Linked file changed; update it before delivery"),
++        "bleedTooSmall" => tl!("Bleed is under 3 mm a side; add bleed by hand, nothing is generated"),
++        "artboardGapTooSmall" => tl!("Neighbouring artboards are closer than the 3 mm shared bleed gap"),
++        "safeArea" => tl!("Art ends within 2 mm of the trim; move it in or run it into the bleed"),
+         _ => tl!("Image resolution is below the minimum"),
+     }
+ }
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index e6a7199..7671a83 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -144,7 +144,11 @@ const STRIP_LABELS: [&str; 9] = ["Fill", "Stroke", "Copy", "Cut", "Duplicate", "
+ const DOCK_LABELS: [&str; 7] = ["Undo", "Redo", "Save", "Export", "Layers", "Tool options", "Select"];
+ 
+ /// The command each dock key runs; the empty ones open a panel or the tool picker instead.
+-const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "document.save", "document.exportForScreens", "", "", ""];
++// Save and Export run the UI commands, not the engine ones: `document.save` with no path
++// errors on an untitled document and `document.exportForScreens` with no folder returns
++// bytes nobody writes, while `file.save` / `file.exportForScreens` open the host picker
++// (SAF on Android) or the export dialog first.
++const DOCK_COMMANDS: [&str; 7] = ["edit.undo", "edit.redo", "file.save", "file.exportForScreens", "", "", ""];
+ 
+ /// Whether the More sheet is open.
+ static SHEET_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+@@ -1005,7 +1009,33 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         .show(ctx, |ui| {
+             ui.spacing_mut().interact_size.y = 48.0;
+             ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
+-            egui::ScrollArea::vertical().max_height(ctx.viewport_rect().height() * 0.68).show(ui, |ui| {
++            // The four file flows direct, one 48 dp row each, above the menus: Open and
++            // Place otherwise sit two submenu taps deep, and each of these runs the real
++            // UI command, so the host picker (SAF on Android) or dialog follows.
++            let mut ran_file = false;
++            for (label, command) in
++                [("Open\u{2026}", "file.open"), ("Place\u{2026}", "file.place"), ("Save", "file.save"), ("Export\u{2026}", "file.exportForScreens")]
++            {
++                let enabled = crate::menus::enabled(app, command);
++                let hit = ui
++                    .add_enabled_ui(enabled, |ui| {
++                        ui.add(egui::Button::new(label).min_size(egui::vec2(ui.available_width(), 48.0)))
++                    })
++                    .inner;
++                if hit.clicked() {
++                    let r = app.run(command, json!({}));
++                    eprintln!("phone file click: command={command} enabled={enabled} -> {r:?}");
++                    ran_file = true;
++                }
++            }
++            if ran_file {
++                MENU_OPEN.store(false, Ordering::Relaxed);
++            }
++            ui.separator();
++            // The file rows and their separator take their height from the scroll
++            // area, so the sheet still ends inside its 0.72 window height.
++            let scroll_h = (ctx.viewport_rect().height() * 0.68 - 208.0).max(96.0);
++            egui::ScrollArea::vertical().max_height(scroll_h).show(ui, |ui| {
+                 let _ = MenuBarUi::new(&bar).alt_keys(false).show(ui);
+             });
+         });
