@@ -1,0 +1,17 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index a2c756e..5754d48 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -650,7 +650,11 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         .max_rect(rail_rect)
+                         .layout(egui::Layout::top_down(egui::Align::LEFT)),
+                 );
+-                egui::ScrollArea::vertical().id_salt("vc-phone-panels-land").show(&mut rail, |ui| {
++                // Cap the viewport at the rail height: nested in a child Ui the
++                // ScrollArea otherwise takes the full 436 dp content height as
++                // its viewport, so it never scrolls and Pathfinder/History/More
++                // (below the 339 dp landscape rail) stay unreachable.
++                egui::ScrollArea::vertical().id_salt("vc-phone-panels-land").max_height(rail_rect.height()).show(&mut rail, |ui| {
+                     ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                     ui.add_space(4.0);
+                     for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
