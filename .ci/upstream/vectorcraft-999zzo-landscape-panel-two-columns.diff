@@ -1,0 +1,91 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 5754d48..b2db751 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -332,9 +332,11 @@ const RAIL_KEY_H: f32 = 48.0;
+ const RAIL_W: f32 = 56.0;
+ /// Landscape left rail width: two columns of 48 dp keys plus 4 dp padding each side.
+ const RAIL_W_LAND: f32 = 104.0;
+-/// Landscape right panel column width: 56 dp panel rail + 232 dp panel body.
+-/// At 232 total the body was only 176 dp, too narrow for Layers rows/search.
+-const PANEL_W_LAND: f32 = 288.0;
++/// Landscape right panel column width: 104 dp two-column panel rail + 232 dp
++/// panel body. One column needed 436 dp in a 339 dp rail and its last keys
++/// stayed unreachable even capped as a ScrollArea (press test after 999zzn);
++/// two columns need 5 rows x 48 dp + 4 dp pad = 244 dp, all visible, no scroll.
++const PANEL_W_LAND: f32 = 336.0;
+ /// Portrait contextual sheet height above the status bar, expanded.
+ const SHEET_H: f32 = 176.0;
+ /// Collapsed contextual sheet: one 48 dp row plus padding, canvas stays visible.
+@@ -643,35 +645,37 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             .show(&ctx, |ui| {
+                 ui.set_max_size(right_rect.size());
+                 ui.painter().rect_filled(right_rect, 0.0, RAISED);
+-                let rail_rect = Rect::from_min_max(right_rect.min, egui::pos2(right_rect.left() + RAIL_W, right_rect.bottom()));
++                let rail_rect = Rect::from_min_max(right_rect.min, egui::pos2(right_rect.left() + RAIL_W_LAND, right_rect.bottom()));
+                 ui.painter().rect_filled(rail_rect, 0.0, CHROME);
+                 let mut rail = ui.new_child(
+                     egui::UiBuilder::new()
+                         .max_rect(rail_rect)
+                         .layout(egui::Layout::top_down(egui::Align::LEFT)),
+                 );
+-                // Cap the viewport at the rail height: nested in a child Ui the
+-                // ScrollArea otherwise takes the full 436 dp content height as
+-                // its viewport, so it never scrolls and Pathfinder/History/More
+-                // (below the 339 dp landscape rail) stay unreachable.
+-                egui::ScrollArea::vertical().id_salt("vc-phone-panels-land").max_height(rail_rect.height()).show(&mut rail, |ui| {
+-                    ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+-                    ui.add_space(4.0);
+-                    for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
+-                        let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_KEY_H, RAIL_KEY_H), Sense::hover());
+-                        let rect = rect.translate(egui::vec2(4.0, 0.0));
+-                        let selected = if id == "more" {
+-                            SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed)
+-                        } else {
+-                            panel == id
+-                        };
+-                        if icon_key(ui, rect, ("panel-land", i), mark, name, selected) {
+-                            pick_panel = Some(id);
++                // Two columns, like the landscape tool rail: every panel key
++                // is on screen at once, nothing depends on wheel scrolling.
++                rail.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
++                rail.add_space(4.0);
++                for row in (0..RAIL_PANELS.len()).collect::<Vec<_>>().chunks(2) {
++                    rail.horizontal(|ui| {
++                        ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
++                        ui.add_space(4.0);
++                        for &i in row {
++                            let (id, name, mark) = RAIL_PANELS[i];
++                            let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_KEY_H, RAIL_KEY_H), Sense::hover());
++                            let selected = if id == "more" {
++                                SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed)
++                            } else {
++                                panel == id
++                            };
++                            if icon_key(ui, rect, ("panel-land", i), mark, name, selected) {
++                                pick_panel = Some(id);
++                            }
+                         }
+-                    }
+-                });
++                    });
++                }
+                 let body_rect = Rect::from_min_max(
+-                    egui::pos2(right_rect.left() + RAIL_W, right_rect.top()),
++                    egui::pos2(right_rect.left() + RAIL_W_LAND, right_rect.top()),
+                     right_rect.max,
+                 );
+                 let mut child = ui.new_child(
+diff --git a/crates/ui-egui/src/phone_shell/click_tests.rs b/crates/ui-egui/src/phone_shell/click_tests.rs
+index 46eb3c2..e2e95c2 100644
+--- a/crates/ui-egui/src/phone_shell/click_tests.rs
++++ b/crates/ui-egui/src/phone_shell/click_tests.rs
+@@ -93,7 +93,7 @@ fn run_orientation(label: &str, size: Vec2, failures: &mut Vec<String>) {
+     let tool_x = (0.0, if land { super::RAIL_W_LAND } else { super::RAIL_W });
+     let panel_x = if land {
+         let left = size.x - super::PANEL_W_LAND;
+-        (left, left + super::RAIL_W)
++        (left, left + super::RAIL_W_LAND)
+     } else {
+         (size.x - super::RAIL_W, size.x)
+     };
