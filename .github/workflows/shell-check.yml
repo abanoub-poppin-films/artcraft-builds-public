@@ -57,7 +57,7 @@ jobs:
               echo "already applied: $(basename "$p")"
               continue
             fi
-          grep -n "phone" apps/vectorcraft/Cargo.toml crates/ui-egui/Cargo.toml || true
+        
             git apply --check "$p"
             git apply "$p"
             applied=$((applied + 1))
