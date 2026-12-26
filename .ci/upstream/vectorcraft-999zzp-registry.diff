@@ -1,0 +1,96 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index b2db751..ac6cc4b 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -968,6 +968,7 @@ fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
+ /// `panels.rs` answers an unimplemented panel with the roadmap note, so the sheet draws the catalogue
+ /// itself, one button per tool, and picking one selects it and closes the sheet.
+ fn tool_picker(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
++    debug_assert_eq!(registry::tools().len(), 113);
+     let current = app.session.tool_id().to_string();
+     let mut chosen: Option<&'static str> = None;
+     egui::ScrollArea::vertical().show(ui, |ui| {
+@@ -1097,8 +1098,7 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+             // Place otherwise sit two submenu taps deep, and each of these runs the real
+             // UI command, so the host picker (SAF on Android) or dialog follows.
+             let mut ran_file = false;
+-            for (label, command) in
+-                [("Open\u{2026}", "file.open"), ("Place\u{2026}", "file.place"), ("Save", "file.save"), ("Export\u{2026}", "file.exportForScreens")]
++            for (label, command) in registry::FILE_COMMANDS
+             {
+                 let enabled = crate::menus::enabled(app, command);
+                 let hit = ui
+@@ -1152,7 +1152,7 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+         .default_width(band)
+         .show(ctx, |ui| {
+             let row_h = 48.0;
+-            for (label, command) in [("Cut", "edit.cut"), ("Copy", "edit.copy")] {
++            for (label, command) in registry::EDIT_COMMANDS {
+                 let enabled = crate::menus::enabled(app, command);
+                 let hit = ui
+                     .add_enabled_ui(enabled, |ui| ui.add(egui::Button::new(label).min_size(egui::vec2(row, row_h))))
+@@ -1197,12 +1197,7 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+             let max_h = (ctx.viewport_rect().height() * 0.5).max(row_h * 3.0);
+             let mut picked: Option<&'static str> = None;
+             egui::ScrollArea::vertical().max_height(max_h).show(ui, |ui| {
+-                let mut seen: Vec<&'static str> = Vec::new();
+-                for (id, label) in crate::state::all_panels() {
+-                    if seen.contains(&id) {
+-                        continue;
+-                    }
+-                    seen.push(id);
++                for (id, label) in registry::panels() {
+                     if ui.add(egui::Button::new(label).min_size(egui::vec2(row, row_h))).clicked() {
+                         picked = Some(id);
+                     }
+@@ -1218,5 +1213,7 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+     }
+ }
+ 
++mod registry;
++
+ #[cfg(test)]
+ mod click_tests;
+diff --git a/crates/ui-egui/src/phone_shell/registry.rs b/crates/ui-egui/src/phone_shell/registry.rs
+new file mode 100644
+index 0000000..784d43d
+--- /dev/null
++++ b/crates/ui-egui/src/phone_shell/registry.rs
+@@ -0,0 +1,37 @@
++//! One registry for the phone shell: tools, panels and shell commands, each
++//! from the app's own catalogue (never a copied list), deduped by id.
++use std::collections::HashSet;
++
++/// Every tool once, in catalogue order (113: toolbar groups + add-ons).
++pub fn tools() -> Vec<&'static vectorcraft_tools::catalog::ToolInfo> {
++    let mut seen = HashSet::new();
++    vectorcraft_tools::catalog::all_tools().filter(|t| seen.insert(t.id)).collect()
++}
++
++/// Every panel once, in catalogue order (61: 3 dock tabs + 58 icon panels).
++pub fn panels() -> Vec<(&'static str, &'static str)> {
++    let mut seen = HashSet::new();
++    crate::state::all_panels().filter(|(id, _)| seen.insert(*id)).collect()
++}
++
++/// Shell command rows: (label, command id), run via `app.run`.
++pub const FILE_COMMANDS: [(&str, &str); 4] = [
++    ("Open\u{2026}", "file.open"),
++    ("Place\u{2026}", "file.place"),
++    ("Save", "file.save"),
++    ("Export\u{2026}", "file.exportForScreens"),
++];
++pub const EDIT_COMMANDS: [(&str, &str); 2] = [("Cut", "edit.cut"), ("Copy", "edit.copy")];
++
++#[cfg(test)]
++mod tests {
++    #[test]
++    fn registry_counts_and_uniqueness() {
++        let tools = super::tools();
++        assert_eq!(tools.len(), 113, "tools");
++        assert!(tools.iter().all(|t| !t.label.is_empty()));
++        assert_eq!(super::panels().len(), 61, "panels");
++        assert!(super::panels().iter().any(|(id, _)| *id == "pathfinder"));
++        assert!(super::panels().iter().any(|(id, _)| *id == "history"));
++    }
++}
