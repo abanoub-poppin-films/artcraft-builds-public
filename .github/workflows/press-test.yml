@@ -1,0 +1,107 @@
+name: Press test (rail keys answer real presses)
+
+# Claude's 999zzm test, run where the memory is: presses every tool key (14) and panel key (9)
+# on both rails at his screen's size in dp (491x1091 portrait, 1091x491 landscape) and asserts
+# the tool/panel actually changed and every target is at least 48 dp. A red run prints the
+# names of the keys that did not answer; that list is the point.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  press:
+    name: press every rail key
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Install Linux build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1-mesa-dev libegl1-mesa-dev libxkbcommon-dev libfontconfig1-dev \
+            libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev pkg-config
+
+      - name: Fetch pinned upstream into source/vectorcraft
+        run: |
+          set -euo pipefail
+          PIN=1a3b043ae7b110c9ba7120f1f66c0b60e9f949e0
+          mkdir -p source
+          rm -rf source/vectorcraft
+          mkdir -p source/vectorcraft
+          cd source/vectorcraft
+          git init -q .
+          git remote add origin "https://github.com/storytold/vectorcraft"
+          git -c filter.lfs.smudge= -c filter.lfs.required=false fetch -q --depth 1 origin "$PIN"
+          git checkout -q FETCH_HEAD
+          echo "upstream HEAD: $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$PIN"
+
+      - name: Apply upstream patches for vectorcraft
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          cd source/vectorcraft
+          applied=0
+          for p in "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft-*.diff "$GITHUB_WORKSPACE"/.ci/upstream/vectorcraft.diff; do
+            [ -f "$p" ] || continue
+            if git apply --reverse --check "$p" >/dev/null 2>&1; then
+              echo "already applied: $(basename "$p")"
+              continue
+            fi
+            git apply --check "$p"
+            git apply "$p"
+            applied=$((applied + 1))
+            echo "applied: $(basename "$p")"
+          done
+          echo "upstream patches applied this run: $applied"
+          test -f crates/ui-egui/src/phone_shell/click_tests.rs
+
+      - name: Generate the topbar modifier row (lib/topbar_modifiers.sh)
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          bash "$GITHUB_WORKSPACE"/lib/topbar_modifiers.sh "$PWD" vectorcraft "VectorCraft" false
+          test -f crates/ui-egui/src/topbar_modifiers.rs
+          grep -q "pub mod topbar_modifiers" crates/ui-egui/src/lib.rs
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: stable
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: source/vectorcraft -> target
+          key: linux-phone-shell
+
+      - name: Press every rail key
+        run: |
+          # Same fail-able gate as shell-check: cargo's own exit code decides the job.
+          set +e
+          set -o pipefail
+          cd source/vectorcraft
+          VECTORCRAFT_PHONE_SHELL=1 cargo test -p vectorcraft-ui-egui --features phone-shell \
+            every_rail_key_answers_a_press -- --nocapture --test-threads=1 2>&1 | tee /tmp/press.log
+          status=$?
+          {
+            echo "### press test (exit $status)"
+            echo '```text'
+            sed -e 's/\x1b\[[0-9;]*m//g' /tmp/press.log | grep -E "failures:|tool |panel |test result|error" | head -80 || true
+            echo '```'
+            if [ "$status" -ne 0 ]; then
+              echo "### last 80 lines"
+              echo '```text'
+              tail -80 /tmp/press.log
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
