@@ -1,13 +1,19 @@
 diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
 --- a/apps/vectorcraft/Cargo.toml
 +++ b/apps/vectorcraft/Cargo.toml
-@@ -17,0 +18,1 @@
+@@ -17,1 +17,2 @@
+-phone-shell = ["vectorcraft-ui-egui/phone-shell"]
++phone-shell = ["vectorcraft-ui-egui/phone-shell"]
 +phone-dock = ["vectorcraft-ui-egui/phone-dock"]
 diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
 --- a/crates/ui-egui/Cargo.toml
 +++ b/crates/ui-egui/Cargo.toml
-@@ -24,0 +25,1 @@
+@@ -24,1 +24,2 @@
+-phone-shell = []
++phone-shell = []
 +phone-dock = ["dep:egui_dock", "dep:egui_tiles"]
-@@ -82,0 +84,2 @@
+@@ -82,1 +83,3 @@
+-bytemuck = { workspace = true }
++bytemuck = { workspace = true }
 +egui_dock = { version = "0.22", features = ["serde"], optional = true }
 +egui_tiles = { version = "0.18", optional = true }
