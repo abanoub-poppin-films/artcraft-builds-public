@@ -1,15 +1,20 @@
 name: Android live test (x86_64 emulator, taps + screenshots + logcat)
 
 # Free, no third-party minutes: standard runners are free/unlimited on public repos.
-# Builds nothing and uploads nothing externally; APK comes from a URL input (default: this
-# repo's x86_64 release asset once published). Evidence lands as a workflow artifact.
+# Builds nothing and uploads nothing externally; APK comes from this repo's x86_64
+# release via gh (asset names carry a patch suffix, so match by glob, not exact URL).
+# Evidence lands as a workflow artifact.
 on:
   workflow_dispatch:
     inputs:
-      apk_url:
-        description: Direct URL of an x86_64 APK
+      release_tag:
+        description: Release tag holding the x86_64 APK
         required: true
-        default: https://github.com/abanoub-poppin-films/artcraft-builds-public/releases/download/apk-x86_64/vectorcraft-x86_64.apk
+        default: apk-x86_64
+      apk_pattern:
+        description: Glob pattern for the APK asset name
+        required: true
+        default: 'vectorcraft-x86_64*.apk'
       package:
         description: Package name to launch/assert (blank = detect craft package)
         required: false
@@ -31,11 +36,16 @@ jobs:
 
       - name: Download APK and verify x86_64 ABI
         env:
-          APK_URL: ${{ inputs.apk_url }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          APK_PATTERN: ${{ inputs.apk_pattern }}
         run: |
           set -euo pipefail
           mkdir -p evidence
-          curl -fL --retry 3 -o evidence/app.apk "$APK_URL"
+          gh release download "$RELEASE_TAG" --pattern "$APK_PATTERN" --dir evidence --clobber
+          APK=$(ls evidence/*.apk | head -1)
+          test -n "$APK"
+          mv "$APK" evidence/app.apk
           ls -l evidence/app.apk
           unzip -l evidence/app.apk | awk -F'lib/' '/lib\// {split($2,a,"/"); print a[1]}' | sort -u | tee evidence/abis.txt
           grep -qx x86_64 evidence/abis.txt || { echo "::error::APK has no x86_64 ABI; build/publish x86_64 first"; exit 1; }
