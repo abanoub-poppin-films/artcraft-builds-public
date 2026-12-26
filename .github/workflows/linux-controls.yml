@@ -1,7 +1,9 @@
-name: Phone controls (touch the sixteen)
+name: Phone controls (touch the nine)
 
 # The functionality figure, measured: this job runs the published Linux phone-shell binary, opens
-# a real input path with xdotool, and clicks every control in the strip and the dock. For each one
+# a real input path with xdotool, and clicks every dock key and the file-row keys. STRIP is 0 dp
+# in phone_shell.rs (STRIP=0.0, DOCK=64.0, ACTION_BAND=STRIP+DOCK=64), so there is no strip row
+# to click. For each one
 # it records whether the app survived, whether the frame changed, and where the pointer went. The
 # design figure comes from the capture job; this one is about what works when touched.
 
@@ -9,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   controls:
@@ -94,12 +96,12 @@ jobs:
           WIN_H=${WIN_H:-2400}
           WIN_W=${WIN_W:-1080}
 
-          # The bands sit at the bottom of the app's own window: without a window manager the window
-          # is not necessarily the full 2400 px, so both rows are computed from its height.
-          STRIP_Y=$(python3 -c "print(int(round($WIN_H - 152*2.2 + 56*2.2/2)))")
-          # The dock band is 96 dp tall but its key is only the top 48 dp; the caption sits below it.
-          # The old line used the band's centre, which is 52 px under the key, in the caption.
-          DOCK_Y=$(python3 -c "print(int(round($WIN_H - 96*2.2 + 48*2.2/2)))")
+          # The action band sits at the bottom of the app's own window: without a window manager
+          # the window is not necessarily the full 2400 px, so the row is computed from its height.
+          # phone_shell.rs: STRIP=0.0 dp, DOCK=64.0 dp, ACTION_BAND=STRIP+DOCK=64 dp. There is no
+          # strip row. The dock key is the top 48 dp of the 64 dp band; the caption sits below it,
+          # so aim at the key's centre, not the band's centre.
+          DOCK_Y=$(python3 -c "print(int(round($WIN_H - (0+64)*2.2 + 48*2.2/2)))")
 
           shot() { import -display :99 -window root "png24:$OUT/$1.png" 2>/dev/null; }
           sample() { import -display :99 -window root -crop 120x120+$(( $1 - 60 ))+$(( $2 - 60 )) +repage "png24:$OUT/$3.png" 2>/dev/null; sha1sum "$OUT/$3.png" 2>/dev/null | cut -d' ' -f1; }
@@ -110,7 +112,7 @@ jobs:
             echo "### Phone controls"
             echo ""
             echo "- app window: ${WIN_W}x${WIN_H} (id ${WID:-none})"
-            echo "- strip row y=$STRIP_Y, dock row y=$DOCK_Y, at scale 2.2"
+            echo "- dock row y=$DOCK_Y (STRIP=0 dp, DOCK=64 dp), at scale 2.2"
             echo ""
             echo "window tree:"
             echo '```text'
@@ -132,17 +134,12 @@ jobs:
           for spec in \
             "Layers:4:dock" "ToolKey:6:dock" "ToolOptions:5:dock" \
             "Home:0:file" "Commands:1:file" \
-            "Copy:2:strip" "Cut:3:strip" "Duplicate:4:strip" "Clear:5:strip" \
-            "Ctrl:6:strip" "Shift:7:strip" "Alt:8:strip" \
             "Undo:0:dock" "Redo:1:dock" "Save:2:dock" "Export:3:dock" ; do
             NAME=${spec%%:*}
             REST=${spec#*:}
             IDX=${REST%%:*}
             BAND=${REST##*:}
-            if [ "$BAND" = strip ]; then
-              X=$(python3 -c "print(int(round((13.5 + 51.6*$IDX + 25.8)*2.2)))")
-              Y=$STRIP_Y
-            elif [ "$BAND" = file ]; then
+            if [ "$BAND" = file ]; then
               if [ "$IDX" = 0 ]; then
                 X=$(python3 -c "print(int(round((13.5 + 24)*2.2)))")
               else
@@ -214,13 +211,24 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+          # Honest gate: set +e above is for probes, not for the verdict. No fake green.
+          FAILS=0
+          [ -n "${WID:-}" ] || { echo "FAIL: no VectorCraft window found"; FAILS=$((FAILS+1)); }
+          [ "$CLICKED" -gt 0 ] || { echo "FAIL: CLICKED=$CLICKED, expected > 0"; FAILS=$((FAILS+1)); }
+          [ "$SURVIVED" -eq "$CLICKED" ] || { echo "FAIL: SURVIVED=$SURVIVED, expected == CLICKED=$CLICKED"; FAILS=$((FAILS+1)); }
+          [ "$CHANGED" -gt 0 ] || { echo "FAIL: CHANGED=$CHANGED, expected > 0"; FAILS=$((FAILS+1)); }
+          echo "CLICKED=$CLICKED SURVIVED=$SURVIVED CHANGED=$CHANGED FULLCHANGED=$FULLCHANGED FAILS=$FAILS"
+          if [ "$FAILS" -ne 0 ]; then exit 1; fi
+
       - name: Prove the shell keys by count
         if: always()
         run: |
+          # set +e is for probes only; the verdict is the FAILS gate at the end. No exit 0.
           set +e
+          FAILS=0
           ROOT=$PWD
           BIN=$ROOT/bin/vectorcraft-linux-x86_64
-          pkill -f vectorcraft-linux-x86_64
+          pkill -f '(^|/)vectorcraft-linux-x86_64( |$)' || true
           sleep 2
           if ! xdpyinfo -display :98 >/dev/null 2>&1; then
             Xvfb :98 -screen 0 2400x1080x24 +extension GLX +render -noreset > /tmp/xvfb98.log 2>&1 &
@@ -315,18 +323,25 @@ jobs:
           PPP=${PPP:-3.2}
           VPW=$(grep -a 'phone band ui:' /tmp/vc-proof.log | tail -1 | sed -n 's/.*viewport=\[[0-9.]* [0-9.]*\]-\[\([0-9.]*\) \([0-9.]*\)\].*/\1/p')
           VPH=$(grep -a 'phone band ui:' /tmp/vc-proof.log | tail -1 | sed -n 's/.*viewport=\[[0-9.]* [0-9.]*\]-\[\([0-9.]*\) \([0-9.]*\)\].*/\2/p')
-          DIFFX=$(awk -v px="$PXW" -v vp="${VPW:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }'); OFFX=0
-          DIFFY=$(awk -v px="$PXH" -v vp="${VPH:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }'); OFFY=0
-          echo "window ${PXW}x${PXH} px at ${WX},${WY}; app viewport ${VPW}x${VPH} dp at ppp ${PPP}; client offset ${OFFX},${OFFY} (zeroed; computed diff ${DIFFX},${DIFFY})" | tee -a "$GITHUB_STEP_SUMMARY"
+          # getwindowgeometry reports the client window's own origin, so the client offset is
+          # zero. The difference between window pixels and viewport*ppp is the shortfall the
+          # resize loop above already added to the window request; treating it as a left/top
+          # offset again shifted every tap right/down by that amount, outside the key's rect
+          # (run 80: Clear/Commands pointer outside rect). Log it, never add it.
+          OFFX=0; OFFY=0
+          SHORTX=$(awk -v px="$PXW" -v vp="${VPW:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }')
+          SHORTY=$(awk -v px="$PXH" -v vp="${VPH:-0}" -v p="$PPP" 'BEGIN { printf "%d", px - vp * p + 0.5 }')
+          echo "window ${PXW}x${PXH} px at ${WX},${WY}; app viewport ${VPW}x${VPH} dp at ppp ${PPP}; client offset ${OFFX},${OFFY}; window/viewport shortfall ${SHORTX},${SHORTY} px (not an offset)" | tee -a "$GITHUB_STEP_SUMMARY"
           # For one key, all four numbers in one line: the rect the app printed, the dp centre taken
           # from it, the pixel asked for, and that centre converted to pixels. If the last two differ,
           # the conversion is the bug. If they agree and the press still does nothing, the press is
           # not the problem.
-          # A key's line is only usable if it belongs to the layout the app is in now: the strip band
-          # starts at the viewport's height minus 108 dp and the dock's at minus 60. The log carries
+          # A key's line is only usable if it belongs to the layout the app is in now: with
+          # STRIP=0 dp and DOCK=64 dp (phone_shell.rs) the one action band starts at the
+          # viewport's height minus 64 dp. The log carries
           # every layout the window passed through, and taking the last line regardless is how a tap
           # anchored to a 337.5 dp layout landed 28 dp below a 289.4 dp cell.
-          keyband() { case "$1" in Undo|Redo|Save|Export|Layers|"Tool options"|Select) echo 60 ;; *) echo 108 ;; esac; }
+          keyband() { echo 64; }
           keytap() {
             local label="$1" line rect cx cy px py dpcx dpcy want tol pick
             want=$(awk -v v="${VPH:-0}" -v off="$(keyband "$label")" 'BEGIN { printf "%.1f", v - off }')
@@ -466,6 +481,16 @@ jobs:
           tap $(keytap Select)
           sleep 2
           ctl '{"id":7,"method":"ui.inspect","params":{}}' > /tmp/proof-toolkey.json
+          # Honest gate from the counts above. Diagnostic probes (48 dp higher, control-channel
+          # press, differential tap, who-claims-it) are reported but not counted as asserts.
+          isnum() { case "$1" in ''|*[!0-9-]*) return 1 ;; *) return 0 ;; esac; }
+          if isnum "${F1:-}" && isnum "${F2:-}" && [ "$F2" -lt "$F1" ]; then :; else echo "FAIL: fresh Clear did not drop objects (F1=${F1:-?} F2=${F2:-?})"; FAILS=$((FAILS+1)); fi
+          if isnum "${C0:-}" && isnum "${C1:-}" && [ "$C1" -gt "$C0" ]; then :; else echo "FAIL: drag did not grow objects (C0=${C0:-?} C1=${C1:-?})"; FAILS=$((FAILS+1)); fi
+          if isnum "${C1:-}" && isnum "${C2:-}" && [ "$C2" -lt "$C1" ]; then :; else echo "FAIL: Undo did not drop objects (C1=${C1:-?} C2=${C2:-?})"; FAILS=$((FAILS+1)); fi
+          if isnum "${C2:-}" && isnum "${C3:-}" && [ "$C3" -lt "$C2" ]; then :; else echo "FAIL: Clear did not drop objects (C2=${C2:-?} C3=${C3:-?})"; FAILS=$((FAILS+1)); fi
+          if isnum "${C3:-}" && isnum "${C4:-}" && [ "$C4" -gt "$C3" ]; then :; else echo "FAIL: Duplicate did not grow objects (C3=${C3:-?} C4=${C4:-?})"; FAILS=$((FAILS+1)); fi
+          if [ -n "${P0:-}" ] && [ -n "${P1:-}" ] && [ "$P0" != "$P1" ]; then :; else echo "FAIL: Layers did not change panes"; FAILS=$((FAILS+1)); fi
+          if [ -n "${D0:-}" ] && [ -n "${D1:-}" ] && [ "$D0" != "$D1" ]; then :; else echo "FAIL: Commands did not change dialogs/panes"; FAILS=$((FAILS+1)); fi
           {
             echo ""
             echo "### Shell keys, proved by count (his window 2400x1080)"
@@ -513,31 +538,37 @@ jobs:
             grep -a "phone press:" /tmp/vc-proof.log | tail -40 || echo "(none)"
             echo "-- the two Areas, every sample the app printed --"
             grep -a "phone area:" /tmp/vc-proof.log | tail -40 || echo "(none)"
-            echo "-- phone band draws (tail) --"; grep -a "phone band draw" /tmp/vc-proof.log | tail -40 || echo "(none)"; echo "-- the live layout's keys (last 12) --"
+            echo "-- the live layout's keys (last 12) --"
             grep -a "phone key diag" /tmp/vc-proof.log | tail -12 || echo "(none)"
             echo "-- the first layout the app drew (first 8 lines) --"
             grep -a "phone key diag" /tmp/vc-proof.log | head -8 || echo "(none)"
             echo '```'
+            echo "-- band draw counts (last 20; absence here is a real absence, not truncation) --"
+            grep -a "phone band draw" /tmp/vc-proof.log | tail -20 || echo "(none)"
             echo "app log, the wiring lines:"
             echo '```text'
             grep -a "phone strip\|phone dock\|phone home\|phone key diag\|phone press\|phone area\|phone commands\|phone band draw" /tmp/vc-proof.log | head -240 || echo "(none)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           DISPLAY=":98" import -window root "png24:/tmp/controls/proof-his.png" 2>/dev/null || true
-          pkill -f vectorcraft-linux-x86_64 || true
-          exit 0
+          [ -s /tmp/controls/proof-his.png ] || { echo "FAIL: no proof screenshot"; FAILS=$((FAILS+1)); }
+          pkill -f '(^|/)vectorcraft-linux-x86_64( |$)' || true
+          echo "FAILS=$FAILS"
+          if [ "$FAILS" -ne 0 ]; then exit 1; fi
 
       - name: His window, document open
         if: always()
         run: |
+          # set +e is for probes only; the verdict is the FAILS gate at the end. No exit 0.
           set +e
+          FAILS=0
           ROOT=$PWD
           BIN=$ROOT/bin/vectorcraft-linux-x86_64
           OUT=/tmp/controls
-          pkill -f vectorcraft-linux-x86_64
+          pkill -f '(^|/)vectorcraft-linux-x86_64( |$)' || true
           sleep 2
           # His phone measures about 3.2: 2400x1080 at that density is 750x337 dp, which is the
-          # window the dock, the strip and the canvas have to fit inside.
+          # window the dock (STRIP=0 dp, DOCK=64 dp) and the canvas have to fit inside.
           Xvfb :98 -screen 0 2400x1080x24 +extension GLX +render -noreset > /tmp/xvfb98.log 2>&1 &
           sleep 6
           for spec in :99:1080:2400:portrait-337x750 :98:2400:1080:his-750x337; do
@@ -560,7 +591,7 @@ jobs:
             WID=$(DISPLAY=":$D" xdotool search --name "VectorCraft" 2>/dev/null | head -1)
             if [ -z "${WID:-}" ]; then
               echo "no window on $D, retrying once" >> /tmp/vc-$TAG.log
-              pkill -f vectorcraft-linux-x86_64
+              pkill -f '(^|/)vectorcraft-linux-x86_64( |$)' || true
               sleep 3
               "$BIN" /tmp/doc.svg >> /tmp/vc-$TAG.log 2>&1 &
               sleep 25
@@ -570,7 +601,7 @@ jobs:
             sleep 8
             DISPLAY=":$D" import -window root "png24:$OUT/window-$TAG.png"
             DISPLAY=":$D" xwininfo -id "$WID" > /tmp/w-$TAG.log 2>&1
-            pkill -f vectorcraft-linux-x86_64
+            pkill -f '(^|/)vectorcraft-linux-x86_64( |$)' || true
             sleep 3
             {
               echo ""
@@ -580,23 +611,25 @@ jobs:
               grep -a "phone shell slots\|phone shell bands\|phone band ui\|canvas rect chain\|phone layout installed\|canvas diag\|canvas fit:\|canvas zoom:\|fit pane\|refit:" /tmp/vc-$TAG.log | head -40
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            [ -n "${WID:-}" ] || { echo "FAIL: no VectorCraft window for $TAG"; FAILS=$((FAILS+1)); }
+            [ -s "$OUT/window-$TAG.png" ] || { echo "FAIL: no frame for $TAG"; FAILS=$((FAILS+1)); }
           done
-          exit 0
+          echo "FAILS=$FAILS"
+          if [ "$FAILS" -ne 0 ]; then exit 1; fi
 
-      - name: Keep the frames the sheet keys drew
+      - name: Upload the frames the sheet keys drew
         if: always()
-        run: |
-          set -euo pipefail
-          mkdir -p docs/controls
-          for f in baseline window-portrait-337x750 window-his-750x337 Layers-afterfull ToolKey-afterfull ToolOptions-afterfull Commands-afterfull; do
-            if [ -f "/tmp/controls/$f.png" ]; then cp "/tmp/controls/$f.png" "docs/controls/$f.png"; fi
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/controls
-          if git diff --cached --quiet; then
-            echo "no frames to keep"
-          else
-            git commit -m "controls: frames after pressing Layers, the tool key and tool options [skip ci]"
-            git push
-          fi
+        uses: actions/upload-artifact@v4
+        with:
+          name: controls-frames
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            /tmp/controls/baseline.png
+            /tmp/controls/proof-his.png
+            /tmp/controls/window-portrait-337x750.png
+            /tmp/controls/window-his-750x337.png
+            /tmp/controls/Layers-afterfull.png
+            /tmp/controls/ToolKey-afterfull.png
+            /tmp/controls/ToolOptions-afterfull.png
+            /tmp/controls/Commands-afterfull.png

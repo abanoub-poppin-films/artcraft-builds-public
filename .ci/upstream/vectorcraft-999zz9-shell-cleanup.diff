@@ -1,0 +1,185 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index efd6bfc..b028817 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -1,13 +1,14 @@
+-//! The phone shell, drawn to the approved frames: the document line at the top, the strip and the
+-//! dock at the bottom, and nothing else.
++//! The phone shell, drawn to the approved frames: the document line at the top, the dock at the
++//! bottom, and nothing else. There is no strip row: `STRIP` stays 0.
+ //!
+ //! Android only, plus a desktop build compiled with the `phone-shell` feature (the Linux harness
+ //! that captures the phone's screens at the phone's own size).
+ //!
+ //! Bands, top to bottom, in dp at the frame's 491 x 1091: 44.1 status (the system's, not drawn
+-//! here), 48 file row, 48 control bar, 799 canvas, 56 strip, 96 dock. The two top bands fill the
+-//! shell's title slot; the strip and the dock fill its bottom slot. Every number below is one of
+-//! those bands or a token from `theme-tokens.md`, with the two rows atomic review 6 corrected.
++//! here), 48 file row, 48 control bar, the canvas between them, 0 strip (none drawn), 64 dock.
++//! The two top bands fill the shell's title slot; the dock alone fills its bottom slot. Every
++//! number below is one of those bands or a token from `theme-tokens.md`, with the two rows
++//! atomic review 6 corrected.
+ use craft::behavior::IconId;
+ use craft::menu::MenuBarUi;
+ use craft::ui::buttons::IconButton;
+@@ -26,7 +27,7 @@ pub fn enabled() -> bool {
+         || (cfg!(feature = "phone-shell") && std::env::var_os("VECTORCRAFT_PHONE_SHELL").is_some())
+ }
+ 
+-/// The shell slot the strip and the dock fill.
++/// The shell slot the dock fills (`STRIP` is 0, so the dock is the whole bottom band).
+ pub const ACTION_SLOT: &str = "vectorcraft.phone.actions";
+ 
+ /// The shell slot the file row and the control bar fill.
+@@ -40,11 +41,11 @@ pub const FILE_ROW: f32 = 48.0;
+ pub const CONTROL_BAR: f32 = 48.0;
+ /// The two top bands together: the file row over the control bar, 96 dp.
+ pub const TITLE_BAND: f32 = FILE_ROW + CONTROL_BAR;
+-/// The two bottom bands together: the strip over the dock, 152 dp.
++/// The bottom band together: `STRIP` (0) over `DOCK` (64), 64 dp in all.
+ pub const ACTION_BAND: f32 = STRIP + DOCK;
+-/// The strip above the dock.
++/// The strip above the dock: none is drawn in this shell, so it stays 0.
+ pub const STRIP: f32 = 0.0;
+-/// The dock: a 48 key, a 4 gap, a 13 caption, then the gesture area.
++/// The dock at the foot of the screen, holding the status bar's keys.
+ pub const DOCK: f32 = 64.0;
+ /// Page and band side margin: 491 - 2 x 13.5 = 464.
+ pub const INSET: f32 = 8.0;
+@@ -62,9 +63,9 @@ pub const MIN_CANVAS: f32 = 220.0;
+ /// The least the title band may take: the file row, which holds the 48 dp home key. Below this the key
+ /// does not fit, so this is where the band stops giving way and the control bar row is what goes.
+ pub const TITLE_FLOOR: f32 = FILE_ROW;
+-/// The least the action band may take: the strip's 48 dp wells over the dock's 48 dp keys. The dock's band
+-/// draws its keys inside a 4 dp band gap and an 8 dp inset (`key = KEY.min(dock_h - 8.0)`), so a 48 dp key
+-/// needs 60 dp of dock band; with the strip's 48 that is 108. Below this the band cannot hold its own keys.
++/// The least the action band may take: the dock alone, 64 dp. `STRIP` is 0, so this floor equals
++/// `ACTION_BAND` and the band does not give way below its design height; only the sliver branch in
++/// [`band_heights`] may clamp it lower, to 44 dp, on a window too short for both floors.
+ pub const ACTION_FLOOR: f32 = DOCK;
+ /// A window shorter than its bands, its floors and this much canvas drops the control bar row.
+ pub const MIN_CANVAS_SLIVER: f32 = 120.0;
+@@ -89,7 +90,7 @@ impl Bands {
+         self.title / TITLE_BAND
+     }
+ 
+-    /// The share of the action band's design height it keeps, which the strip and the dock are drawn at.
++    /// The share of the action band's design height it keeps, which the dock is drawn at.
+     pub fn k_actions(self) -> f32 {
+         self.actions / ACTION_BAND
+     }
+@@ -222,6 +223,13 @@ fn paint_mark(ui: &mut Ui, at: egui::Pos2, name: &'static str, ink: Color32, siz
+     let _ = IconButton::new(spec).show(&mut child);
+ }
+ 
++/// Whether phone-shell diagnostics print: only when `VECTORCRAFT_PHONE_DIAG` is set, the same
++/// env-flag pattern as `outline`'s `VECTORCRAFT_PHONE_OUTLINE`. Off by default, so a normal
++/// run's log carries none of the band-draw or layout lines.
++fn diag() -> bool {
++    std::env::var_os("VECTORCRAFT_PHONE_DIAG").is_some()
++}
++
+ /// Draws the rect a shell key answers on, when the build is asked to show it: a 2 dp accent outline
+ /// on the cell itself, so a frame shows whether the rect a tap must reach is where the key is drawn.
+ fn outline(ui: &Ui, rect: Rect) {
+@@ -236,8 +244,12 @@ fn outline(ui: &Ui, rect: Rect) {
+ /// registration while the state line prints the other: the signature is a rect that is right, a
+ /// layer that is right, enabled, the pointer inside, and hovered=false. One line per frame with
+ /// both counts, and a line at the moment a band is drawn a second time in the same frame. Quiet
+-/// once the counts are 1 and 1, so the log stays readable.
++/// once the counts are 1 and 1, so the log stays readable. Silent unless `VECTORCRAFT_PHONE_DIAG`
++/// is set (see `diag`).
+ pub fn note_band_draw(ui: &Ui, band: &str) {
++    if !diag() {
++        return;
++    }
+     use std::sync::atomic::{AtomicU64, Ordering};
+     static FRAME: AtomicU64 = AtomicU64::new(u64::MAX);
+     static TITLE: AtomicU64 = AtomicU64::new(0);
+@@ -513,7 +525,7 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+ /// or panel column (landscape), portrait contextual sheet, status bar.
+ /// Tools connect in later patches; rail taps already select the real tool,
+ /// panel taps open the real panel body as a sheet.
+-pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
++pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     note_band_draw(ui, "action");
+     let ctx = ui.ctx().clone();
+     let frame = ctx.viewport_rect();
+@@ -669,15 +681,27 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             .show(&ctx, |ui| {
+                 ui.set_max_size(right_rect.size());
+                 ui.painter().rect_filled(right_rect, 0.0, CHROME);
+-                for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
+-                    let rect = Rect::from_min_size(
+-                        egui::pos2(right_rect.left() + 4.0, right_rect.top() + 4.0 + i as f32 * RAIL_KEY_H),
+-                        egui::vec2(RAIL_KEY_H, RAIL_KEY_H),
+-                    );
+-                    if icon_key(ui, rect, ("panel", i), mark, name, open_panel == Some(id)) {
+-                        pick_panel = Some(id);
++                // Nine 48 dp keys plus the 4 dp top pad need 436 dp of rail; at design band
++                // heights the rail is the window height less title (96), sheet (176) and dock
++                // (64), so under a 772 dp window the last panels fell off the bottom with no
++                // way to reach them. Scroll
++                // it, allocating each key inside the ScrollArea, as the landscape rail does.
++                let mut rail = ui.new_child(
++                    egui::UiBuilder::new()
++                        .max_rect(right_rect)
++                        .layout(egui::Layout::top_down(egui::Align::LEFT)),
++                );
++                egui::ScrollArea::vertical().id_salt("vc-phone-panels").show(&mut rail, |ui| {
++                    ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
++                    ui.add_space(4.0);
++                    for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
++                        let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_KEY_H, RAIL_KEY_H), Sense::hover());
++                        let rect = rect.translate(egui::vec2(4.0, 0.0));
++                        if icon_key(ui, rect, ("panel", i), mark, name, open_panel == Some(id)) {
++                            pick_panel = Some(id);
++                        }
+                     }
+-                }
++                });
+             });
+         if let Some(id) = pick_panel {
+             if id == "more" {
+@@ -755,10 +779,7 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+ 
+     // Status bar: zoom/artboard at the start, Undo/Redo/Keys at the end,
+     // fixed places, every key at least 48 dp.
+-    let width = frame.width();
+     let status_rect = Rect::from_min_max(egui::pos2(frame.left(), status_top), egui::pos2(frame.right(), frame.bottom()));
+-    let _ = cx;
+-    let _ = width;
+     egui::Area::new(egui::Id::new("vc-phone-status"))
+         .order(egui::Order::Foreground)
+         .interactable(true)
+@@ -792,13 +813,9 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             for (i, (mark, label, cmd)) in keys.iter().enumerate() {
+                 let x = status_rect.right() - INSET - (3 - i) as f32 * 60.0;
+                 let rect = Rect::from_min_size(egui::pos2(x, status_rect.top() + 4.0), egui::vec2(56.0, 56.0));
+-                let enabled = cmd.is_empty() || crate::menus::enabled(app, cmd);
++                let enabled = crate::menus::enabled(app, cmd);
+                 if rail_key(ui, rect, ("status", i), *mark, label, false, enabled, false) {
+-                    if cmd.is_empty() {
+-                        SHEET_OPEN.store(true, std::sync::atomic::Ordering::Relaxed);
+-                    } else {
+-                        let _ = app.run(cmd, json!({}));
+-                    }
++                    let _ = app.run(cmd, json!({}));
+                 }
+             }
+         });
+@@ -946,11 +963,11 @@ pub fn reset_layout(app: &mut VectorcraftApp) {
+     app.set_startup_update_check(false);
+     // His own marks, so every `vc-*` name below resolves to the drawing the frames were made from.
+     crate::phone_marks::register();
+-    // What the phone layout is supposed to install, printed once so a capture's log says whether it
+-    // ran and what the dock still holds.
++    // What the phone layout is supposed to install, printed once and only with
++    // VECTORCRAFT_PHONE_DIAG set, so a capture's log says whether it ran and what the dock holds.
+     {
+         static REPORTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+-        if !REPORTED.swap(true, std::sync::atomic::Ordering::Relaxed) {
++        if diag() && !REPORTED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+             eprintln!(
+                 "phone layout installed: tools panel visible={} canvas visible={}",
+                 crate::panel_docking::visible(app, "tools"),
