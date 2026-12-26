@@ -1,0 +1,160 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index a5fee9b..850727a 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -1213,3 +1213,6 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+         SHEET_OPEN.store(false, Ordering::Relaxed);
+     }
+ }
++
++#[cfg(test)]
++mod click_tests;
+diff --git a/crates/ui-egui/src/phone_shell/click_tests.rs b/crates/ui-egui/src/phone_shell/click_tests.rs
+new file mode 100644
+index 0000000..46eb3c2
+--- /dev/null
++++ b/crates/ui-egui/src/phone_shell/click_tests.rs
+@@ -0,0 +1,143 @@
++//! Real pointer presses on the phone shell's rail keys, at his screen's size in dp.
++//! Run with `VECTORCRAFT_PHONE_SHELL=1` and `--features phone-shell`; without the variable the
++//! shell is not drawn on a desktop build and the test fails rather than passing on nothing.
++
++use egui::accesskit::Role;
++use egui::{Event, PointerButton, Pos2, Rect, Vec2, pos2, vec2};
++use serde_json::json;
++use vectorcraft_engine::Session;
++
++use super::{RAIL_PANELS, RAIL_TOOLS, SHEET_OPEN, close_sheet, enabled, sheet_open};
++use crate::{VectorcraftApp, testing};
++
++struct Screen {
++    app: VectorcraftApp,
++    ctx: egui::Context,
++    size: Vec2,
++    time: f64,
++}
++
++impl Screen {
++    fn new(size: Vec2) -> Self {
++        let ctx = testing::window_context();
++        let mut app = testing::windowed_in(VectorcraftApp::new(Session::new(), Default::default()), &ctx);
++        app.run("file.new", json!({"width": 200, "height": 200})).unwrap();
++        let mut screen = Screen { app, ctx, size, time: 0.0 };
++        for _ in 0..4 {
++            screen.frame(Vec::new());
++        }
++        screen
++    }
++
++    fn frame(&mut self, events: Vec<Event>) -> egui::FullOutput {
++        self.time += 0.5;
++        let raw = egui::RawInput {
++            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, self.size)),
++            time: Some(self.time),
++            focused: true,
++            events,
++            ..Default::default()
++        };
++        testing::app_frame(&mut self.app, &self.ctx, raw)
++    }
++
++    /// The button labelled `name` whose centre lies in the x range `xs`.
++    fn key(&mut self, name: &str, xs: (f32, f32)) -> Option<Rect> {
++        let update = self.frame(Vec::new()).platform_output.accesskit_update?;
++        update.nodes.iter().find_map(|(_, node)| {
++            if node.role() != Role::Button || node.label() != Some(name) {
++                return None;
++            }
++            let b = node.bounds()?;
++            let rect = Rect::from_min_max(pos2(b.x0 as f32, b.y0 as f32), pos2(b.x1 as f32, b.y1 as f32));
++            (rect.center().x > xs.0 && rect.center().x < xs.1).then_some(rect)
++        })
++    }
++
++    fn click(&mut self, at: Pos2) {
++        let button = |pressed| Event::PointerButton { pos: at, button: PointerButton::Primary, pressed, modifiers: Default::default() };
++        self.frame(vec![Event::PointerMoved(at)]);
++        self.frame(vec![button(true)]);
++        self.frame(vec![button(false)]);
++        self.frame(Vec::new());
++        self.frame(Vec::new());
++    }
++
++    /// The key scrolled into the part of the screen above the status bar, if scrolling can get it there.
++    fn reach(&mut self, name: &str, xs: (f32, f32)) -> Option<Rect> {
++        let floor = self.size.y - super::DOCK;
++        for _ in 0..12 {
++            let rect = self.key(name, xs)?;
++            if rect.bottom() <= floor + 0.5 && rect.top() >= super::TITLE_BAND - 0.5 {
++                return Some(rect);
++            }
++            let over = pos2((xs.0 + xs.1) / 2.0, super::TITLE_BAND + 60.0);
++            let up = if rect.bottom() > floor { -96.0 } else { 96.0 };
++            self.frame(vec![
++                Event::PointerMoved(over),
++                Event::MouseWheel { unit: egui::MouseWheelUnit::Point, delta: vec2(0.0, up), phase: egui::TouchPhase::Move, source: egui::MouseWheelSource::Unknown, modifiers: Default::default() },
++            ]);
++            for _ in 0..4 {
++                self.frame(Vec::new());
++            }
++        }
++        None
++    }
++}
++
++fn run_orientation(label: &str, size: Vec2, failures: &mut Vec<String>) {
++    let land = size.x > size.y;
++    close_sheet();
++    SHEET_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
++    let mut screen = Screen::new(size);
++    let tool_x = (0.0, if land { super::RAIL_W_LAND } else { super::RAIL_W });
++    let panel_x = if land {
++        let left = size.x - super::PANEL_W_LAND;
++        (left, left + super::RAIL_W)
++    } else {
++        (size.x - super::RAIL_W, size.x)
++    };
++
++    for (id, name) in RAIL_TOOLS {
++        let Some(rect) = screen.reach(name, tool_x) else {
++            failures.push(format!("{label}: tool {name}: no reachable key"));
++            continue;
++        };
++        if rect.width() < 47.9 || rect.height() < 47.9 {
++            failures.push(format!("{label}: tool {name}: target {}x{}", rect.width(), rect.height()));
++        }
++        screen.click(rect.center());
++        let got = screen.app.session.tool_id().to_string();
++        if got != id {
++            failures.push(format!("{label}: tool {name}: tool is {got} after the press"));
++        }
++    }
++
++    for (id, name, _) in RAIL_PANELS {
++        close_sheet();
++        SHEET_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
++        // Landscape shows Layers by default, so start from another panel before pressing it.
++        screen.frame(Vec::new());
++        let Some(rect) = screen.reach(name, panel_x) else {
++            failures.push(format!("{label}: panel {name}: no reachable key"));
++            continue;
++        };
++        if rect.width() < 47.9 || rect.height() < 47.9 {
++            failures.push(format!("{label}: panel {name}: target {}x{}", rect.width(), rect.height()));
++        }
++        screen.click(rect.center());
++        let ok = if id == "more" { SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed) } else { sheet_open() == Some(id) };
++        if !ok {
++            failures.push(format!("{label}: panel {name}: sheet is {:?} after the press", sheet_open()));
++        }
++    }
++}
++
++#[test]
++fn every_rail_key_answers_a_press() {
++    assert!(enabled(), "set VECTORCRAFT_PHONE_SHELL=1 and build with --features phone-shell");
++    let mut failures = Vec::new();
++    run_orientation("portrait", vec2(491.0, 1091.0), &mut failures);
++    run_orientation("landscape", vec2(1091.0, 491.0), &mut failures);
++    assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
++}
