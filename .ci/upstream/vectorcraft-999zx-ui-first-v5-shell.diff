@@ -1,0 +1,914 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index e8b467f..90293b8 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -43,11 +43,11 @@ pub const TITLE_BAND: f32 = FILE_ROW + CONTROL_BAR;
+ /// The two bottom bands together: the strip over the dock, 152 dp.
+ pub const ACTION_BAND: f32 = STRIP + DOCK;
+ /// The strip above the dock.
+-pub const STRIP: f32 = 56.0;
++pub const STRIP: f32 = 0.0;
+ /// The dock: a 48 key, a 4 gap, a 13 caption, then the gesture area.
+-pub const DOCK: f32 = 96.0;
++pub const DOCK: f32 = 64.0;
+ /// Page and band side margin: 491 - 2 x 13.5 = 464.
+-pub const INSET: f32 = 13.5;
++pub const INSET: f32 = 8.0;
+ /// Every key, the floor.
+ pub const KEY: f32 = 48.0;
+ /// One strip cell: nine cells at 51.6 end at 477.9 of 491.
+@@ -65,7 +65,7 @@ pub const TITLE_FLOOR: f32 = FILE_ROW;
+ /// The least the action band may take: the strip's 48 dp wells over the dock's 48 dp keys. The dock's band
+ /// draws its keys inside a 4 dp band gap and an 8 dp inset (`key = KEY.min(dock_h - 8.0)`), so a 48 dp key
+ /// needs 60 dp of dock band; with the strip's 48 that is 108. Below this the band cannot hold its own keys.
+-pub const ACTION_FLOOR: f32 = KEY + 4.0 + 8.0 + KEY;
++pub const ACTION_FLOOR: f32 = DOCK;
+ /// A window shorter than its bands, its floors and this much canvas drops the control bar row.
+ pub const MIN_CANVAS_SLIVER: f32 = 120.0;
+ /// A window under this height has no status bar on the screen (his own frame: full screen, no status bar),
+@@ -268,501 +268,448 @@ pub fn note_band_draw(ui: &Ui, band: &str) {
+     }
+ }
+ 
++
++/// Menu names in the original order (English UI, exact names). Portrait scrolls
++/// this row; landscape shows all nine. Tapping one opens the menu sheet.
++const MENUS: [&str; 9] = ["File", "Edit", "Object", "Type", "Select", "Effect", "View", "Window", "Help"];
++
++/// Left rail tools, Hand and Select first (merged plan 1.7): (tool id, short
++/// label that fits the rail, full original name for landscape/flyout).
++const RAIL_TOOLS: [(&str, &str, &str); 9] = [
++    ("hand", "Hand", "Hand"),
++    ("selection", "Select", "Selection"),
++    ("directSelection", "Direct", "Direct Selection"),
++    ("pen", "Pen", "Pen"),
++    ("type", "Type", "Type"),
++    ("rectangle", "Shapes", "Shapes"),
++    ("paintbrush", "Brush", "Paintbrush"),
++    ("eyedropper", "Dropper", "Eyedropper"),
++    ("zoom", "Zoom", "Zoom"),
++];
++
++/// Right rail panels: (panel id, rail label). More opens the full list later;
++/// for the initial version it opens the menu sheet's panel section entry.
++const RAIL_PANELS: [(&str, &str); 7] = [
++    ("layers", "Layers"),
++    ("color", "Color"),
++    ("properties", "Props"),
++    ("libraries", "Assets"),
++    ("align", "Align"),
++    ("history", "History"),
++    ("more", "More"),
++];
++
++/// Rail key height: icon over label, never under the 48 dp floor.
++const RAIL_KEY_H: f32 = 56.0;
++/// Portrait rail width: a 56 dp key plus 4 dp padding each side (padding only, no bezel).
++const RAIL_W: f32 = 64.0;
++/// Landscape left rail width: full tool names beside the icon.
++const RAIL_W_LAND: f32 = 184.0;
++/// Landscape right panel column width.
++const PANEL_W_LAND: f32 = 360.0;
++/// Portrait contextual sheet height above the status bar.
++const SHEET_H: f32 = 176.0;
++
++fn landscape(ctx: &Context) -> bool {
++    let r = ctx.viewport_rect();
++    r.width() > r.height()
++}
++
++/// One rail key: whole rect senses the tap, icon is paint only (999zv lesson),
++/// selected = accent fill, pressed = lighter fill, disabled = muted ink.
++/// Returns true when tapped.
++fn rail_key(ui: &mut Ui, rect: Rect, id: (&str, usize), mark: &str, label: &str, selected: bool, enabled: bool, wide: bool) -> bool {
++    let response = ui.interact(rect, ui.scope_id().with(id), Sense::click());
++    let fill = if selected {
++        ACCENT
++    } else if response.is_pointer_button_down_on() {
++        TILE
++    } else {
++        Color32::TRANSPARENT
++    };
++    if fill != Color32::TRANSPARENT {
++        ui.painter().rect_filled(rect.shrink(2.0), egui::CornerRadius::same(10), fill);
++    }
++    let ink = if !enabled {
++        DISABLED
++    } else if selected {
++        TEXT_PRIMARY
++    } else {
++        GLYPH
++    };
++    if wide {
++        paint_mark(ui, egui::pos2(rect.left() + 28.0, rect.center().y), mark, ink, 22.0);
++        ui.painter().text(
++            egui::pos2(rect.left() + 56.0, rect.center().y),
++            Align2::LEFT_CENTER,
++            label,
++            FontId::proportional(14.0),
++            ink,
++        );
++    } else {
++        paint_mark(ui, egui::pos2(rect.center().x, rect.top() + 20.0), mark, ink, 22.0);
++        // Label must fit whole inside the key: step type down, never clip.
++        let room = rect.width() - 4.0;
++        let size = [11.0_f32, 10.5, 10.0, 9.5]
++            .iter()
++            .copied()
++            .find(|sz| ui.painter().layout_no_wrap(label.to_owned(), FontId::proportional(*sz), ink).size().x <= room)
++            .unwrap_or(9.5);
++        ui.painter().text(
++            egui::pos2(rect.center().x, rect.bottom() - 6.0),
++            Align2::CENTER_BOTTOM,
++            label,
++            FontId::proportional(size),
++            ink,
++        );
++    }
++    outline(ui, rect);
++    response.clicked() && enabled
++}
++
++/// A wide sheet/status button, at least 48 dp tall, label centred whole.
++fn wide_button(ui: &mut Ui, rect: Rect, id: (&str, usize), label: &str, enabled: bool) -> bool {
++    let response = ui.interact(rect, ui.scope_id().with(id), Sense::click());
++    let fill = if response.is_pointer_button_down_on() && enabled { ACCENT } else { TILE };
++    ui.painter().rect_filled(rect, egui::CornerRadius::same(10), fill);
++    ui.painter().text(
++        rect.center(),
++        Align2::CENTER_CENTER,
++        label,
++        FontId::proportional(14.0),
++        if enabled { TEXT_PRIMARY } else { DISABLED },
++    );
++    outline(ui, rect);
++    response.clicked() && enabled
++}
++
+ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     note_band_draw(ui, "title");
+     use std::sync::atomic::Ordering;
+-    // The phone layout installs itself once. Until it runs, the saved desktop workspace draws its
+-    // own tool rail over the shell, which is the one thing the design does not have.
+     static LAYOUT_INSTALLED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+     if !LAYOUT_INSTALLED.swap(true, Ordering::Relaxed) {
+         reset_layout(app);
+     }
+-
+     let width = ui.available_width();
+-    // A phone title is the document's name, not "name — VectorCraft": at 337 dp the app's suffix is
+-    // what pushed the name under the Commands face and clipped it.
+     let title = {
+         let full = crate::chrome::window_title(app);
+         full.split(" \u{2014} ").next().unwrap_or(&full).to_owned()
+     };
+-    let count = app.session.documents().len();
+-    // A short window gives the bands less so the canvas keeps its floor (see `band_heights`). A title
+-    // band that cannot carry both rows drops the control bar and gives the file row the whole band: a
+-    // half-height file row would cut the 48 dp home key, which is the row's own content.
+     let bands = band_heights(ui.ctx());
+     let k = bands.k_title();
+-    let one_row = bands.title < TITLE_BAND - 0.5;
+-    let file_row = if one_row { bands.title } else { FILE_ROW * k };
++    let doc_row = FILE_ROW * k;
++    let menu_row = (bands.title - doc_row).max(0.0);
+ 
+-    // The file row: the home key at the reading start, the document's name beside it, Commands at
+-    // the other end.
+-    band(ui, width, file_row, CHROME, |ui| {
++    // Document row: Home, name + saved state, Commands search. Nothing sits
++    // under the punch-hole: the row starts below the status inset the shell
++    // reserved, and Home keeps 8 dp padding from the left edge.
++    band(ui, width, doc_row, CHROME, |ui| {
+         ui.add_space(INSET);
+         let (home_rect, home) = ui.allocate_exact_size(egui::vec2(KEY, KEY), Sense::click());
+-        ui.painter().rect_filled(home_rect, egui::CornerRadius::same(8), TILE);
+-        paint_mark(ui, home_rect.center(), "home", GLYPH, 20.0);
++        if home.is_pointer_button_down_on() {
++            ui.painter().rect_filled(home_rect, egui::CornerRadius::same(10), TILE);
++        }
++        paint_mark(ui, home_rect.center(), "home", GLYPH, 22.0);
++        outline(ui, home_rect);
+         if home.clicked() {
+-            // The home key was wired to close a menu that was not open, so a press on it did nothing at
+-            // all. It opens the app's menus, which is the only "home" a phone has here.
+             let was = MENU_OPEN.load(Ordering::Relaxed);
+             MENU_OPEN.store(!was, Ordering::Relaxed);
+-            eprintln!("phone home click: menu {} -> {}", was, !was);
+         }
+-        ui.add_space(8.0);
+-        ui.add(
+-            egui::Label::new(egui::RichText::new(title).size(13.0).color(TEXT_PRIMARY))
+-                .truncate()
+-                .selectable(false),
+-        );
++        ui.add_space(4.0);
++        ui.vertical(|ui| {
++            ui.add_space(4.0);
++            ui.add(egui::Label::new(egui::RichText::new(title).size(15.0).strong().color(TEXT_PRIMARY)).truncate().selectable(false));
++            ui.add(egui::Label::new(egui::RichText::new("\u{25CF} Saved").size(11.0).color(TEXT_SECONDARY)).selectable(false));
++        });
+         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+             ui.add_space(INSET);
+-            let (cmd_rect, commands) = ui.allocate_exact_size(egui::vec2(120.0, 36.0), Sense::click());
+-            ui.painter().rect_filled(cmd_rect, egui::CornerRadius::same(8), TILE);
+-            let mark_at = egui::pos2(cmd_rect.left() + 20.0, cmd_rect.center().y);
+-            paint_mark(ui, mark_at, "search", TEXT_PRIMARY, 18.0);
+-            ui.painter().text(
+-                egui::pos2(mark_at.x + 14.0, cmd_rect.center().y),
+-                Align2::LEFT_CENTER,
+-                "Commands",
+-                FontId::proportional(13.0),
+-                TEXT_PRIMARY,
+-            );
+-            {
+-                use std::sync::atomic::{AtomicU8, Ordering};
+-                static LASTC: AtomicU8 = AtomicU8::new(u8::MAX);
+-                let bits = (commands.hovered() as u8) | ((commands.is_pointer_button_down_on() as u8) << 1) | ((commands.clicked() as u8) << 2);
+-                if LASTC.swap(bits, Ordering::Relaxed) != bits {
+-                    eprintln!(
+-                        "phone commands state: hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} enabled={} id={:?} layer={:?} pass={}",
+-                        bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+-                        cmd_rect.left(), cmd_rect.top(), cmd_rect.right(), cmd_rect.bottom(),
+-                        ui.ctx().input(|i| i.pointer.hover_pos()), ui.is_enabled(), commands.id, ui.layer_id(),
+-                        ui.ctx().cumulative_pass_nr(),
+-                    );
+-                }
++            let (cmd_rect, commands) = ui.allocate_exact_size(egui::vec2(KEY, KEY), Sense::click());
++            if commands.is_pointer_button_down_on() {
++                ui.painter().rect_filled(cmd_rect, egui::CornerRadius::same(10), TILE);
+             }
++            paint_mark(ui, cmd_rect.center(), "search", GLYPH, 22.0);
++            outline(ui, cmd_rect);
+             if commands.clicked() {
+-                // Pressing Commands again closes the menu it opened: a menu left over the canvas has
+-                // to be dismissed by a control that is on the screen.
+                 MENU_OPEN.store(!MENU_OPEN.load(Ordering::Relaxed), Ordering::Relaxed);
+             }
+         });
+     });
+ 
+-    // The control bar: the document line at the reading start, the count and the chevron at the end.
+-    // It is the row that gives way in a short window.
+-    if !one_row {
+-        band(ui, width, CONTROL_BAR * k, CHROME, |ui| {
+-            ui.add_space(INSET);
+-            ui.add(egui::Label::new(
+-                egui::RichText::new("Fit \u{00B7} CMYK \u{00B7} Preview").size(13.0).color(TEXT_SECONDARY),
+-            ));
+-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+-                ui.add_space(INSET);
+-                let (chev_rect, _) = ui.allocate_exact_size(egui::vec2(18.0, 18.0), Sense::hover());
+-                paint_mark(ui, chev_rect.center(), "chevR", TEXT_SECONDARY, 18.0);
+-                ui.add_space(12.0);
+-                ui.add(egui::Label::new(
+-                    egui::RichText::new(format!("{count} documents")).size(13.0).color(TEXT_MUTED),
+-                ));
++    // Menu row: exact original order and names, each key at least 48x48,
++    // horizontally scrollable in portrait, all visible in landscape.
++    if menu_row >= KEY {
++        band(ui, width, menu_row, CHROME, |ui| {
++            egui::ScrollArea::horizontal().id_salt("vc-phone-menus").show(ui, |ui| {
++                ui.spacing_mut().item_spacing.x = 0.0;
++                for (i, name) in MENUS.iter().enumerate() {
++                    let text_w = ui.painter().layout_no_wrap((*name).to_owned(), FontId::proportional(14.0), TEXT_PRIMARY).size().x;
++                    let w = (text_w + 28.0).max(56.0);
++                    let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, KEY), Sense::click());
++                    if resp.is_pointer_button_down_on() {
++                        ui.painter().rect_filled(rect.shrink(2.0), egui::CornerRadius::same(8), TILE);
++                    }
++                    ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, FontId::proportional(14.0), TEXT_PRIMARY);
++                    outline(ui, rect);
++                    let _ = i;
++                    if resp.clicked() {
++                        MENU_OPEN.store(true, Ordering::Relaxed);
++                    }
++                }
+             });
++            // Scroll cue: more menus live past the right edge in portrait.
++            if width < 700.0 {
++                ui.painter().text(
++                    egui::pos2(width - 14.0, ui.max_rect().center().y),
++                    Align2::CENTER_CENTER,
++                    "\u{203A}",
++                    FontId::proportional(20.0),
++                    TEXT_SECONDARY,
++                );
++            }
+         });
+     }
+-
+     if MENU_OPEN.load(Ordering::Relaxed) {
+         menu_window(ui.ctx(), app);
+     }
+ }
+ 
+-/// The strip and the dock, in the shell's bottom slot: 56 of strip over 96 of dock, both on
+-/// `color.raised`, which is what the frames paint from y=2206 to y=2539 (151.8 dp).
++/// The v5 shell over the canvas: left tool rail, right panel rail (portrait)
++/// or panel column (landscape), portrait contextual sheet, status bar.
++/// Tools connect in later patches; rail taps already select the real tool,
++/// panel taps open the real panel body as a sheet.
+ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     note_band_draw(ui, "action");
+-    use std::sync::atomic::Ordering;
+-
+-    let width = if cx.rect.width() > 0.0 { cx.rect.width() } else { ui.max_rect().width() };
+-
+-    // A short window gives the bands less so the canvas keeps its floor (see `band_heights`). The strip
+-    // keeps its 48 dp wells and the dock its 48 dp keys: the band gives way in the caption and the
+-    // gesture area, never in a key.
+-    let bands = band_heights(ui.ctx());
+-    let k = bands.k_actions();
+-    let strip_h = (STRIP * k).max(KEY).min(STRIP);
+-    let dock_h = (bands.actions - strip_h).clamp(KEY.min(44.0), DOCK);
+-    // The strip: nine cells across the window inside the 13.5 inset. The two wells are 48 x 48
+-    // boxes inside their cell, the checklist's touch face; the four actions run their command; the three modifiers latch.
+-    // Nine cells share the window's width, whatever it is: at his 308 dp the frame's 51.6 dp cells
+-    // ran Clear 35 dp off the right edge. The cell is the width left inside the insets, divided nine.
+-    let strip_cell = ((width - 2.0 * INSET) / STRIP_LABELS.len() as f32).max(24.0);
+-    {
+-        // Where the band thinks it is, against where its keys answer: a key drawn 44 dp below the rect
+-        // it responds to is a tap that lands on the canvas, and this line names which value is off.
+-        use std::sync::atomic::{AtomicU32, Ordering as AtomicOrdering};
+-        static LAST: AtomicU32 = AtomicU32::new(u32::MAX);
+-        let cursor = ui.cursor().min;
+-        let max = ui.max_rect();
+-        let avail = ui.available_rect_before_wrap();
+-        let key = ((max.top() * 4.0) as u32) << 16 | ((cursor.y * 4.0) as u32 & 0xFFFF);
+-        if LAST.swap(key, AtomicOrdering::Relaxed) != key {
+-            eprintln!(
+-                "phone band ui: max_rect=[{:.1} {:.1}]-[{:.1} {:.1}] cursor=[{:.1} {:.1}] available=[{:.1} {:.1}]-[{:.1} {:.1}] strip_h={:.1} dock_h={:.1} content=[{:.1} {:.1}]-[{:.1} {:.1}] viewport=[{:.1} {:.1}]-[{:.1} {:.1}] inner={:?} pointer={:?}",
+-                max.left(), max.top(), max.right(), max.bottom(), cursor.x, cursor.y,
+-                avail.left(), avail.top(), avail.right(), avail.bottom(), strip_h, dock_h,
+-                ui.ctx().content_rect().left(), ui.ctx().content_rect().top(),
+-                ui.ctx().content_rect().right(), ui.ctx().content_rect().bottom(),
+-                ui.ctx().viewport_rect().left(), ui.ctx().viewport_rect().top(),
+-                ui.ctx().viewport_rect().right(), ui.ctx().viewport_rect().bottom(),
+-                ui.ctx().input(|i| i.viewport().inner_rect),
+-                ui.ctx().input(|i| i.pointer.hover_pos()),
+-            );
+-        }
+-    }
+-    let band_top = ui.max_rect().min.y;
+-    let strip_rect = band_at(ui, width, band_top, strip_h, RAISED, |ui, band| {
+-        for (index, label) in STRIP_LABELS.iter().enumerate() {
+-            // Placed on the band's own rect, not on a cursor: a cell that answers anywhere other
+-            // than where it is painted is a key no finger can press, and the cursor this ui hands
+-            // out has been seen to sit the height of an OS inset above its band.
+-            let rect = Rect::from_min_size(
+-                egui::pos2(band.left() + INSET + index as f32 * strip_cell, band.top()),
+-                egui::vec2(strip_cell, strip_h - 8.0),
+-            );
+-            // Clear, as a real egui Button placed on the cell's own rect. Every other key is still a
+-            // raw interact rect, and not one of them has ever reported hover or a click at this
+-            // window size even with the pointer inside the rect and the band on top. If this one
+-            // hovers and fires, the keys become Buttons; if it does not, the fault is in how the
+-            // window's pointer reaches egui's hit test at all.
+-            let response = if index == 5 {
+-                ui.put(rect, egui::Button::new("").frame(false))
+-            } else {
+-                ui.interact(rect, ui.scope_id().with(("strip", index)), Sense::click())
+-            };
+-            {
+-                // What the widget actually registered, not what it painted: the layer it lives in,
+-                // the clip its interaction was cut to, and the rect egui will hit-test. Printed once
+-                // per cell position, so one frame with one press names where a press goes.
+-                use std::sync::atomic::{AtomicU32, Ordering};
+-                static SEEN: AtomicU32 = AtomicU32::new(u32::MAX);
+-                let key = (((rect.top() * 4.0) as u32) & 0xFFFF) << 16 | (((rect.left() * 4.0) as u32) & 0xFFFF);
+-                if SEEN.swap(key, Ordering::Relaxed) != key {
+-                    eprintln!(
+-                        "phone key diag: label={label} ui_layer={:?} ui_clip=[{:.1} {:.1}]-[{:.1} {:.1}] interact_rect=[{:.1} {:.1}]-[{:.1} {:.1}] ui_max=[{:.1} {:.1}]-[{:.1} {:.1}] visible={} enabled={}",
+-                        ui.layer_id(),
+-                        ui.clip_rect().left(), ui.clip_rect().top(), ui.clip_rect().right(), ui.clip_rect().bottom(),
+-                        response.interact_rect.left(), response.interact_rect.top(), response.interact_rect.right(), response.interact_rect.bottom(),
+-                        ui.max_rect().left(), ui.max_rect().top(), ui.max_rect().right(), ui.max_rect().bottom(),
+-                        ui.is_visible(), ui.is_enabled(),
+-                    );
+-                }
+-            }
+-            outline(ui, rect);
+-            match index {
+-                // The two wells: 48 x 22 with the 1.5 border inside the box, the empty stroke well
+-                // carrying the 1.6 slash. Neither is filled: the app's fill and stroke are not wired
+-                // to this view yet, and the frames' colours are the document's, not a value to pick.
+-                0 | 1 => {
+-                    let well = Rect::from_center_size(rect.center(), egui::vec2(WELL_W, WELL_H));
+-                    ui.painter().rect_stroke(
+-                        well,
+-                        egui::CornerRadius::same(3),
+-                        egui::Stroke::new(1.5, BORDER),
+-                        egui::StrokeKind::Inside,
++    let ctx = ui.ctx().clone();
++    let frame = ctx.viewport_rect();
++    let land = landscape(&ctx);
++    let bands = band_heights(&ctx);
++    let top = frame.top() + bands.title;
++    let status_top = frame.bottom() - bands.actions;
++    let sheet_h = if land { 0.0 } else { SHEET_H };
++    let rail_bottom = status_top - sheet_h;
++
++    // Left tool rail.
++    let left_w = if land { RAIL_W_LAND } else { RAIL_W };
++    let left_rect = Rect::from_min_max(egui::pos2(frame.left(), top), egui::pos2(frame.left() + left_w, rail_bottom));
++    let current_tool = app.session.tool_id().to_string();
++    let mut pick_tool: Option<&'static str> = None;
++    let mut open_tools = false;
++    egui::Area::new(egui::Id::new("vc-phone-tool-rail"))
++        .order(egui::Order::Foreground)
++        .interactable(true)
++        .fixed_pos(left_rect.min)
++        .show(&ctx, |ui| {
++            ui.set_max_size(left_rect.size());
++            ui.painter().rect_filled(left_rect, 0.0, CHROME);
++            egui::ScrollArea::vertical().id_salt("vc-phone-tools").show(ui, |ui| {
++                ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
++                for (i, (id, short, full)) in RAIL_TOOLS.iter().enumerate() {
++                    let rect = Rect::from_min_size(
++                        egui::pos2(left_rect.left() + 4.0, left_rect.top() + 4.0 + i as f32 * RAIL_KEY_H),
++                        egui::vec2(left_w - 8.0, RAIL_KEY_H),
+                     );
+-                    if index == 1 {
+-                        let y = well.center().y;
+-                        let x0 = well.left() + 0.18 * well.width();
+-                        let x1 = well.left() + 0.82 * well.width();
+-                        ui.painter().line_segment(
+-                            [egui::pos2(x0, y + 0.35 * (x1 - x0)), egui::pos2(x1, y - 0.35 * (x1 - x0))],
+-                            egui::Stroke::new(1.6, BORDER),
+-                        );
++                    let mark = vectorcraft_tools::tool_info(id).map_or("select", |t| crate::icons::tool_icon(t.icon));
++                    let label = if land { full } else { short };
++                    if rail_key(ui, rect, ("tool", i), mark, label, *id == current_tool, true, land) {
++                        pick_tool = Some(id);
+                     }
+                 }
+-                // The four actions: a 19 dp mark with a 9 sp caption under it.
+-                2..=5 => {
+-                    let mark = match index {
+-                        2 => "copy",
+-                        3 => "cut",
+-                        4 => "duplicate",
+-                        _ => "delete",
+-                    };
+-                    let enabled = match index {
+-                        2 => crate::menus::enabled(app, "edit.copy"),
+-                        3 => crate::menus::enabled(app, "edit.cut"),
+-                        4 => crate::menus::enabled(app, "edit.duplicate"),
+-                        _ => crate::menus::enabled(app, "edit.clear"),
+-                    };
+-                    {
+-                        // Why a strip action does nothing: whether the shell finds the command enabled at
+-                        // all, printed when that changes. A control that presses and does nothing is either
+-                        // a click that never landed or a command the app refuses, and this says which.
+-                        use std::sync::atomic::{AtomicU8, Ordering};
+-                        static LAST: AtomicU8 = AtomicU8::new(u8::MAX);
+-                        let bits = [crate::menus::enabled(app, "edit.copy"), crate::menus::enabled(app, "edit.cut"),
+-                            crate::menus::enabled(app, "edit.duplicate"), crate::menus::enabled(app, "edit.clear")]
+-                            .iter().enumerate().fold(0u8, |acc, (i, on)| acc | (u8::from(*on) << i));
+-                        if LAST.swap(bits, Ordering::Relaxed) != bits {
+-                            eprintln!("phone strip enabled: copy={} cut={} duplicate={} delete={} selection={}",
+-                                bits & 1 != 0, bits & 2 != 0, bits & 4 != 0, bits & 8 != 0,
+-                                app.session.active().map_or(0, |st| st.selection.subjects().len()));
+-                        }
+-                    }
+-                    let ink = if enabled { GLYPH } else { DISABLED };
+-                    let centre = egui::pos2(rect.center().x, rect.top() + 20.0);
+-                    paint_mark(ui, centre, mark, ink, 19.0);
+-                    ui.painter().text(
+-                        egui::pos2(rect.center().x, rect.bottom() - 2.0),
+-                        Align2::CENTER_BOTTOM,
+-                        label,
+-                        FontId::proportional(9.0),
+-                        if enabled { TEXT_SECONDARY } else { DISABLED },
+-                    );
+-                    {
+-                        // The interaction state of this cell, printed when it changes: hovered, pressed and
+-                        // clicked on the same rect across press and release says whether the click is lost to
+-                        // the id, the layer or the clip, rather than to the rect or the match arm.
+-                        use std::sync::atomic::{AtomicU32, Ordering};
+-                        static LAST: AtomicU32 = AtomicU32::new(u32::MAX);
+-                        // The rect is part of the key: a window that changes size moves every cell, and a
+-                        // line that only reprinted on a press left the log showing a layout that no longer
+-                        // existed, which is how a tap at the strip landed in the dock.
+-                        let bits = (response.hovered() as u32)
+-                            | ((response.is_pointer_button_down_on() as u32) << 1)
+-                            | ((response.clicked() as u32) << 2)
+-                            | ((ui.is_enabled() as u32) << 3)
+-                            | (((index as u32) & 0xF) << 4)
+-                            | ((((rect.top() * 4.0) as u32) & 0x3FF) << 8)
+-                            | ((((rect.left() * 4.0) as u32) & 0x3FF) << 18);
+-                        if LAST.swap(bits, Ordering::Relaxed) != bits {
+-                            let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+-                            eprintln!(
+-                                "phone strip state: index={index} label={label} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} band_top={:.1} ui_cursor={:.1} id={:?} layer={:?} pass={}",
+-                                bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+-                                rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
+-                                pointer.is_some_and(|p| rect.contains(p)),
+-                                pointer.and_then(|p| ui.ctx().layer_id_at(p)),
+-                                ui.is_enabled(), ui.max_rect().top(), ui.cursor().min.y,
+-                                response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+-                            );
+-                        }
+-                    }
+-                    if response.clicked() {
+-                        eprintln!("phone strip click: index={index} label={label} enabled={enabled}");
+-                    }
+-                    if response.clicked() && !enabled {
+-                        // A cell that takes the press and does nothing: the engine's own reason, so the log
+-                        // names the command that refused instead of leaving it to a guess.
+-                        let cmd = match index {
+-                            2 => "edit.copy",
+-                            3 => "edit.cut",
+-                            4 => "edit.duplicate",
+-                            _ => "edit.clear",
+-                        };
+-                        eprintln!(
+-                            "phone strip refused: index={index} label={label} command={cmd} why={:?} selection={}",
+-                            crate::menus::why_off(app, cmd),
+-                            app.session.active().map_or(0, |st| st.selection.subjects().len()),
+-                        );
+-                    }
+-                    if response.clicked() && enabled {
+-                        match index {
+-                            2 => {
+-                                let _ = app.run("edit.copy", json!({}));
+-                            }
+-                            3 => {
+-                                let _ = app.run("edit.cut", json!({}));
+-                            }
+-                            4 => {
+-                                let _ = app.run("edit.duplicate", json!({}));
+-                            }
+-                            _ => {
+-                                let _ = app.run("edit.clear", json!({}));
+-                            }
+-                        }
+-                    }
++                let rect = Rect::from_min_size(
++                    egui::pos2(left_rect.left() + 4.0, left_rect.top() + 4.0 + RAIL_TOOLS.len() as f32 * RAIL_KEY_H),
++                    egui::vec2(left_w - 8.0, RAIL_KEY_H),
++                );
++                let label = if land { "All Tools..." } else { "All" };
++                if rail_key(ui, rect, ("tool", 99), "options", label, false, true, land) {
++                    open_tools = true;
+                 }
+-                // Ctrl, Shift and Alt: text at 13 sp, the accent fill at radius 8 when latched.
+-                _ => {
+-                    let latched = match index {
+-                        6 => crate::topbar_modifiers::CTRL_ACTIVE.load(Ordering::Relaxed),
+-                        7 => crate::topbar_modifiers::SHIFT_ACTIVE.load(Ordering::Relaxed),
+-                        _ => crate::topbar_modifiers::ALT_ACTIVE.load(Ordering::Relaxed),
+-                    };
+-                    if latched {
+-                        ui.painter().rect_filled(rect.shrink(6.0), egui::CornerRadius::same(8), ACCENT);
+-                    }
+-                    ui.painter().text(
+-                        rect.center(),
+-                        Align2::CENTER_CENTER,
+-                        label,
+-                        FontId::proportional(13.0),
+-                        TEXT_PRIMARY,
++            });
++        });
++    if let Some(id) = pick_tool {
++        let _ = app.run("tool.select", json!({ "tool": id }));
++    }
++    if open_tools {
++        open_sheet(crate::toolbar::TOOLS);
++    }
++
++    if land {
++        // Landscape right column: the open panel (Layers by default) inline,
++        // same functions as portrait's sheet.
++        let panel = sheet_open().unwrap_or("layers");
++        let right_rect = Rect::from_min_max(
++            egui::pos2(frame.right() - PANEL_W_LAND, top),
++            egui::pos2(frame.right(), status_top),
++        );
++        egui::Area::new(egui::Id::new("vc-phone-panel-column"))
++            .order(egui::Order::Foreground)
++            .interactable(true)
++            .fixed_pos(right_rect.min)
++            .show(&ctx, |ui| {
++                ui.set_max_size(right_rect.size());
++                ui.painter().rect_filled(right_rect, 0.0, RAISED);
++                let mut child = ui.new_child(
++                    egui::UiBuilder::new()
++                        .max_rect(right_rect.shrink(8.0))
++                        .layout(egui::Layout::top_down(egui::Align::LEFT)),
++                );
++                if panel == crate::toolbar::TOOLS {
++                    tool_picker(app, &mut child);
++                } else {
++                    egui::ScrollArea::vertical().id_salt("vc-phone-panel").show(&mut child, |ui| {
++                        crate::dock::panel_body(app, ui, panel);
++                    });
++                }
++            });
++    } else {
++        // Portrait right panel rail.
++        let right_rect = Rect::from_min_max(
++            egui::pos2(frame.right() - RAIL_W, top),
++            egui::pos2(frame.right(), rail_bottom),
++        );
++        let open_panel = sheet_open();
++        let mut pick_panel: Option<&'static str> = None;
++        egui::Area::new(egui::Id::new("vc-phone-panel-rail"))
++            .order(egui::Order::Foreground)
++            .interactable(true)
++            .fixed_pos(right_rect.min)
++            .show(&ctx, |ui| {
++                ui.set_max_size(right_rect.size());
++                ui.painter().rect_filled(right_rect, 0.0, CHROME);
++                for (i, (id, label)) in RAIL_PANELS.iter().enumerate() {
++                    let rect = Rect::from_min_size(
++                        egui::pos2(right_rect.left() + 4.0, right_rect.top() + 4.0 + i as f32 * RAIL_KEY_H),
++                        egui::vec2(RAIL_W - 8.0, RAIL_KEY_H),
+                     );
+-                    if response.clicked() {
+-                        match index {
+-                            6 => toggle(&crate::topbar_modifiers::CTRL_ACTIVE),
+-                            7 => toggle(&crate::topbar_modifiers::SHIFT_ACTIVE),
+-                            _ => toggle(&crate::topbar_modifiers::ALT_ACTIVE),
+-                        }
++                    let mark = match *id {
++                        "layers" => "layers",
++                        "color" => "options",
++                        "properties" => "options",
++                        "libraries" => "home",
++                        "align" => "options",
++                        "history" => "undo",
++                        _ => "search",
++                    };
++                    if rail_key(ui, rect, ("panel", i), mark, label, open_panel == Some(id), true, false) {
++                        pick_panel = Some(id);
+                     }
+                 }
++            });
++        if let Some(id) = pick_panel {
++            if id == "more" {
++                SHEET_OPEN.store(true, std::sync::atomic::Ordering::Relaxed);
++            } else if open_panel == Some(id) {
++                close_sheet();
++            } else {
++                open_sheet(id);
+             }
+         }
+-    });
+ 
+-    // The dock: seven keys across the dock's 464, each 48 x 48 centred in a 66.3 slot. The last
+-    // three carry the frame's captions; the third of those is the live tool key, which the frames
+-    // paint on the accent.
+-    let dock_top = band_top + strip_h;
+-    let _dock_rect = band_at(ui, width, dock_top, dock_h - 4.0, RAISED, |ui, band| {
+-        // The live tool key's face is the app's own catalogue entry for the chosen tool: its mark
+-        // from `icons::tool_icon` and its label, never a word this file types.
+-        let tool_id = app.session.tool_id().to_string();
+-        let tool_info = vectorcraft_tools::tool_info(&tool_id);
+-        // The caption is the tool's own name without the catalogue's " Tool" suffix: "Selection Tool"
+-        // is what did not fit a 66.3 dp slot, "Selection" does.
+-        let tool_label = tool_info.map_or_else(|| "Select".to_string(), |t| t.label.trim_end_matches(" Tool").to_string());
+-        let tool_mark = tool_info.map_or("select", |t| crate::icons::tool_icon(t.icon));
+-        // Seven slots share the window's width: at his 308 dp the frame's fixed 66.3 dp slots put the
+-        // last three keys past the right edge, where a tap lands on nothing.
+-        let dock_slot = ((width - 2.0 * INSET) / DOCK_LABELS.len() as f32).max(28.0);
+-        // The captions are a set: either every one of them fits its slot at 9 pt or more, or the dock
+-        // drops the row. Overlapping neighbours ("Layers options Selection" run together) is worse
+-        // than no captions, so the set goes as a whole.
+-        let caption_room = dock_slot - 10.0;
+-        // The caption returns as soon as the band can carry a key and its 9 pt line under it, rather
+-        // than waiting for a height the dock only reaches in a tall window.
+-        let caption_key = KEY.min(dock_h - 8.0).min(dock_slot - 6.0).max(20.0);
+-        let captions_fit = dock_h - caption_key >= 12.0
+-            && ["Layers", "Tool options", tool_label.as_str()].iter().all(|c| {
+-                let g = ui.painter().layout_no_wrap((*c).to_owned(), FontId::proportional(9.0), TEXT_SECONDARY);
+-                g.size().x <= caption_room || c.split_whitespace().last().is_some_and(|w| {
+-                    ui.painter().layout_no_wrap(w.to_owned(), FontId::proportional(9.0), TEXT_SECONDARY).size().x <= caption_room
+-                })
+-            });
+-        for (index, label) in DOCK_LABELS.iter().enumerate() {
+-            // The key keeps its 48 dp when the band can carry it and shrinks with the band and the
+-            // slot when the window is short or narrow, so the dock always holds seven keys.
+-            let key = KEY.min(dock_h - 8.0).min(dock_slot - 6.0).max(20.0);
+-            let slot = Rect::from_min_size(
+-                egui::pos2(band.left() + INSET + index as f32 * dock_slot, band.top()),
+-                egui::vec2(dock_slot, dock_h - 4.0),
+-            );
+-            let rect = Rect::from_center_size(slot.center(), egui::vec2(key, key));
+-            let response = ui.interact(rect, ui.scope_id().with(("dock", index)), Sense::click());
+-            outline(ui, rect);
+-            let (mark, caption) = match index {
+-                0 => ("undo", None),
+-                1 => ("redo", None),
+-                2 => ("save", None),
+-                3 => ("fit", None),
+-                4 => ("layers", Some("Layers")),
+-                5 => ("options", Some("Tool options")),
+-                _ => (tool_mark, Some(tool_label.as_str())),
+-            };
+-            let tool_key = index == 6;
+-            if tool_key {
+-                ui.painter().rect_filled(rect, egui::CornerRadius::same(8), TILE);
+-            }
+-            paint_mark(
+-                ui,
+-                egui::pos2(rect.center().x, rect.center().y),
+-                mark,
+-                if tool_key { ACCENT_TEXT } else { GLYPH },
+-                22.0,
+-            );
+-            // A compressed dock has no room for a caption row: the keys stay, the words go.
+-            let caption = if captions_fit { caption } else { None };
+-            if let Some(caption) = caption {
+-                // A caption stays inside its own 66.3 dp slot, whole: the type steps down from 11 pt
+-                // to 9 pt before the caption gives up a word, and it never draws an ellipsis.
+-                let ink = if tool_key { ACCENT_TEXT } else { TEXT_SECONDARY };
+-                let room = caption_room;
+-                let fits = |text: &str, size: f32| {
+-                    let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::proportional(size), ink);
+-                    (g.size().x <= room).then_some(g)
++        // Portrait contextual sheet: selection summary + Fill/Stroke/Opacity
++        // row + actions. Honest state: no selection disables the actions.
++        let selection = app.session.active().map_or(0, |st| st.selection.subjects().len());
++        let sheet_rect = Rect::from_min_max(
++            egui::pos2(frame.left() + INSET, status_top - SHEET_H),
++            egui::pos2(frame.right() - INSET, status_top - 4.0),
++        );
++        let mut act: Option<&'static str> = None;
++        egui::Area::new(egui::Id::new("vc-phone-context-sheet"))
++            .order(egui::Order::Foreground)
++            .interactable(true)
++            .fixed_pos(sheet_rect.min)
++            .show(&ctx, |ui| {
++                ui.set_max_size(sheet_rect.size());
++                ui.painter().rect_filled(sheet_rect, egui::CornerRadius::same(16), RAISED);
++                let title = if selection == 0 {
++                    "No selection".to_owned()
++                } else if selection == 1 {
++                    "1 object selected".to_owned()
++                } else {
++                    format!("{selection} objects selected")
+                 };
+-                let galley = [11.0_f32, 10.5, 10.0, 9.5, 9.0]
+-                    .iter()
+-                    .find_map(|size| fits(caption, *size))
+-                    .or_else(|| {
+-                        let last = caption.split_whitespace().last().unwrap_or(caption);
+-                        [10.5_f32, 10.0, 9.5, 9.0].iter().find_map(|size| fits(last, *size))
+-                    })
+-                    .unwrap_or_else(|| ui.painter().layout_no_wrap(caption.to_owned(), FontId::proportional(9.0), ink));
+-                let at = egui::pos2(slot.center().x - galley.size().x / 2.0, dock_top + dock_h - 6.0 - galley.size().y);
+-                ui.painter().galley(at, galley, ink);
+-            }
+-            let _ = label;
+-            {
+-                use std::sync::atomic::{AtomicU32, Ordering};
+-                static LAST: AtomicU32 = AtomicU32::new(u32::MAX);
+-                let bits = (response.hovered() as u32)
+-                    | ((response.is_pointer_button_down_on() as u32) << 1)
+-                    | ((response.clicked() as u32) << 2)
+-                    | ((ui.is_enabled() as u32) << 3)
+-                    | (((index as u32) & 0xF) << 4)
+-                    | ((((rect.top() * 4.0) as u32) & 0x3FF) << 8)
+-                    | ((((rect.left() * 4.0) as u32) & 0x3FF) << 18);
+-                if LAST.swap(bits, Ordering::Relaxed) != bits {
+-                    let pointer = ui.ctx().input(|i| i.pointer.hover_pos());
+-                    eprintln!(
+-                        "phone dock state: index={index} label={} hovered={} down={} clicked={} rect=[{:.1} {:.1}]-[{:.1} {:.1}] pointer={:?} inside={} over={:?} enabled={} band_top={:.1} ui_cursor={:.1} id={:?} layer={:?} pass={}",
+-                        DOCK_LABELS[index],
+-                        bits & 1 != 0, bits & 2 != 0, bits & 4 != 0,
+-                        rect.left(), rect.top(), rect.right(), rect.bottom(), pointer,
+-                        pointer.is_some_and(|p| rect.contains(p)),
+-                        pointer.and_then(|p| ui.ctx().layer_id_at(p)),
+-                        ui.is_enabled(), ui.max_rect().top(), ui.cursor().min.y,
+-                        response.id, ui.layer_id(), ui.ctx().cumulative_pass_nr(),
+-                    );
++                ui.painter().text(
++                    egui::pos2(sheet_rect.left() + 16.0, sheet_rect.top() + 28.0),
++                    Align2::LEFT_CENTER,
++                    title,
++                    FontId::proportional(16.0),
++                    TEXT_PRIMARY,
++                );
++                ui.painter().text(
++                    egui::pos2(sheet_rect.left() + 16.0, sheet_rect.top() + 56.0),
++                    Align2::LEFT_CENTER,
++                    "Fill / Stroke / Opacity",
++                    FontId::proportional(13.0),
++                    TEXT_SECONDARY,
++                );
++                let half = (sheet_rect.width() - 24.0) / 2.0;
++                let y = sheet_rect.top() + 76.0;
++                let r1 = Rect::from_min_size(egui::pos2(sheet_rect.left() + 8.0, y), egui::vec2(half, 48.0));
++                let r2 = Rect::from_min_size(egui::pos2(sheet_rect.left() + 16.0 + half, y), egui::vec2(half, 48.0));
++                if wide_button(ui, r1, ("ctx", 0), "Select Similar", selection > 0) {
++                    act = Some("similar");
+                 }
+-            }
+-            if response.clicked() && index < 4 && !crate::menus::enabled(app, DOCK_COMMANDS[index]) {
+-                eprintln!(
+-                    "phone dock refused: index={index} label={} command={} why={:?}",
+-                    DOCK_LABELS[index], DOCK_COMMANDS[index],
+-                    crate::menus::why_off(app, DOCK_COMMANDS[index]),
++                if wide_button(ui, r2, ("ctx", 1), "Properties", true) {
++                    act = Some("properties");
++                }
++                let r3 = Rect::from_min_size(
++                    egui::pos2(sheet_rect.left() + 8.0, y + 56.0),
++                    egui::vec2(sheet_rect.width() - 16.0, 48.0),
+                 );
+-            }
+-            if response.clicked() {
+-                match index {
+-                    0..=3 => {
+-                        let enabled = crate::menus::enabled(app, DOCK_COMMANDS[index]);
+-                        let r = app.run(DOCK_COMMANDS[index], json!({}));
+-                        eprintln!("phone dock click: index={index} command={} enabled={enabled} -> {r:?}",
+-                            DOCK_COMMANDS[index]);
+-                    }
+-                    4 => {
+-                        // A phone layout has no dock column for Layers, and activating a panel that has
+-                        // no place draws nothing: dock it at the canvas's end, where there is a place.
+-                        eprintln!("phone dock click: index=4 sheet=layers");
+-                        open_sheet("layers");
+-                    }
+-                    5 => {
+-                        // The tool's own options take the tool's id: the command reads `params.tool`
+-                        // and, without it, opens nothing.
+-                        let r = app.run("tool.options", json!({ "tool": tool_id.as_str() }));
+-                        eprintln!("phone dock ToolOptions: {r:?}");
+-                        open_sheet(crate::toolbar::TOOLS);
+-                    }
+-                    _ => {
+-                        // The live tool key opens the tools panel: a phone has no rail, so this is
+-                        // where the tool can be changed. It was wired to nothing.
+-                        open_sheet(crate::toolbar::TOOLS);
+-                    }
++                if wide_button(ui, r3, ("ctx", 2), "Align / Distribute", selection > 0) {
++                    act = Some("align");
+                 }
+-            }
++            });
++        match act {
++            Some("properties") => open_sheet("properties"),
++            Some("align") => open_sheet("align"),
++            _ => {}
+         }
+-    });
++    }
+ 
+-    let _ = strip_rect;
++    // Status bar: zoom/artboard at the start, Undo/Redo/Keys at the end,
++    // fixed places, every key at least 48 dp.
++    let width = frame.width();
++    let status_rect = Rect::from_min_max(egui::pos2(frame.left(), status_top), egui::pos2(frame.right(), frame.bottom()));
++    let _ = cx;
++    let _ = width;
++    egui::Area::new(egui::Id::new("vc-phone-status"))
++        .order(egui::Order::Foreground)
++        .interactable(true)
++        .fixed_pos(status_rect.min)
++        .show(&ctx, |ui| {
++            ui.set_max_size(status_rect.size());
++            ui.painter().rect_filled(status_rect, 0.0, CHROME);
++            ui.painter().text(
++                egui::pos2(status_rect.left() + 16.0, status_rect.center().y),
++                Align2::LEFT_CENTER,
++                "Artboard 1 of 1 \u{00B7} Fit",
++                FontId::proportional(13.0),
++                TEXT_SECONDARY,
++            );
++            let keys: [(&str, &str, &str); 3] = [
++                ("undo", "Undo", "edit.undo"),
++                ("redo", "Redo", "edit.redo"),
++                ("options", "Keys", ""),
++            ];
++            for (i, (mark, label, cmd)) in keys.iter().enumerate() {
++                let x = status_rect.right() - INSET - (3 - i) as f32 * 60.0;
++                let rect = Rect::from_min_size(egui::pos2(x, status_rect.top() + 4.0), egui::vec2(56.0, 56.0));
++                let enabled = cmd.is_empty() || crate::menus::enabled(app, cmd);
++                if rail_key(ui, rect, ("status", i), mark, label, false, enabled, false) {
++                    if cmd.is_empty() {
++                        SHEET_OPEN.store(true, std::sync::atomic::Ordering::Relaxed);
++                    } else {
++                        let _ = app.run(cmd, json!({}));
++                    }
++                }
++            }
++        });
+ 
+-    if let Some(panel) = sheet_open() {
+-        panel_sheet(ui.ctx(), app, panel);
++    if !land {
++        if let Some(panel) = sheet_open() {
++            panel_sheet(&ctx, app, panel);
++        }
+     }
+-    if SHEET_OPEN.load(Ordering::Relaxed) {
+-        more_sheet(ui.ctx(), app, width, 0);
++    if SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed) {
++        more_sheet(&ctx, app, frame.width(), 0);
+     }
+ }
+ 

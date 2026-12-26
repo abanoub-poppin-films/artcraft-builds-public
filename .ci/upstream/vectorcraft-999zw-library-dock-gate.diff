@@ -1,34 +1,48 @@
 diff --git a/Cargo.toml b/Cargo.toml
+index 2378cb7..97ff455 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -177,5 +177,10 @@
+@@ -177,6 +177,10 @@ egui = "0.37"
  egui_extras = { version = "0.37", default-features = false, features = ["svg"] }
  eframe = { version = "0.37", default-features = false }
  egui_kittest = "0.37"
-+# The phone dock's library candidates (999zw), gated behind
-+# vectorcraft-ui-egui's `phone-dock` feature: off by default, so an
-+# ordinary build does not compile them.
-+egui_dock = { version = "0.22", features = ["serde"] }
-+egui_tiles = "0.18"
++# Docking/layout libraries matching egui 0.37. Optional: only the ui-egui
++# `phone-dock` feature pulls them in, default builds are unchanged.
++egui_dock = { version = "0.22", default-features = false, features = ["serde"] }
++egui_tiles = { version = "0.18", default-features = false }
  arboard = { version = "3.6", default-features = false }
  clipboard-win = "5.4"
+ 
+diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
+index cc78d98..5a2726c 100644
+--- a/apps/vectorcraft/Cargo.toml
++++ b/apps/vectorcraft/Cargo.toml
+@@ -15,6 +15,9 @@ wgpu = ["eframe/wgpu", "dep:winsafe"]
+ accessibility = ["eframe/accesskit"]
+ # The Android phone shell on a desktop build, for the Linux harness (see vectorcraft-ui-egui).
+ phone-shell = ["vectorcraft-ui-egui/phone-shell"]
++# Forwarded so the shell check can enable the dock libraries at app level,
++# the same way phone-shell is forwarded above.
++phone-dock = ["vectorcraft-ui-egui/phone-dock"]
+ 
+ [dependencies]
+ vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif"] }
 diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
+index 929113c..145504c 100644
 --- a/crates/ui-egui/Cargo.toml
 +++ b/crates/ui-egui/Cargo.toml
-@@ -18,7 +18,9 @@
- # panels and dialogs draw in egui's built-in fonts, which lack some symbols they show (→ ▾ ● ✓);
- # `theme::install_fonts` binds their families either way.
- interface-fonts = []
-+# The phone dock's library candidates (999zw), off by default.
-+phone-dock = ["dep:egui_dock", "dep:egui_tiles"]
- # The Android phone shell, compiled into a desktop build for the Linux harness that captures the
+@@ -22,8 +22,14 @@ interface-fonts = []
  # phone's screens at the phone's size (491x1091 dp at 1080x2400, density 2.2). Off, a desktop
  # build keeps its title bar, menus, options bar and status row.
  phone-shell = []
-@@ -26,2 +28,6 @@
++# Experiment gate for egui_dock/egui_tiles panel layout on phone. Off by
++# default: the built-in panel_docking remains the shipping path until a
++# kittest + emulator comparison proves the library layout better.
++phone-dock = ["dep:egui_dock", "dep:egui_tiles"]
+ 
  [dependencies]
-+# Optional dock/tiles libraries, gated by `phone-dock`; their
-+# versions live in the workspace Cargo.toml.
 +egui_dock = { workspace = true, optional = true }
 +egui_tiles = { workspace = true, optional = true }
  craft = { workspace = true, features = [
+     "ui",
+     "automation",
