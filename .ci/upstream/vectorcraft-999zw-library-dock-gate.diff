@@ -1,19 +1,33 @@
-diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
---- a/apps/vectorcraft/Cargo.toml
-+++ b/apps/vectorcraft/Cargo.toml
-@@ -17,1 +17,2 @@
--phone-shell = ["vectorcraft-ui-egui/phone-shell"]
-+phone-shell = ["vectorcraft-ui-egui/phone-shell"]
-+phone-dock = ["vectorcraft-ui-egui/phone-dock"]
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -177,6 +177,11 @@
+ egui_extras = { version = "0.37", default-features = false, features = ["svg"] }
+ eframe = { version = "0.37", default-features = false }
+ egui_kittest = "0.37"
++# The phone dock's library candidates (999zw), gated behind
++# vectorcraft-ui-egui's `phone-dock` feature: off by default, so an
++# ordinary build does not compile them.
++egui_dock = { version = "0.22", features = ["serde"] }
++egui_tiles = "0.18"
+ arboard = { version = "3.6", default-features = false }
+ clipboard-win = "5.4"
+ 
 diff --git a/crates/ui-egui/Cargo.toml b/crates/ui-egui/Cargo.toml
 --- a/crates/ui-egui/Cargo.toml
 +++ b/crates/ui-egui/Cargo.toml
-@@ -24,1 +24,2 @@
--phone-shell = []
-+phone-shell = []
+@@ -18,8 +18,14 @@
+ # panels and dialogs draw in egui's built-in fonts, which lack some symbols they show (→ ▾ ● ✓);
+ # `theme::install_fonts` binds their families either way.
+ interface-fonts = []
++# The phone dock's library candidates (999zw), off by default.
 +phone-dock = ["dep:egui_dock", "dep:egui_tiles"]
-@@ -82,1 +83,3 @@
--bytemuck = { workspace = true }
-+bytemuck = { workspace = true }
-+egui_dock = { version = "0.22", features = ["serde"], optional = true }
-+egui_tiles = { version = "0.18", optional = true }
+ 
+ [dependencies]
++# Optional dock/tiles libraries, gated by `phone-dock`; their
++# versions live in the workspace Cargo.toml.
++egui_dock = { workspace = true, optional = true }
++egui_tiles = { workspace = true, optional = true }
+ craft = { workspace = true, features = [
+     "ui",
+     "automation",
