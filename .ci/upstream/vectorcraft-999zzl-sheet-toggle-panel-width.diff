@@ -1,0 +1,43 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -334,12 +334,15 @@ const RAIL_W: f32 = 56.0;
+ /// Landscape left rail width: two columns of 48 dp keys plus 4 dp padding each side.
+ const RAIL_W_LAND: f32 = 104.0;
+-/// Landscape right panel column width.
+-const PANEL_W_LAND: f32 = 232.0;
++/// Landscape right panel column width: 56 dp panel rail + 232 dp panel body.
++/// At 232 total the body was only 176 dp, too narrow for Layers rows/search.
++const PANEL_W_LAND: f32 = 288.0;
+ /// Portrait contextual sheet height above the status bar, expanded.
+ const SHEET_H: f32 = 176.0;
+ /// Collapsed contextual sheet: one 48 dp row plus padding, canvas stays visible.
+ const SHEET_H_COLLAPSED: f32 = 64.0;
+-static CTX_EXPANDED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++/// Sheet override: -1 auto (expanded iff selection), 0 collapsed, 1 expanded.
++/// A plain bool OR'd with selection made the toggle dead while selected.
++static CTX_OVERRIDE: std::sync::atomic::AtomicI8 = std::sync::atomic::AtomicI8::new(-1);
+ 
+ /// The rect the canvas/home may use: between the rails, never under them.
+ /// Portrait: tool rail left, panel rail right. Landscape: two-column tool
+@@ -553,6 +556,10 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     let status_top = frame.bottom() - bands.actions;
+     let selection0 = app.session.active().map_or(0, |st| st.selection.subjects().len());
+-    let ctx_expanded = CTX_EXPANDED.load(std::sync::atomic::Ordering::Relaxed) || selection0 > 0;
++    let ctx_expanded = match CTX_OVERRIDE.load(std::sync::atomic::Ordering::Relaxed) {
++        0 => false,
++        1 => true,
++        _ => selection0 > 0,
++    };
+     let sheet_h = if land { 0.0 } else if ctx_expanded { SHEET_H } else { SHEET_H_COLLAPSED };
+     let rail_bottom = status_top - sheet_h;
+ 
+@@ -794,7 +801,7 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     egui::vec2(48.0, 48.0),
+                 );
+                 if wide_button(ui, toggle, ("ctx", 9), if ctx_expanded { "\u{2304}" } else { "\u{2303}" }, true) {
+-                    CTX_EXPANDED.store(!ctx_expanded, std::sync::atomic::Ordering::Relaxed);
++                    CTX_OVERRIDE.store(if ctx_expanded { 0 } else { 1 }, std::sync::atomic::Ordering::Relaxed);
+                 }
+                 if !ctx_expanded {
+                     return;
