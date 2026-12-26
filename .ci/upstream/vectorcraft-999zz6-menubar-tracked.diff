@@ -1,0 +1,13 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 9429c72..f35f475 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -965,6 +965,8 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         bar.menus = bar.menus.into_iter().enumerate().filter(|(n, _)| *n == i).map(|(_, m)| m).collect();
+     }
+     let heading = pick.and_then(|i| MENUS.get(i).copied()).unwrap_or("Commands");
++    // MenuBarUi reads a Tracked<MenuBar> (as app.menus.laid is), not a bare MenuBar.
++    let bar = craft::tracked::Tracked::new(bar);
+     egui::Window::new(heading)
+         .id(egui::Id::unique("vectorcraft_phone_menus"))
+         .open(&mut window_open)
