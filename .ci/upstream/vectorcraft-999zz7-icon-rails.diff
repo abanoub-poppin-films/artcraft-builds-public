@@ -1,0 +1,197 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 8d36889..60048fa 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -280,40 +280,48 @@ pub fn note_band_draw(ui: &Ui, band: &str) {
+ /// this row; landscape shows all nine. Tapping one opens the menu sheet.
+ const MENUS: [&str; 9] = ["File", "Edit", "Object", "Type", "Select", "Effect", "View", "Window", "Help"];
+ 
+-/// Left rail tools, Hand and Select first (merged plan 1.7): (tool id, short
+-/// label that fits the rail, full original name for landscape/flyout).
+-const RAIL_TOOLS: [(&str, &str, &str); 9] = [
+-    ("hand", "Hand", "Hand"),
+-    ("selection", "Select", "Selection"),
+-    ("directSelection", "Direct", "Direct Selection"),
+-    ("pen", "Pen", "Pen"),
+-    ("type", "Type", "Type"),
+-    ("rectangle", "Shapes", "Shapes"),
+-    ("paintbrush", "Brush", "Paintbrush"),
+-    ("eyedropper", "Dropper", "Eyedropper"),
+-    ("zoom", "Zoom", "Zoom"),
++/// Left rail tools, Hand and Select first: (tool id, original name).
++const RAIL_TOOLS: [(&str, &str); 14] = [
++    ("hand", "Hand"),
++    ("selection", "Selection"),
++    ("directSelection", "Direct Selection"),
++    ("pen", "Pen"),
++    ("type", "Type"),
++    ("lineSegment", "Line Segment"),
++    ("rectangle", "Rectangle"),
++    ("paintbrush", "Paintbrush"),
++    ("pencil", "Pencil"),
++    ("rotate", "Rotate"),
++    ("scale", "Scale"),
++    ("eyedropper", "Eyedropper"),
++    ("gradient", "Gradient"),
++    ("zoom", "Zoom"),
+ ];
+ 
+-/// Right rail panels: (panel id, rail label). More opens the full list later;
+-/// for the initial version it opens the menu sheet's panel section entry.
+-const RAIL_PANELS: [(&str, &str); 7] = [
+-    ("layers", "Layers"),
+-    ("color", "Color"),
+-    ("properties", "Props"),
+-    ("libraries", "Assets"),
+-    ("align", "Align"),
+-    ("history", "History"),
+-    ("more", "More"),
++/// Indices in `RAIL_TOOLS` that start a new group: a rule is drawn above them in portrait.
++const TOOL_GROUP_STARTS: [usize; 3] = [3, 9, 11];
++
++/// Right rail panels: (panel id, name, icon).
++const RAIL_PANELS: [(&str, &str, &str); 9] = [
++    ("layers", "Layers", "layers"),
++    ("color", "Color", "palette"),
++    ("swatches", "Swatches", "swatch-book"),
++    ("stroke", "Stroke", "dc-stroke"),
++    ("properties", "Properties", "dc-options"),
++    ("align", "Align", "dc-align"),
++    ("pathfinder", "Pathfinder", "dc-pathfinder"),
++    ("history", "History", "history"),
++    ("more", "More", "ellipsis"),
+ ];
+ 
+ /// Rail key height: icon over label, never under the 48 dp floor.
+-const RAIL_KEY_H: f32 = 56.0;
+-/// Portrait rail width: a 56 dp key plus 4 dp padding each side (padding only, no bezel).
+-const RAIL_W: f32 = 64.0;
+-/// Landscape left rail width: full tool names beside the icon.
+-const RAIL_W_LAND: f32 = 184.0;
++const RAIL_KEY_H: f32 = 48.0;
++/// Portrait rail width: a 48 dp key plus 4 dp padding each side (padding only, no bezel).
++const RAIL_W: f32 = 56.0;
++/// Landscape left rail width: two columns of 48 dp keys plus 4 dp padding each side.
++const RAIL_W_LAND: f32 = 104.0;
+ /// Landscape right panel column width.
+-const PANEL_W_LAND: f32 = 360.0;
++const PANEL_W_LAND: f32 = 296.0;
+ /// Portrait contextual sheet height above the status bar.
+ const SHEET_H: f32 = 176.0;
+ 
+@@ -374,6 +382,21 @@ fn rail_key(ui: &mut Ui, rect: Rect, id: (&str, usize), mark: &'static str, labe
+     response.clicked() && enabled
+ }
+ 
++/// An icon-only rail key, `RAIL_KEY_H` square. The name is not drawn; it is given to egui as the
++/// widget's label so tests and accessibility can find the key. Returns true when tapped.
++fn icon_key(ui: &mut Ui, rect: Rect, id: (&str, usize), mark: &'static str, name: &str, selected: bool) -> bool {
++    let response = ui.interact(rect, ui.scope_id().with(id), Sense::click());
++    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, name));
++    if selected {
++        ui.painter().rect_filled(rect.shrink(2.0), egui::CornerRadius::same(10), ACCENT);
++    } else if response.is_pointer_button_down_on() {
++        ui.painter().rect_filled(rect.shrink(2.0), egui::CornerRadius::same(10), TILE);
++    }
++    paint_mark(ui, rect.center(), mark, if selected { TEXT_PRIMARY } else { GLYPH }, 24.0);
++    outline(ui, rect);
++    response.clicked()
++}
++
+ /// A wide sheet/status button, at least 48 dp tall, label centred whole.
+ fn wide_button(ui: &mut Ui, rect: Rect, id: (&str, usize), label: &str, enabled: bool) -> bool {
+     let response = ui.interact(rect, ui.scope_id().with(id), Sense::click());
+@@ -524,20 +547,34 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 // real: absolute rects alone give the area nothing to scroll, and
+                 // in landscape (10 keys x 56 dp) the last tools were unreachable.
+                 ui.add_space(4.0);
+-                for (i, (id, short, full)) in RAIL_TOOLS.iter().enumerate() {
+-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(left_w - 8.0, RAIL_KEY_H), Sense::hover());
+-                    let rect = rect.translate(egui::vec2(4.0, 0.0));
+-                    let mark = vectorcraft_tools::tool_info(id).map_or("select", |t| crate::icons::tool_icon(t.icon));
+-                    let label = if land { full } else { short };
+-                    if rail_key(ui, rect, ("tool", i), mark, label, *id == current_tool, true, land) {
+-                        pick_tool = Some(id);
++                // Portrait: one column with group rules. Landscape: two columns.
++                // "All Tools" is the last cell, after the listed tools.
++                let columns = if land { 2 } else { 1 };
++                let cells: Vec<usize> = (0..=RAIL_TOOLS.len()).collect();
++                for row in cells.chunks(columns) {
++                    if !land && row.first().is_some_and(|i| TOOL_GROUP_STARTS.contains(i) || *i == RAIL_TOOLS.len()) {
++                        let (gap, _) = ui.allocate_exact_size(egui::vec2(left_w, 9.0), Sense::hover());
++                        ui.painter().hline(gap.left() + 12.0..=gap.right() - 12.0, gap.center().y, egui::Stroke::new(1.0, TILE));
+                     }
+-                }
+-                let (rect, _) = ui.allocate_exact_size(egui::vec2(left_w - 8.0, RAIL_KEY_H), Sense::hover());
+-                let rect = rect.translate(egui::vec2(4.0, 0.0));
+-                let label = if land { "All Tools..." } else { "All" };
+-                if rail_key(ui, rect, ("tool", 99), "options", label, false, true, land) {
+-                    open_tools = true;
++                    ui.horizontal(|ui| {
++                        ui.add_space(4.0);
++                        for &i in row {
++                            let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_KEY_H, RAIL_KEY_H), Sense::hover());
++                            match RAIL_TOOLS.get(i) {
++                                Some(&(id, name)) => {
++                                    let mark = vectorcraft_tools::tool_info(id).map_or("ellipsis", |t| crate::icons::tool_icon(t.icon));
++                                    if icon_key(ui, rect, ("tool", i), mark, name, id == current_tool) {
++                                        pick_tool = Some(id);
++                                    }
++                                }
++                                None => {
++                                    if icon_key(ui, rect, ("tool", 99), "ellipsis", "All Tools", false) {
++                                        open_tools = true;
++                                    }
++                                }
++                            }
++                        }
++                    });
+                 }
+             });
+         });
+@@ -579,17 +616,10 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 egui::ScrollArea::vertical().id_salt("vc-phone-panels-land").show(&mut rail, |ui| {
+                     ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                     ui.add_space(4.0);
+-                    for (i, (id, label)) in RAIL_PANELS.iter().enumerate() {
+-                        let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_W - 8.0, RAIL_KEY_H), Sense::hover());
++                    for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
++                        let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_KEY_H, RAIL_KEY_H), Sense::hover());
+                         let rect = rect.translate(egui::vec2(4.0, 0.0));
+-                        let mark = match *id {
+-                            "layers" => "layers",
+-                            "history" => "undo",
+-                            "libraries" => "home",
+-                            "more" => "search",
+-                            _ => "options",
+-                        };
+-                        if rail_key(ui, rect, ("panel-land", i), mark, label, panel == *id, true, false) {
++                        if icon_key(ui, rect, ("panel-land", i), mark, name, panel == id) {
+                             pick_panel = Some(id);
+                         }
+                     }
+@@ -643,21 +673,12 @@ pub fn action_bar(ui: &mut Ui, cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             .show(&ctx, |ui| {
+                 ui.set_max_size(right_rect.size());
+                 ui.painter().rect_filled(right_rect, 0.0, CHROME);
+-                for (i, (id, label)) in RAIL_PANELS.iter().enumerate() {
++                for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
+                     let rect = Rect::from_min_size(
+                         egui::pos2(right_rect.left() + 4.0, right_rect.top() + 4.0 + i as f32 * RAIL_KEY_H),
+-                        egui::vec2(RAIL_W - 8.0, RAIL_KEY_H),
++                        egui::vec2(RAIL_KEY_H, RAIL_KEY_H),
+                     );
+-                    let mark = match *id {
+-                        "layers" => "layers",
+-                        "color" => "options",
+-                        "properties" => "options",
+-                        "libraries" => "home",
+-                        "align" => "options",
+-                        "history" => "undo",
+-                        _ => "search",
+-                    };
+-                    if rail_key(ui, rect, ("panel", i), mark, label, open_panel == Some(id), true, false) {
++                    if icon_key(ui, rect, ("panel", i), mark, name, open_panel == Some(id)) {
+                         pick_panel = Some(id);
+                     }
+                 }
