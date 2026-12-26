@@ -1,0 +1,45 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index e8b467f..31d84a8 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -846,32 +846,20 @@ fn tool_picker(app: &mut VectorcraftApp, ui: &mut egui::Ui) {
+                 ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+                 for tool in tools.iter().copied() {
+                     let selected = tool.id == current;
+-                    let (rect, _) = ui.allocate_exact_size(egui::vec2(104.0, 56.0), egui::Sense::hover());
++                    let (rect, _) = ui.allocate_exact_size(egui::vec2(112.0, 64.0), egui::Sense::hover());
+                     let response = ui.interact(rect, ui.scope_id().with(("picker", tool.id)), egui::Sense::click());
+                     ui.painter()
+                         .rect_filled(rect, egui::CornerRadius::same(6), if selected { TILE } else { RAISED });
+                     let ink = if selected { ACCENT_TEXT } else { TEXT_PRIMARY };
+                     // The mark is the catalogue's own, resolved the way the dock's tool key resolves it.
+                     paint_mark(ui, egui::pos2(rect.center().x, rect.top() + 20.0), crate::icons::tool_icon(tool.icon), ink, 20.0);
+-                    // The longest names do not fit a tile: shorten to the tile's width with an ellipsis
+-                    // rather than letting the text run out over its neighbours.
+-                    let font = FontId::proportional(10.5);
+-                    let max_w = rect.width() - 8.0;
+-                    let mut text = tool.label.trim_end_matches(" Tool").to_owned();
+-                    let fits = |t: &str| ui.painter().layout_no_wrap(t.to_owned(), font.clone(), ink).size().x <= max_w;
+-                    if !fits(&text) {
+-                        while !text.is_empty() && !fits(&format!("{text}...")) {
+-                            text.pop();
+-                        }
+-                        text.push_str("...");
+-                    }
+-                    ui.painter().text(
+-                        egui::pos2(rect.center().x, rect.bottom() - 7.0),
+-                        Align2::CENTER_BOTTOM,
+-                        text,
+-                        font,
+-                        ink,
+-                    );
++                    // Full original name, wrapped inside the tile: never ellipsized, so every
++                    // one of the 113 tools is identifiable by its exact label.
++                    let font = FontId::proportional(11.0);
++                    let text = tool.label.trim_end_matches(" Tool").to_owned();
++                    let galley = ui.painter().layout(text, font, ink, rect.width() - 8.0);
++                    let pos = egui::pos2(rect.center().x - galley.size().x / 2.0, rect.bottom() - 4.0 - galley.size().y);
++                    ui.painter().galley(pos, galley, ink);
+                     if response.clicked() {
+                         chosen = Some(tool.id);
+                     }
