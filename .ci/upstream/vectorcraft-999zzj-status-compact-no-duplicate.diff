@@ -1,0 +1,66 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 9cf73f0..7c42008 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -41,12 +41,12 @@ pub const FILE_ROW: f32 = 48.0;
+ pub const CONTROL_BAR: f32 = 48.0;
+ /// The two top bands together: the file row over the control bar, 96 dp.
+ pub const TITLE_BAND: f32 = FILE_ROW + CONTROL_BAR;
+-/// The bottom band together: `STRIP` (0) over `DOCK` (64), 64 dp in all.
++/// The bottom band together: `STRIP` (0) over `DOCK` (56), 56 dp in all.
+ pub const ACTION_BAND: f32 = STRIP + DOCK;
+ /// The strip above the dock: none is drawn in this shell, so it stays 0.
+ pub const STRIP: f32 = 0.0;
+ /// The dock at the foot of the screen, holding the status bar's keys.
+-pub const DOCK: f32 = 64.0;
++pub const DOCK: f32 = 56.0;
+ /// Page and band side margin: 491 - 2 x 13.5 = 464.
+ pub const INSET: f32 = 8.0;
+ /// Every key, the floor.
+@@ -63,7 +63,7 @@ pub const MIN_CANVAS: f32 = 220.0;
+ /// The least the title band may take: the file row, which holds the 48 dp home key. Below this the key
+ /// does not fit, so this is where the band stops giving way and the control bar row is what goes.
+ pub const TITLE_FLOOR: f32 = FILE_ROW;
+-/// The least the action band may take: the dock alone, 64 dp. `STRIP` is 0, so this floor equals
++/// The least the action band may take: the dock alone, 56 dp. `STRIP` is 0, so this floor equals
+ /// `ACTION_BAND` and the band does not give way below its design height; only the sliver branch in
+ /// [`band_heights`] may clamp it lower, to 44 dp, on a window too short for both floors.
+ pub const ACTION_FLOOR: f32 = DOCK;
+@@ -419,7 +419,7 @@ fn icon_key(ui: &mut Ui, rect: Rect, id: (&str, usize), mark: &'static str, name
+     } else if response.is_pointer_button_down_on() {
+         ui.painter().rect_filled(rect.shrink(2.0), egui::CornerRadius::same(10), TILE);
+     }
+-    paint_mark(ui, rect.center(), mark, if selected { TEXT_PRIMARY } else { GLYPH }, 24.0);
++    paint_mark(ui, rect.center(), mark, if selected { TEXT_PRIMARY } else { GLYPH }, 28.0);
+     outline(ui, rect);
+     response.clicked()
+ }
+@@ -583,7 +583,7 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                 let cells: Vec<usize> = (0..=RAIL_TOOLS.len()).collect();
+                 for row in cells.chunks(columns) {
+                     if !land && row.first().is_some_and(|i| TOOL_GROUP_STARTS.contains(i) || *i == RAIL_TOOLS.len()) {
+-                        let (gap, _) = ui.allocate_exact_size(egui::vec2(left_w, 9.0), Sense::hover());
++                        let (gap, _) = ui.allocate_exact_size(egui::vec2(left_w, 6.0), Sense::hover());
+                         ui.painter().hline(gap.left() + 12.0..=gap.right() - 12.0, gap.center().y, egui::Stroke::new(1.0, TILE));
+                     }
+                     ui.horizontal(|ui| {
+@@ -852,7 +852,9 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         .unwrap_or(0);
+                     format!("Artboard {} of {}", index + 1, total.max(1))
+                 }
+-                None => "No document".to_owned(),
++                // No document is stated once, in the title row; repeating it
++                // here was the duplicate in his portrait screenshot.
++                None => String::new(),
+             };
+             ui.painter().text(
+                 egui::pos2(status_rect.left() + 16.0, status_rect.center().y),
+@@ -868,7 +870,7 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             ];
+             for (i, (mark, label, cmd)) in keys.iter().enumerate() {
+                 let x = status_rect.right() - INSET - (3 - i) as f32 * 60.0;
+-                let rect = Rect::from_min_size(egui::pos2(x, status_rect.top() + 4.0), egui::vec2(56.0, 56.0));
++                let rect = Rect::from_min_size(egui::pos2(x, status_rect.top() + 4.0), egui::vec2(56.0, 48.0));
+                 let enabled = crate::menus::enabled(app, cmd);
+                 if rail_key(ui, rect, ("status", i), *mark, label, false, enabled, false) {
+                     let _ = app.run(cmd, json!({}));
