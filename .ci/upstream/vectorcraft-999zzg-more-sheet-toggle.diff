@@ -1,0 +1,67 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 157b21a..d45ea5f 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -631,7 +631,12 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
+                         let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_KEY_H, RAIL_KEY_H), Sense::hover());
+                         let rect = rect.translate(egui::vec2(4.0, 0.0));
+-                        if icon_key(ui, rect, ("panel-land", i), mark, name, panel == id) {
++                        let selected = if id == "more" {
++                            SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed)
++                        } else {
++                            panel == id
++                        };
++                        if icon_key(ui, rect, ("panel-land", i), mark, name, selected) {
+                             pick_panel = Some(id);
+                         }
+                     }
+@@ -665,8 +670,12 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         }
+         if let Some(id) = pick_panel {
+             if id == "more" {
+-                SHEET_OPEN.store(true, std::sync::atomic::Ordering::Relaxed);
++                // More toggles its sheet: the 61-panel list in it (999zzd) must
++                // open on this tap and close on the next, in both orientations.
++                let was = SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed);
++                SHEET_OPEN.store(!was, std::sync::atomic::Ordering::Relaxed);
+             } else {
++                SHEET_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
+                 open_sheet(id);
+             }
+         }
+@@ -701,7 +710,12 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     for (i, &(id, name, mark)) in RAIL_PANELS.iter().enumerate() {
+                         let (rect, _) = ui.allocate_exact_size(egui::vec2(RAIL_KEY_H, RAIL_KEY_H), Sense::hover());
+                         let rect = rect.translate(egui::vec2(4.0, 0.0));
+-                        if icon_key(ui, rect, ("panel", i), mark, name, open_panel == Some(id)) {
++                        let selected = if id == "more" {
++                            SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed)
++                        } else {
++                            open_panel == Some(id)
++                        };
++                        if icon_key(ui, rect, ("panel", i), mark, name, selected) {
+                             pick_panel = Some(id);
+                         }
+                     }
+@@ -709,10 +723,19 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             });
+         if let Some(id) = pick_panel {
+             if id == "more" {
+-                SHEET_OPEN.store(true, std::sync::atomic::Ordering::Relaxed);
++                // More toggles its sheet: the 61-panel list in it (999zzd) must
++                // open on this tap and close on the next, in both orientations.
++                // Opening it closes any panel sheet, whose backdrop would
++                // otherwise sit over the list and eat its taps.
++                let was = SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed);
++                if !was {
++                    close_sheet();
++                }
++                SHEET_OPEN.store(!was, std::sync::atomic::Ordering::Relaxed);
+             } else if open_panel == Some(id) {
+                 close_sheet();
+             } else {
++                SHEET_OPEN.store(false, std::sync::atomic::Ordering::Relaxed);
+                 open_sheet(id);
+             }
+         }

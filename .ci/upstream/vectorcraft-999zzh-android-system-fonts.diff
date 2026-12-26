@@ -1,0 +1,25 @@
+diff --git a/crates/text/src/fontdb/dirs.rs b/crates/text/src/fontdb/dirs.rs
+--- a/crates/text/src/fontdb/dirs.rs
++++ b/crates/text/src/fontdb/dirs.rs
+@@ -235,14 +235,20 @@
+ /// The platform's font folders (the system's and the user's, [`font_dirs`]), VectorCraft's own
+ /// Fonts folder ([`set_app_font_dir`]), the font files [`set_platform_font_files`] lists and the
+ /// folders the user added ([`set_user_font_dirs`]), scanned by [`FontDb::global`] with the files
+-/// the platform's font service and, on Windows, the registry list. None on wasm.
++/// the platform's font service and, on Windows, the registry list. None on wasm. On Android the
++/// catalog reports no font folders of its own (`Os::None`), so the device's font folders are
++/// named here: without them the document font database sees no Arabic (or other non-Latin)
++/// system face, and canvas text in those scripts falls back to .notdef even though the
++/// interface fields draw it through the shell's epaint fallback.
+ pub fn system_font_dirs() -> Vec<PathBuf> {
+     if cfg!(target_arch = "wasm32") {
+         return Vec::new();
+     }
+     let mut dirs = font_dirs(&FontEnv::from_process());
++    #[cfg(target_os = "android")]
++    dirs.extend(["/system/fonts", "/product/fonts"].map(PathBuf::from));
+     dirs.extend(app_font_dir().map(Path::to_path_buf));
+     dirs.extend(bounded_platform_files(platform_font_files()));
+     dirs.extend(user_font_dirs());
+     dirs
+ }
