@@ -15,7 +15,15 @@ jobs:
   press:
     name: press every rail key
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Compile, not the presses, is the long pole: the first run died on the 40-minute cap
+    # still building. 90 gives a cold cache room to finish once and warm the cache below.
+    timeout-minutes: 90
+    env:
+      # 4-core runner. More parallel rustc than cores only adds memory pressure (the engine
+      # crate is the one that got SIGKILLed on a small machine); incremental artifacts do
+      # not survive the cache restore, so they only cost time here.
+      CARGO_BUILD_JOBS: "4"
+      CARGO_INCREMENTAL: "0"
     steps:
 
       - name: Checkout repository
@@ -77,11 +85,48 @@ jobs:
         with:
           toolchain: stable
 
+      - name: Relax the dev profile for compile speed (disposable tree only)
+        run: |
+          set -euo pipefail
+          cd source/vectorcraft
+          # Upstream builds every dependency at opt-level 2 in dev
+          # ([profile.dev.package."*"]) for runtime speed. For a press test that only
+          # needs the shell to answer, that is most of the compile bill. This tree is
+          # fetched fresh each run, so relaxing it here changes nothing upstream.
+          # profile.test inherits profile.dev, so one edit covers the test build.
+          python3 - <<'PY'
+          import pathlib, re, sys
+          p = pathlib.Path("Cargo.toml")
+          s = p.read_text()
+          subs = [
+              (r'(\[profile\.dev\.package\."\*"\]\nopt-level = )2', r'\g<1>0'),
+              (r'(\[profile\.dev\]\nopt-level = )1', r'\g<1>0'),
+              (r'(\[profile\.dev\]\nopt-level = 0\ndebug = )"line-tables-only"', r'\g<1>false'),
+          ]
+          for pat, rep in subs:
+              s, n = re.subn(pat, rep, s, count=1)
+              if n != 1:
+                  sys.exit(f"profile pattern not found exactly once: {pat}")
+          # Parallel codegen inside each crate, bounded so linking stays sane.
+          s, n = re.subn(r'(\[profile\.dev\]\n)', r'\g<1>codegen-units = 16\n', s, count=1)
+          if n != 1:
+              sys.exit("profile.dev header not found exactly once")
+          p.write_text(s)
+          print("dev profile relaxed: deps opt 0, dev opt 0, debug off, codegen-units 16")
+          PY
+          grep -A3 'profile.dev' Cargo.toml | head -12
+
       - name: Cache the Rust build
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: source/vectorcraft -> target
-          key: linux-phone-shell
+          # Own key, not shell-check's linux-phone-shell: that cache holds `cargo check`
+          # rmeta, which a test codegen build cannot reuse, and sharing one key lets the
+          # two jobs evict each other's artifacts. v1 because the relaxed profile above
+          # changes every fingerprint anyway. cache-on-failure so a red press run (the
+          # expected outcome while keys are broken) still saves the warm build.
+          key: linux-press-test-v1
+          cache-on-failure: true
 
       - name: Press every rail key
         run: |
@@ -89,8 +134,13 @@ jobs:
           set +e
           set -o pipefail
           cd source/vectorcraft
-          VECTORCRAFT_PHONE_SHELL=1 cargo test -p vectorcraft-ui-egui --features phone-shell \
-            every_rail_key_answers_a_press -- --nocapture --test-threads=1 2>&1 | tee /tmp/press.log
+          # --lib only: click_tests is a unit test inside the lib. Without it cargo also
+          # compiles every integration test binary under crates/ui-egui/tests/ (16 files)
+          # plus doc tests, none of which this gate runs. --exact with the full path so
+          # no other test can sneak into the run.
+          VECTORCRAFT_PHONE_SHELL=1 cargo test -p vectorcraft-ui-egui --lib --features phone-shell \
+            phone_shell::click_tests::every_rail_key_answers_a_press \
+            -- --exact --nocapture --test-threads=1 2>&1 | tee /tmp/press.log
           status=$?
           {
             echo "### press test (exit $status)"
