@@ -2,7 +2,8 @@ name: Android live test (x86_64 emulator, taps + screenshots + logcat)
 
 # Free, no third-party minutes: standard runners are free/unlimited on public repos.
 # Builds nothing and uploads nothing externally; APK comes from this repo's x86_64
-# release via gh (asset names carry a patch suffix, so match by glob, not exact URL).
+# release via gh api: assets are listed first, then the first vectorcraft x86_64
+# .apk asset is downloaded by its exact asset ID (names carry a patch suffix).
 # Evidence lands as a workflow artifact.
 on:
   workflow_dispatch:
@@ -12,9 +13,9 @@ on:
         required: true
         default: apk-x86_64
       apk_pattern:
-        description: Glob pattern for the APK asset name
+        description: Case-insensitive regex the APK asset name must match
         required: true
-        default: 'vectorcraft-x86_64*.apk'
+        default: '^vectorcraft.*x86_64.*[.]apk$'
       package:
         description: Package name to launch/assert (blank = detect craft package)
         required: false
@@ -42,10 +43,23 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p evidence
-          gh release download "$RELEASE_TAG" --pattern "$APK_PATTERN" --dir evidence --clobber
-          APK=$(ls evidence/*.apk | head -1)
-          test -n "$APK"
-          mv "$APK" evidence/app.apk
+          # List release assets (id + exact name) before downloading anything.
+          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" \
+            --jq '.assets[] | [.id, .name] | @tsv' | tee evidence/release-assets.txt
+          # First asset whose name matches the vectorcraft x86_64 apk pattern.
+          ASSET=$(awk -F '\t' -v pat="$APK_PATTERN" 'tolower($2) ~ tolower(pat) { print; exit }' evidence/release-assets.txt)
+          if [ -z "$ASSET" ]; then
+            echo "::error::No asset matching '${APK_PATTERN}' in release '${RELEASE_TAG}'. Assets present:"
+            cat evidence/release-assets.txt
+            exit 1
+          fi
+          ASSET_ID=${ASSET%%$'\t'*}
+          ASSET_NAME=${ASSET#*$'\t'}
+          echo "Downloading asset id=${ASSET_ID} name=${ASSET_NAME}" | tee evidence/apk-asset.txt
+          # Download that exact asset by ID.
+          gh api "repos/${GITHUB_REPOSITORY}/releases/assets/${ASSET_ID}" \
+            -H 'Accept: application/octet-stream' > evidence/app.apk
+          test -s evidence/app.apk
           ls -l evidence/app.apk
           unzip -l evidence/app.apk | awk -F'lib/' '/lib\// {split($2,a,"/"); print a[1]}' | sort -u | tee evidence/abis.txt
           grep -qx x86_64 evidence/abis.txt || { echo "::error::APK has no x86_64 ABI; build/publish x86_64 first"; exit 1; }
