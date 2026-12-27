@@ -1,0 +1,50 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index fcba196..04a2b84 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -667,8 +667,12 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         .max_rect(rail_rect)
+                         .layout(egui::Layout::top_down(egui::Align::LEFT)),
+                 );
+-                // Two columns, like the landscape tool rail: every panel key
+-                // is on screen at once, nothing depends on wheel scrolling.
++                // Two columns, like the landscape tool rail. At his real
++                // landscape height (278) the rail is 174 tall and five
++                // 48 dp rows need 244, so the last rows were off the
++                // bottom with no way to reach them: scroll it, allocating
++                // each key inside the ScrollArea, as the tool rail does.
++                egui::ScrollArea::vertical().id_salt("vc-phone-panels-land").show(&mut rail, |rail| {
+                 rail.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                 rail.add_space(4.0);
+                 for row in (0..RAIL_PANELS.len()).collect::<Vec<_>>().chunks(2) {
+@@ -689,6 +693,7 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                         }
+                     });
+                 }
++                });
+                 if no_doc {
+                     return;
+                 }
+diff --git a/crates/ui-egui/src/phone_shell/click_tests.rs b/crates/ui-egui/src/phone_shell/click_tests.rs
+index 0e9e2c7..5a08e01 100644
+--- a/crates/ui-egui/src/phone_shell/click_tests.rs
++++ b/crates/ui-egui/src/phone_shell/click_tests.rs
+@@ -65,10 +65,16 @@ impl Screen {
+ 
+     /// The key scrolled into the part of the screen above the status bar, if scrolling can get it there.
+     fn reach(&mut self, name: &str, xs: (f32, f32)) -> Option<Rect> {
+-        let floor = self.size.y - super::DOCK;
++        // The visible rail, at his real sizes: portrait rails end above
++        // the collapsed sheet (a key under it takes the sheet's tap, not
++        // its own), and landscape bands give way to the 48 dp title
++        // floor, so the rail starts there, not at the 96 dp design band.
++        let land = self.size.x > self.size.y;
++        let floor = self.size.y - super::DOCK - if land { 0.0 } else { super::SHEET_H_COLLAPSED };
++        let ceil = if land { super::TITLE_FLOOR } else { super::TITLE_BAND };
+         for _ in 0..12 {
+             let rect = self.key(name, xs)?;
+-            if rect.bottom() <= floor + 0.5 && rect.top() >= super::TITLE_BAND - 0.5 {
++            if rect.bottom() <= floor + 0.5 && rect.top() >= ceil - 0.5 {
+                 return Some(rect);
+             }
+             let over = pos2((xs.0 + xs.1) / 2.0, super::TITLE_BAND + 60.0);
