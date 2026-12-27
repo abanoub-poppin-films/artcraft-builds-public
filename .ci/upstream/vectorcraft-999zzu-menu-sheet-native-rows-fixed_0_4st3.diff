@@ -1,0 +1,95 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 542768c..a00bcd5 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -10,7 +10,6 @@
+ //! number below is one of those bands or a token from `theme-tokens.md`, with the two rows
+ //! atomic review 6 corrected.
+ use craft::behavior::IconId;
+-use craft::menu::MenuBarUi;
+ use craft::ui::buttons::IconButton;
+ use craft::ui::contract::{BodyCx, Show};
+ use craft::ui::primitives::IconSpec;
+@@ -1089,13 +1088,20 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+     }
+     // A phone shows the menus as a sheet from the bottom of the screen, one 48 dp row per item:
+     // the desktop menu bar in a 337 dp window was a strip of tiny words at the top of the canvas.
+-    let sheet_width = ctx.viewport_rect().width();
++    // Fixed to the viewport: the desktop menu content is wider than a phone,
++    // and an auto-sized window let it push every row off the left edge
++    // (Build #37 screenshots: empty grey rows, only `..` visible).
++    let viewport_width = ctx.viewport_rect().width().max(1.0);
++    let sheet_width = (viewport_width - 2.0 * INSET).clamp(1.0, viewport_width);
+     // Each menu key opens its own menu; Commands (no pick) shows them all.
++    // Phone-native rows from the same flattened entries the control channel
++    // lists: exact labels and order, submenu path kept as a heading.
+     let pick = MENU_PICK.lock().ok().and_then(|slot| *slot);
+-    let mut bar = (*app.menus.laid).clone();
+-    if let Some(i) = pick {
+-        bar.menus = bar.menus.into_iter().enumerate().filter(|(n, _)| *n == i).map(|(_, m)| m).collect();
+-    }
++    let entries: Vec<_> = crate::menus::menu_entries(app)
++        .into_iter()
++        .filter(|e| pick.map_or(true, |i| e.path.first().map(String::as_str) == MENUS.get(i).copied()))
++        .collect();
++    let mut chosen: Option<(String, serde_json::Value)> = None;
+     let heading = pick.and_then(|i| MENUS.get(i).copied()).unwrap_or("Commands");
+     // Search is the sheet's first row, not only Help's first item: the Commands
+     // key carries the search mark, and a phone has no Cmd+Shift+/ to press.
+@@ -1105,15 +1111,14 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         None => "Search Commands\u{2026}".to_string(),
+     };
+     let mut search = false;
+-    // MenuBarUi reads a Tracked<MenuBar> (as app.menus.laid is), not a bare MenuBar.
+-    let bar = craft::tracked::Tracked::new(bar);
+     egui::Window::new(heading)
+         .id(egui::Id::unique("vectorcraft_phone_menus"))
+         .open(&mut window_open)
+         .collapsible(false)
+         .resizable(false)
+-        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
+-        .default_width(sheet_width)
++        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(INSET, 0.0))
++        .min_width(sheet_width)
++        .max_width(sheet_width)
+         .max_height(ctx.viewport_rect().height() * 0.72)
+         .show(ctx, |ui| {
+             ui.spacing_mut().interact_size.y = 48.0;
+@@ -1150,10 +1155,35 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+             // The search and file rows and their separators take their height from
+             // the scroll area, so the sheet still ends inside its 0.72 window height.
+             let scroll_h = (ctx.viewport_rect().height() * 0.68 - 264.0).max(96.0);
+-            egui::ScrollArea::vertical().max_height(scroll_h).show(ui, |ui| {
+-                let _ = MenuBarUi::new(&bar).alt_keys(false).show(ui);
++            egui::ScrollArea::both().max_height(scroll_h).show(ui, |ui| {
++                ui.set_max_width(ui.available_width());
++                let mut last_path: Vec<String> = Vec::new();
++                for entry in &entries {
++                    if entry.shown_path != last_path {
++                        if entry.shown_path.len() > 1 {
++                            ui.label(entry.shown_path[1..].join(" \u{203a} "));
++                        }
++                        last_path = entry.shown_path.clone();
++                    }
++                    let shown = entry.command.as_deref().map_or_else(|| entry.label.clone(), |id| crate::menus::shown_label(app, id, &entry.params, &entry.label));
++                    let label = if entry.shortcut.is_empty() { shown } else { format!("{}  {}", shown, entry.shortcut) };
++                    let hit = ui
++                        .add_enabled_ui(entry.enabled && entry.command.is_some(), |ui| {
++                            ui.add(egui::Button::new(label).min_size(egui::vec2(ui.available_width(), 48.0)))
++                        })
++                        .inner;
++                    if hit.clicked() {
++                        if let Some(command) = &entry.command {
++                            chosen = Some(crate::menus::click_target(&entry.label, command, &entry.params));
++                        }
++                    }
++                }
+             });
+         });
++    if let Some((command, params)) = chosen {
++        MENU_OPEN.store(false, Ordering::Relaxed);
++        crate::menus::invoke(app, &command, params);
++    }
+     if search {
+         MENU_OPEN.store(false, Ordering::Relaxed);
+         // help.commandPalette toggles the palette: only open it, never close
