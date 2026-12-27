@@ -1,0 +1,20 @@
+diff --git a/crates/ui-egui/src/phone_shell/click_tests.rs b/crates/ui-egui/src/phone_shell/click_tests.rs
+index e2e95c2..7ae4f92 100644
+--- a/crates/ui-egui/src/phone_shell/click_tests.rs
++++ b/crates/ui-egui/src/phone_shell/click_tests.rs
+@@ -1,4 +1,4 @@
+-//! Real pointer presses on the phone shell's rail keys, at his screen's size in dp.
++//! Real pointer presses on the phone shell's rail keys, at the sizes in points measured from his screenshots (1.5x on top of density).
+ //! Run with `VECTORCRAFT_PHONE_SHELL=1` and `--features phone-shell`; without the variable the
+ //! shell is not drawn on a desktop build and the test fails rather than passing on nothing.
+ 
+@@ -137,7 +137,7 @@ fn run_orientation(label: &str, size: Vec2, failures: &mut Vec<String>) {
+ fn every_rail_key_answers_a_press() {
+     assert!(enabled(), "set VECTORCRAFT_PHONE_SHELL=1 and build with --features phone-shell");
+     let mut failures = Vec::new();
+-    run_orientation("portrait", vec2(491.0, 1091.0), &mut failures);
+-    run_orientation("landscape", vec2(1091.0, 491.0), &mut failures);
++    run_orientation("portrait", vec2(327.0, 678.0), &mut failures);
++    run_orientation("landscape", vec2(727.0, 278.0), &mut failures);
+     assert!(failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+ }
