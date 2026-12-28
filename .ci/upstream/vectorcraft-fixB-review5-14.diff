@@ -1,0 +1,237 @@
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index b20f951..dcad928 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -1040,9 +1040,13 @@ impl VectorcraftApp {
+                     // in it was painted, registered, visible and enabled, the pointer reached it to
+                     // the tenth of a dp, and egui still handed the press to the background layer:
+                     // the band now sits above whatever the body draws after it.
++                    // While a modal dialog or the palette hides the bands, their
++                    // Foreground areas stay empty: they must not sense either,
++                    // or the empty area eats the dialog's/palette's taps.
++                    let bands_hidden = app.modal_dialog_open() || app.ui.palette_open;
+                     let title_area = egui::Area::new(egui::Id::new("vc-phone-title-band"))
+                         .order(egui::Order::Foreground)
+-                        .interactable(true)
++                        .interactable(!bands_hidden)
+                         .fixed_pos(title_band.min)
+                         .show(ui.ctx(), |ui| {
+                             ui.set_max_width(title_band.width());
+@@ -1083,7 +1087,7 @@ impl VectorcraftApp {
+                     );
+                     let action_area = egui::Area::new(egui::Id::new("vc-phone-action-band"))
+                         .order(egui::Order::Foreground)
+-                        .interactable(true)
++                        .interactable(!bands_hidden)
+                         .fixed_pos(band.min)
+                         .show(ui.ctx(), |ui| {
+                             ui.set_max_width(band.width());
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index b3c0213..25abe80 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -442,6 +442,15 @@ impl VectorcraftApp {
+         self.dialog_open(OpenFilter::Modal, true)
+     }
+ 
++    /// Whether a modal layer (job progress included) or a pending app modal is open, popups and
++    /// panel flyouts excluded. The phone shell hides its Foreground bands only for this: a
++    /// dropdown or flyout opened from inside a panel sheet must not hide the sheet that hosts it
++    /// (999zzz used `any_dialog_open`, whose popup term did exactly that).
++    pub(crate) fn modal_dialog_open(&self) -> bool {
++        self.ui_ctx.as_ref().is_some_and(|ctx| overlay::any_open(ctx, OpenFilter::Modal))
++            || self.dialogs().is_some_and(|d| d.with(|h| h.shows_modal()))
++    }
++
+     /// Whether a question or popup is open. Applying a job's result can close its progress window. An icon column's
+     /// flyout is not counted: it shows a panel, which asks nothing, and a job its panel started (the Image Trace panel's
+     /// Trace) is applied while it stays open (#11147).
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index ddb8d18..7591210 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -355,6 +355,20 @@ static TITLE_BOTTOM: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32
+ /// No document open (Home showing): no contextual sheet, and landscape
+ /// keeps only the panel keys, not an empty 232 dp panel body.
+ static NO_DOC: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
++/// Landscape as last drawn, for [`overlay_open`], which the Android adapter calls without a
++/// context: in landscape with a document the panel is a permanent column, not an overlay, so
++/// Back must not spend a press reverting it to Layers.
++static LANDSCAPE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// Drop every phone overlay flag. A modal dialog (or the palette) that opened from a sheet
++/// owns the screen; leaving the flag set resurrects the sheet when it closes and costs an
++/// extra Back/tap to dismiss (review item 7).
++fn clear_overlays() {
++    use std::sync::atomic::Ordering;
++    MENU_OPEN.store(false, Ordering::Relaxed);
++    SHEET_OPEN.store(false, Ordering::Relaxed);
++    close_sheet();
++}
+ 
+ /// The rect the canvas/home may use: between the rails, never under them.
+ /// Portrait: tool rail left, panel rail right. Landscape: two-column tool
+@@ -460,9 +474,14 @@ fn wide_button(ui: &mut Ui, rect: Rect, id: (&str, usize), label: &str, enabled:
+ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     // A modal dialog owns the screen: the Foreground bands/rails paint and
+     // sense over its title row and footer (X, Close, Create dead by touch).
++    // Modal only: a popup/flyout from inside a sheet must not hide the sheet
++    // or the bars (999zzz regression, review item 5).
+     // The palette's search field sits under this band: Foreground bands
+     // ate its taps, so the keyboard never opened and typing never landed.
+-    if app.any_dialog_open() || app.ui.palette_open {
++    // Hiding the chrome while the palette is up is deliberate modal
++    // behaviour; whether the IME then opens on device is unproven.
++    if app.modal_dialog_open() || app.ui.palette_open {
++        clear_overlays();
+         return;
+     }
+     note_band_draw(ui, "title");
+@@ -527,23 +546,32 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         });
+     });
+ 
+-    // Menu row: exact original order and names, each key at least 48x48.
+-    // All nine fit the portrait width (491/9 = 54.5 each): the old
+-    // text+28 widths summed past the screen, clipping Window to "Wind…"
+-    // and pushing Help off-screen behind a scroll nobody finds.
++    // Menu row: exact original order and names. All nine share the width
++    // (491/9 = 54.5 portrait, capped 72 landscape, narrower under 432 dp
++    // rather than scrolling): the old text+28 widths summed past the
++    // screen, clipping Window to "Wind…" and pushing Help off-screen.
+     {
+         band(ui, width, menu_row, CHROME, |ui| {
+             egui::ScrollArea::horizontal().id_salt(if landscape(ui.ctx()) { "vc-phone-menus-land" } else { "vc-phone-menus" }).show(ui, |ui| {
+                 ui.spacing_mut().item_spacing.x = 0.0;
++                // All nine always share the width, capped so landscape keys
++                // are not 121 dp wide; below 432 dp the keys narrow under
++                // 48 dp rather than scrolling Window/Help off-screen, and
++                // the font shrinks by measurement until the name fits its
++                // key with margin (theme font width is not assumed).
+                 let fit = width / MENUS.len() as f32;
++                let w = fit.min(72.0);
+                 for (i, name) in MENUS.iter().enumerate() {
+-                    let text_w = ui.painter().layout_no_wrap((*name).to_owned(), FontId::proportional(14.0), TEXT_PRIMARY).size().x;
+-                    let w = if fit >= 48.0 { fit } else { (text_w + 28.0).max(56.0) };
+                     let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, KEY), Sense::click());
+                     if resp.is_pointer_button_down_on() {
+                         ui.painter().rect_filled(rect.shrink(2.0), egui::CornerRadius::same(8), TILE);
+                     }
+-                    let font = if fit < 60.0 { 13.0 } else { 14.0 };
++                    let mut font = if w < 60.0 { 13.0 } else { 14.0 };
++                    while font > 10.0
++                        && ui.painter().layout_no_wrap((*name).to_owned(), FontId::proportional(font), TEXT_PRIMARY).size().x > w - 8.0
++                    {
++                        font -= 0.5;
++                    }
+                     ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, FontId::proportional(font), TEXT_PRIMARY);
+                     outline(ui, rect);
+                     if resp.clicked() {
+@@ -554,16 +582,7 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     }
+                 }
+             });
+-            // Scroll cue only when the nine keys cannot all fit at 48 dp.
+-            if width < 48.0 * MENUS.len() as f32 {
+-                ui.painter().text(
+-                    egui::pos2(width - 14.0, ui.max_rect().center().y),
+-                    Align2::CENTER_CENTER,
+-                    "\u{203A}",
+-                    FontId::proportional(20.0),
+-                    TEXT_SECONDARY,
+-                );
+-            }
++            // No scroll cue: the nine keys always fit by sharing the width.
+         });
+     }
+     if MENU_OPEN.load(Ordering::Relaxed) {
+@@ -576,13 +595,15 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+ /// Tools connect in later patches; rail taps already select the real tool,
+ /// panel taps open the real panel body as a sheet.
+ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+-    if app.any_dialog_open() || app.ui.palette_open {
++    if app.modal_dialog_open() || app.ui.palette_open {
++        clear_overlays();
+         return;
+     }
+     note_band_draw(ui, "action");
+     let ctx = ui.ctx().clone();
+     let frame = ctx.viewport_rect();
+     let land = landscape(&ctx);
++    LANDSCAPE.store(land, std::sync::atomic::Ordering::Relaxed);
+     let bands = band_heights(&ctx);
+     let drawn_bottom = f32::from_bits(TITLE_BOTTOM.load(std::sync::atomic::Ordering::Relaxed));
+     let top = (frame.top() + bands.title).max(drawn_bottom);
+@@ -942,10 +963,13 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+ 
+     status_toast(&ctx, app);
+     // Android Back arrives as Escape: it dismisses the open sheet first,
+-    // instead of falling through to closing the document.
+-    if sheet_open().is_some() && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
++    // instead of falling through to closing the document. In landscape
++    // with a document the panel is a permanent column, not a sheet:
++    // Back there must not revert the column to Layers (review item 6).
++    let sheet_is_overlay = !land || NO_DOC.load(std::sync::atomic::Ordering::Relaxed);
++    if sheet_is_overlay && sheet_open().is_some() && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+         close_sheet();
+-    } else if !land || NO_DOC.load(std::sync::atomic::Ordering::Relaxed) {
++    } else if sheet_is_overlay {
+         // With no document the landscape column is only the rail, so the sheet is used there too.
+         if let Some(panel) = sheet_open() {
+             panel_sheet(&ctx, app, panel);
+@@ -974,7 +998,12 @@ fn sheet_open() -> Option<&'static str> {
+ /// Android Back dismisses it instead of leaving the app.
+ pub fn overlay_open() -> bool {
+     use std::sync::atomic::Ordering;
+-    sheet_open().is_some() || MENU_OPEN.load(Ordering::Relaxed) || SHEET_OPEN.load(Ordering::Relaxed)
++    // The landscape panel column is permanent chrome, not an overlay:
++    // counting it made Back revert the column instead of leaving.
++    let sheet_is_overlay = !LANDSCAPE.load(Ordering::Relaxed) || NO_DOC.load(Ordering::Relaxed);
++    (sheet_is_overlay && sheet_open().is_some())
++        || MENU_OPEN.load(Ordering::Relaxed)
++        || SHEET_OPEN.load(Ordering::Relaxed)
+ }
+ 
+ fn close_sheet() {
+@@ -1136,17 +1165,37 @@ fn status_toast(ctx: &Context, app: &mut VectorcraftApp) {
+     // Between the rails, wrapped, own id: the old toast shared the status
+     // bar Area's id ("vc-phone-status") and centred a one-line label at
+     // viewport width, so long paths/reasons were clipped at the right.
+-    let avail = content_rect(ctx, ctx.viewport_rect());
++    // Centred on the content rect, not the viewport: in landscape the
++    // viewport centre pushed it over the panel column (review item 12).
++    // Max width, not fixed width, so a short status is a short toast.
++    let viewport = ctx.viewport_rect();
++    let avail = content_rect(ctx, viewport);
+     let width = (avail.width() - 2.0 * INSET).max(1.0);
+     let lift = band_heights(ctx).actions + INSET;
++    // A long unbroken token (a path with no spaces) gets zero-width break
++    // opportunities for display only; the status string itself is untouched.
++    let mut display = String::with_capacity(shown.0.len());
++    let mut run = 0usize;
++    for ch in shown.0.chars() {
++        display.push(ch);
++        if ch.is_whitespace() {
++            run = 0;
++        } else {
++            run += 1;
++            if run >= 24 {
++                display.push('\u{200b}');
++                run = 0;
++            }
++        }
++    }
+     let toast = egui::Area::new(egui::Id::new("vc-phone-status-toast"))
+         .order(egui::Order::Tooltip)
+         .interactable(false)
+-        .anchor(Align2::CENTER_BOTTOM, egui::vec2(0.0, -lift))
++        .anchor(Align2::CENTER_BOTTOM, egui::vec2(avail.center().x - viewport.center().x, -lift))
+         .show(ctx, |ui| {
+             egui::Frame::popup(ui.style()).show(ui, |ui| {
+-                ui.set_width(width);
+-                ui.add(egui::Label::new(shown.0.as_str()).wrap().selectable(false));
++                ui.set_max_width(width);
++                ui.add(egui::Label::new(display.as_str()).wrap().selectable(false));
+             });
+         });
+     ctx.move_to_top(toast.response.layer_id);

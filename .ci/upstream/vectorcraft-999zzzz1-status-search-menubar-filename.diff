@@ -1,0 +1,127 @@
+diff --git a/crates/ui-egui/src/dialogs/export_for_screens.rs b/crates/ui-egui/src/dialogs/export_for_screens.rs
+index 68a0b48..8574de6 100644
+--- a/crates/ui-egui/src/dialogs/export_for_screens.rs
++++ b/crates/ui-egui/src/dialogs/export_for_screens.rs
+@@ -925,6 +925,15 @@ impl ExportForScreensDialog {
+                 fields.insert("name".into(), json!(pattern));
+             }
+         });
++        // The resolved first filename, always: typing replaced the whole
++        // pattern with no preview, so the written name was a surprise.
++        // `example` is computed every frame; only its display was gated
++        // behind the extended-options preference.
++        if let Some(example) = self.example.as_deref().filter(|e| !e.is_empty()) {
++            Row::new().show(ui, |ui, _| {
++                Text::new(format!("\u{2192} {example}")).shade(Shade::Muted).show(ui);
++            });
++        }
+         if self.extended {
+             // A measuring run announces nothing, so it leaves the change for the run that draws.
+             let changed = !measure::active(ui.ctx()) && std::mem::take(&mut self.example_changed);
+@@ -1109,7 +1118,7 @@ impl Shelf<'_> {
+                 .rename(true)
+                 .rename_column(NAME)
+                 .enabled(enabled)
+-                .min_rows(LIST_ROWS)
++                .min_rows(if crate::phone_shell::enabled() { 1 } else { LIST_ROWS })
+                 .max_rows(LIST_ROWS)
+                 .selection(Bind::bound(&mut selection));
+             let out = view.show_items(ui, items, &mut |key, icx| {
+@@ -1139,7 +1148,7 @@ impl Shelf<'_> {
+                 .checks(true)
+                 .rename(true)
+                 .enabled(enabled)
+-                .min_rows(GRID_ITEMS)
++                .min_rows(if crate::phone_shell::enabled() { 1 } else { GRID_ITEMS })
+                 .max_rows(GRID_ITEMS)
+                 .selection(Bind::bound(&mut selection));
+             if let Some(key) = reveal {
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 9041bbd..ddb8d18 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -460,7 +460,9 @@ fn wide_button(ui: &mut Ui, rect: Rect, id: (&str, usize), label: &str, enabled:
+ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+     // A modal dialog owns the screen: the Foreground bands/rails paint and
+     // sense over its title row and footer (X, Close, Create dead by touch).
+-    if app.any_dialog_open() {
++    // The palette's search field sits under this band: Foreground bands
++    // ate its taps, so the keyboard never opened and typing never landed.
++    if app.any_dialog_open() || app.ui.palette_open {
+         return;
+     }
+     note_band_draw(ui, "title");
+@@ -525,20 +527,24 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         });
+     });
+ 
+-    // Menu row: exact original order and names, each key at least 48x48,
+-    // horizontally scrollable in portrait, all visible in landscape.
++    // Menu row: exact original order and names, each key at least 48x48.
++    // All nine fit the portrait width (491/9 = 54.5 each): the old
++    // text+28 widths summed past the screen, clipping Window to "Wind…"
++    // and pushing Help off-screen behind a scroll nobody finds.
+     {
+         band(ui, width, menu_row, CHROME, |ui| {
+             egui::ScrollArea::horizontal().id_salt(if landscape(ui.ctx()) { "vc-phone-menus-land" } else { "vc-phone-menus" }).show(ui, |ui| {
+                 ui.spacing_mut().item_spacing.x = 0.0;
++                let fit = width / MENUS.len() as f32;
+                 for (i, name) in MENUS.iter().enumerate() {
+                     let text_w = ui.painter().layout_no_wrap((*name).to_owned(), FontId::proportional(14.0), TEXT_PRIMARY).size().x;
+-                    let w = (text_w + 28.0).max(56.0);
++                    let w = if fit >= 48.0 { fit } else { (text_w + 28.0).max(56.0) };
+                     let (rect, resp) = ui.allocate_exact_size(egui::vec2(w, KEY), Sense::click());
+                     if resp.is_pointer_button_down_on() {
+                         ui.painter().rect_filled(rect.shrink(2.0), egui::CornerRadius::same(8), TILE);
+                     }
+-                    ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, FontId::proportional(14.0), TEXT_PRIMARY);
++                    let font = if fit < 60.0 { 13.0 } else { 14.0 };
++                    ui.painter().text(rect.center(), Align2::CENTER_CENTER, name, FontId::proportional(font), TEXT_PRIMARY);
+                     outline(ui, rect);
+                     if resp.clicked() {
+                         if let Ok(mut pick) = MENU_PICK.lock() {
+@@ -548,8 +554,8 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+                     }
+                 }
+             });
+-            // Scroll cue: more menus live past the right edge in portrait.
+-            if width < 700.0 {
++            // Scroll cue only when the nine keys cannot all fit at 48 dp.
++            if width < 48.0 * MENUS.len() as f32 {
+                 ui.painter().text(
+                     egui::pos2(width - 14.0, ui.max_rect().center().y),
+                     Align2::CENTER_CENTER,
+@@ -570,7 +576,7 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+ /// Tools connect in later patches; rail taps already select the real tool,
+ /// panel taps open the real panel body as a sheet.
+ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+-    if app.any_dialog_open() {
++    if app.any_dialog_open() || app.ui.palette_open {
+         return;
+     }
+     note_band_draw(ui, "action");
+@@ -1127,16 +1133,20 @@ fn status_toast(ctx: &Context, app: &mut VectorcraftApp) {
+         app.ui.status.clear();
+         return;
+     }
+-    let width = (ctx.viewport_rect().width() - 2.0 * INSET - 24.0).max(1.0);
++    // Between the rails, wrapped, own id: the old toast shared the status
++    // bar Area's id ("vc-phone-status") and centred a one-line label at
++    // viewport width, so long paths/reasons were clipped at the right.
++    let avail = content_rect(ctx, ctx.viewport_rect());
++    let width = (avail.width() - 2.0 * INSET).max(1.0);
+     let lift = band_heights(ctx).actions + INSET;
+-    let toast = egui::Area::new(egui::Id::new("vc-phone-status"))
++    let toast = egui::Area::new(egui::Id::new("vc-phone-status-toast"))
+         .order(egui::Order::Tooltip)
+         .interactable(false)
+         .anchor(Align2::CENTER_BOTTOM, egui::vec2(0.0, -lift))
+         .show(ctx, |ui| {
+             egui::Frame::popup(ui.style()).show(ui, |ui| {
+-                ui.set_max_width(width);
+-                ui.label(shown.0.as_str());
++                ui.set_width(width);
++                ui.add(egui::Label::new(shown.0.as_str()).wrap().selectable(false));
+             });
+         });
+     ctx.move_to_top(toast.response.layer_id);

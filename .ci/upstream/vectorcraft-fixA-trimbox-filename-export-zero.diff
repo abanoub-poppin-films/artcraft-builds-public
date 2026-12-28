@@ -1,0 +1,324 @@
+diff --git a/crates/engine/src/cmd/fileio/pdfimport.rs b/crates/engine/src/cmd/fileio/pdfimport.rs
+index cf7159c..1c7e128 100644
+--- a/crates/engine/src/cmd/fileio/pdfimport.rs
++++ b/crates/engine/src/cmd/fileio/pdfimport.rs
+@@ -247,9 +247,10 @@ impl LoadOptions {
+             None => None,
+             Some(range) => Some(parse_range(range, opened.page_count()).map_err(|e| err(format!("pages: {e}")))?),
+         };
++        let crop = self.page_crop(opened, editor_document, pages.as_deref());
+         Ok(ImportOptions {
+             pages,
+-            crop: self.page_crop(opened, editor_document),
++            crop,
+             password: self.password.clone(),
+             text_as: self.text_as,
+             layers: self.layers,
+@@ -260,14 +261,17 @@ impl LoadOptions {
+     }
+ 
+     /// The page box used for these import options. `editor_document` identifies a PDF-compatible
+-    /// AI document. The Import PDF dialog uses the default options to pick its initial box.
+-    pub fn page_crop(&self, opened: &vectorcraft_pdf::Opened, editor_document: bool) -> CropTo {
+-        // A print PDF that states a TrimBox inside its CropBox opens on the trim
+-        // box too: on the crop box the artboard grows by the bleed and the
+-        // document bleed is lost, so a PDF/X export writes TrimBox = BleedBox.
++    /// AI document; `picked` is the 0-based pages being opened (`None` = every page, as the
++    /// Import PDF dialog's initial box assumes before a range is chosen).
++    pub fn page_crop(&self, opened: &vectorcraft_pdf::Opened, editor_document: bool, picked: Option<&[usize]>) -> CropTo {
++        // A print PDF whose opened pages state a TrimBox inside the CropBox (or
++        // equal to it, with a larger BleedBox) opens on the trim box too: on the
++        // crop box the artboard grows by the bleed and the document bleed is
++        // lost, so a PDF/X export writes TrimBox = BleedBox. Only the opened
++        // pages are judged (`Opened::print_trim`).
+         let editor_trim = opened.has_illustrator_data()
+             && (editor_document || !opened.has_editing_file() || opened.has_ai_private_data());
+-        if !self.explicit_crop_box && self.crop == CropTo::Crop && (editor_trim || opened.has_trim_box()) {
++        if !self.explicit_crop_box && self.crop == CropTo::Crop && (editor_trim || opened.print_trim(picked)) {
+             CropTo::Trim
+         } else {
+             self.crop
+@@ -389,7 +393,7 @@ pub(super) fn linked_pages(name: &str, bytes: &[u8], path: Option<&str>, o: &Loa
+     let bounding = o.crop == CropTo::Bounding;
+     // A PDF-compatible `.ai` that names no box opens on its trim boxes ([`LoadOptions::import_options`]);
+     // an explicit crop-box request keeps its crop boxes.
+-    let crop = o.page_crop(&opened, matches!(super::extension(name).as_str(), "ai" | "ait"));
++    let crop = o.page_crop(&opened, matches!(super::extension(name).as_str(), "ai" | "ait"), Some(&picked));
+     let mut doc = Document::new(1.0, 1.0);
+     let board = doc.artboards.first().cloned().ok_or_else(|| err("a new document has no artboard"))?;
+     doc.artboards.clear();
+diff --git a/crates/engine/src/cmd/fileio/tests_pdfimport.rs b/crates/engine/src/cmd/fileio/tests_pdfimport.rs
+index df7a94f..41dd585 100644
+--- a/crates/engine/src/cmd/fileio/tests_pdfimport.rs
++++ b/crates/engine/src/cmd/fileio/tests_pdfimport.rs
+@@ -50,6 +50,77 @@ fn document_open_imports_the_pages_named() {
+     assert!(open(&mut s, &bytes, json!({"pages": true})).is_err());
+ }
+ 
++/// The `[x0 y0 x1 y1]` after the first `key` in a PDF's bytes, read as text.
++fn raw_box(pdf: &[u8], key: &str) -> [f64; 4] {
++    let text = String::from_utf8_lossy(pdf);
++    let at = text.find(key).unwrap_or_else(|| panic!("{key} in the exported PDF"));
++    let mut words = text[at + key.len()..].split(|c: char| c.is_whitespace() || matches!(c, '[' | ']')).filter(|w| !w.is_empty());
++    std::array::from_fn(|_| words.next().and_then(|w| w.parse().ok()).unwrap_or(f64::NAN))
++}
++
++/// A print PDF opens on its trim box with the bleed kept as the document's bleed, and a PDF
++/// export with the document bleed writes that trim inside its bleed box — not TrimBox = BleedBox.
++/// Only the opened pages are judged, a trim box reaching past the crop box is not opened on,
++/// and TrimBox = CropBox with a larger BleedBox still keeps its bleed.
++#[test]
++fn a_print_pdf_opens_on_its_trim_box_and_exports_its_bleed() {
++    let bytes = three_pages();
++    let mut s = Session::new();
++    // Page 2 alone: trim artboard, bleed on every side, and the export's boxes.
++    open(&mut s, &bytes, json!({"page": 2})).unwrap();
++    assert_eq!(sizes(&s), [(170.0, 370.0)], "the trim box, not the crop box");
++    assert_eq!(s.active().unwrap().doc.setup.bleed, [10.0; 4], "top, bottom, left, right");
++    let v = s
++        .execute("document.exportPdf", &json!({"bleed": {"useDocument": true}, "preserveEditing": false, "thumbnails": false}))
++        .unwrap();
++    let pdf = vectorcraft_format::base64_decode(v["dataBase64"].as_str().unwrap()).unwrap();
++    let (trim, bleed) = (raw_box(&pdf, "/TrimBox"), raw_box(&pdf, "/BleedBox"));
++    assert_eq!((trim[2] - trim[0], trim[3] - trim[1]), (170.0, 370.0), "exported TrimBox {trim:?}");
++    assert_eq!((bleed[2] - bleed[0], bleed[3] - bleed[1]), (190.0, 390.0), "exported BleedBox {bleed:?}");
++    assert_eq!((trim[0] - bleed[0], trim[1] - bleed[1]), (10.0, 10.0), "the trim sits inside the bleed");
++    // Pages without a trim box, opened alone, are not moved by page 2's trim box.
++    for (page, size) in [(1, (100.0, 100.0)), (3, (300.0, 100.0))] {
++        open(&mut s, &bytes, json!({"page": page})).unwrap();
++        assert_eq!(sizes(&s), [size], "page {page} on its crop box");
++        assert_eq!(s.active().unwrap().doc.setup.bleed, [0.0; 4], "page {page} takes no bleed from page 2");
++    }
++    // TrimBox = CropBox, BleedBox larger: the finished size opens with its bleed.
++    let mut page = PdfPage::new(200.0, 400.0, "0 g 10 10 180 380 re f");
++    page.crop = Some([10.0, 10.0, 190.0, 390.0]);
++    page.trim = Some([10.0, 10.0, 190.0, 390.0]);
++    page.bleed = Some([0.0, 0.0, 200.0, 400.0]);
++    open(&mut s, &pdf(&[page], None), json!({})).unwrap();
++    assert_eq!(sizes(&s), [(180.0, 380.0)]);
++    assert_eq!(s.active().unwrap().doc.setup.bleed, [10.0; 4], "the bleed past the crop box is kept");
++    // A trim box reaching past the crop box would expose hidden area: the crop box opens.
++    let mut page = PdfPage::new(200.0, 200.0, "0 g 50 50 100 100 re f");
++    page.crop = Some([50.0, 50.0, 150.0, 150.0]);
++    page.trim = Some([10.0, 10.0, 190.0, 190.0]);
++    page.bleed = Some([0.0, 0.0, 200.0, 200.0]);
++    open(&mut s, &pdf(&[page], None), json!({})).unwrap();
++    assert_eq!(sizes(&s), [(100.0, 100.0)], "the crop box, not the trim box past it");
++    assert_eq!(s.active().unwrap().doc.setup.bleed, [0.0; 4]);
++    // One opened page whose trim box reaches past its crop box vetoes the trim
++    // import for the set, so no opened page exposes hidden area.
++    let mut good = PdfPage::new(200.0, 400.0, "0 g 15 15 170 370 re f");
++    good.crop = Some([10.0, 10.0, 190.0, 390.0]);
++    good.trim = Some([15.0, 15.0, 185.0, 385.0]);
++    good.bleed = Some([5.0, 5.0, 195.0, 395.0]);
++    let mut past = PdfPage::new(200.0, 200.0, "0 g 50 50 100 100 re f");
++    past.crop = Some([50.0, 50.0, 150.0, 150.0]);
++    past.trim = Some([10.0, 10.0, 190.0, 190.0]);
++    open(&mut s, &pdf(&[good, past], None), json!({})).unwrap();
++    assert_eq!(sizes(&s), [(180.0, 380.0), (100.0, 100.0)], "both pages on their crop boxes");
++    assert_eq!(s.active().unwrap().doc.setup.bleed, [0.0; 4]);
++    // A BleedBox with no TrimBox states no finished size: the crop box opens as before.
++    let mut page = PdfPage::new(200.0, 400.0, "0 g 10 10 180 380 re f");
++    page.crop = Some([10.0, 10.0, 190.0, 390.0]);
++    page.bleed = Some([0.0, 0.0, 200.0, 400.0]);
++    open(&mut s, &pdf(&[page], None), json!({})).unwrap();
++    assert_eq!(sizes(&s), [(180.0, 380.0)]);
++    assert_eq!(s.active().unwrap().doc.setup.bleed, [0.0; 4]);
++}
++
+ #[test]
+ fn document_open_crops_each_page_to_the_box_asked_for() {
+     let bytes = three_pages();
+diff --git a/crates/pdf/src/pages.rs b/crates/pdf/src/pages.rs
+index 308a4bc..7967254 100644
+--- a/crates/pdf/src/pages.rs
++++ b/crates/pdf/src/pages.rs
+@@ -302,13 +302,51 @@ impl Opened {
+         self.pdf.pages().first().is_some_and(has_private_data)
+     }
+ 
+-    /// Does any page state a trim box that differs from its crop box: a print file
+-    /// whose finished size and bleed an import on the crop box would discard?
+-    pub fn has_trim_box(&self) -> bool {
+-        self.pdf.pages().iter().any(|page| {
+-            page.raw().get::<[f32; 4]>(b"TrimBox").is_some()
+-                && page_box(page, CropTo::Trim) != page_box(page, CropTo::Crop)
+-        })
++    /// Do the pages an import opens (`picked`, 0-based; `None` = every page) state a
++    /// print trim box the import should open on, rather than the crop box? Only the
++    /// opened pages count: a trim box on a page left out must not move the pages
++    /// that do open. A page qualifies when it states a TrimBox held inside its
++    /// CropBox (a trim box reaching past the crop box would expose area viewers
++    /// hide, so such a page vetoes the trim import for the whole set) and either
++    /// the trim box differs from the crop box, or it equals the crop box while a
++    /// stated BleedBox reaches past it — opening on the crop box there would keep
++    /// the finished size but lose the bleed, and a PDF/X export would write
++    /// TrimBox = BleedBox. A BleedBox without a TrimBox does not qualify: the
++    /// finished size is then unstated and the crop box may already hold the bleed.
++    pub fn print_trim(&self, picked: Option<&[usize]>) -> bool {
++        const EPS: f64 = 0.01;
++        let pages = self.pdf.pages();
++        let mut qualifies = false;
++        let mut check = |page: &Page<'_>| -> bool {
++            // `false` = this page vetoes opening the set on its trim boxes.
++            if page.raw().get::<craft::pdf::syntax::object::Rect>(b"TrimBox").is_none() {
++                return true;
++            }
++            let (trim, crop) = (page_box(page, CropTo::Trim), page_box(page, CropTo::Crop));
++            if !(trim.is_finite()
++                && trim.area() > 0.0
++                && trim.x0 >= crop.x0 - EPS
++                && trim.y0 >= crop.y0 - EPS
++                && trim.x1 <= crop.x1 + EPS
++                && trim.y1 <= crop.y1 + EPS)
++            {
++                return false;
++            }
++            if trim != crop {
++                qualifies = true;
++            } else if page.raw().get::<craft::pdf::syntax::object::Rect>(b"BleedBox").is_some() {
++                let bleed = page_box(page, CropTo::Bleed);
++                let holds_trim = bleed.x0 <= trim.x0 + EPS && bleed.y0 <= trim.y0 + EPS && bleed.x1 >= trim.x1 - EPS && bleed.y1 >= trim.y1 - EPS;
++                if holds_trim && (bleed.width() > trim.width() + EPS || bleed.height() > trim.height() + EPS) {
++                    qualifies = true;
++                }
++            }
++            true
++        };
++        match picked {
++            Some(picked) => picked.iter().filter_map(|&n| pages.get(n)).all(&mut check) && qualifies,
++            None => pages.iter().all(&mut check) && qualifies,
++        }
+     }
+ 
+     /// The File Info, as [`crate::file_info`] reads it.
+diff --git a/crates/ui-egui/src/dialogs/export_for_screens.rs b/crates/ui-egui/src/dialogs/export_for_screens.rs
+index 8574de6..9c9efe8 100644
+--- a/crates/ui-egui/src/dialogs/export_for_screens.rs
++++ b/crates/ui-egui/src/dialogs/export_for_screens.rs
+@@ -697,8 +697,9 @@ pub(crate) struct ExportForScreensDialog {
+     held: HeldAnswer<Map<String, Value>>,
+     /// The File Handling preference `exportForScreensExtended`, from the pump: the extended options show.
+     extended: bool,
+-    /// The first file the export writes, for the extended options' example ("" while the settings
+-    /// choose nothing to export), from the pump; `None` before the pump first made it.
++    /// The first file the export writes, for the filename preview under the pattern (the extended
++    /// options' "Example: …" with them on; "" while the settings choose nothing to export), from
++    /// the pump; `None` before the pump first made it.
+     example: Option<String>,
+     /// The dialog fields from which `example_settings` was made.
+     example_fields: Option<Map<String, Value>>,
+@@ -925,11 +926,12 @@ impl ExportForScreensDialog {
+                 fields.insert("name".into(), json!(pattern));
+             }
+         });
+-        // The resolved first filename, always: typing replaced the whole
+-        // pattern with no preview, so the written name was a surprise.
+-        // `example` is computed every frame; only its display was gated
+-        // behind the extended-options preference.
+-        if let Some(example) = self.example.as_deref().filter(|e| !e.is_empty()) {
++        // The resolved first filename under the pattern: typing replaced the
++        // whole pattern with no preview, so the written name was a surprise.
++        // The pump computes `example` whether or not the extended options
++        // show; with them on, their naming row already shows it as
++        // "Example: …", so this row would only duplicate it.
++        if !self.extended && let Some(example) = self.example.as_deref().filter(|e| !e.is_empty()) {
+             Row::new().show(ui, |ui, _| {
+                 Text::new(format!("\u{2192} {example}")).shade(Shade::Muted).show(ui);
+             });
+@@ -1101,6 +1103,14 @@ impl Shelf<'_> {
+     /// items are the checked ones.
+     fn show(self, ui: &mut Ui, list: bool, lead: &mut Selection<u64>, focus: &mut Option<egui::Id>) -> Picks {
+         let Shelf { tab, items, enabled, reveal, caption, checked, paint } = self;
++        // On the phone an empty shelf reserves no row at all: `min_rows(1)`
++        // left a blank sunken row under the tab (the Assets tab with no
++        // assets). A label says why it is empty and takes one text line.
++        // The desktop keeps its reserved pane height, as before.
++        if crate::phone_shell::enabled() && items.0.is_empty() {
++            Text::new(if tab == "assets" { tl!("No assets") } else { tl!("No artboards") }).shade(Shade::Muted).show(ui);
++            return Picks::default();
++        }
+         let mut picks = Picks::default();
+         let at = |key: &u64| items.index_of(key).unwrap_or(usize::MAX);
+         let state = |at: usize| if checked(at) { ToggleState::On } else { ToggleState::Off };
+@@ -1438,9 +1448,11 @@ pub(crate) fn pump(app: &mut VectorcraftApp, ctx: &Context) {
+             ctx.request_repaint();
+         }
+         d.update_file_count(&app.session, ctx);
+-        if extended {
+-            d.update_example(&app.session, ctx);
+-        }
++        // Always, not only with the extended options: the filename preview
++        // under the pattern shows with them off too, and a preview computed
++        // only while they were on would go stale when they are turned off.
++        // `update_example` caches on its inputs, so an unchanged frame is cheap.
++        d.update_example(&app.session, ctx);
+         Some((d.doc.as_ref().map(|s| s.key), d.doc.as_ref().map(|s| (s.key.0, s.reverts)), d.pending.take(), d.rename.take(), d.held.take()))
+     }) else {
+         return;
+diff --git a/crates/ui-egui/src/dialogs/import_pdf.rs b/crates/ui-egui/src/dialogs/import_pdf.rs
+index 335ec15..7108082 100644
+--- a/crates/ui-egui/src/dialogs/import_pdf.rs
++++ b/crates/ui-egui/src/dialogs/import_pdf.rs
+@@ -599,7 +599,8 @@ fn pick_pages(ui: &mut egui::Ui, s: &mut State, count: usize, current: usize) {
+ /// The box Crop To starts on, using the same default as `document.open`. A file awaiting its
+ /// password starts on Crop Box until its editing data can be inspected.
+ fn opening_crop(opened: Option<&vectorcraft_pdf::Opened>, editor_document: bool) -> CropTo {
+-    opened.map_or_else(CropTo::default, |opened| fileio::LoadOptions::default().page_crop(opened, editor_document))
++    // No range is chosen yet, so every page is judged, as opening all of them would be.
++    opened.map_or_else(CropTo::default, |opened| fileio::LoadOptions::default().page_crop(opened, editor_document, None))
+ }
+ 
+ /// Open `bytes` (or place them with the `file.place` params `place`) through the dialog when the
+diff --git a/crates/ui-egui/src/dialogs/tests_screens_extended.rs b/crates/ui-egui/src/dialogs/tests_screens_extended.rs
+index 21eac79..c86b4e4 100644
+--- a/crates/ui-egui/src/dialogs/tests_screens_extended.rs
++++ b/crates/ui-egui/src/dialogs/tests_screens_extended.rs
+@@ -66,6 +66,11 @@ fn example(panel: &Panel) -> Option<String> {
+     panel.texts().into_iter().map(|(t, _)| t).find(|t| t.starts_with("Example: "))
+ }
+ 
++/// The filename preview under the pattern, shown with the extended options off.
++fn preview(panel: &Panel) -> Option<String> {
++    panel.texts().into_iter().map(|(t, _)| t).find(|t| t.starts_with("\u{2192} "))
++}
++
+ /// Whether the latest frame's status text has `text`, alone or joined to the other announcements it still holds.
+ fn announced(panel: &Panel, text: &str) -> bool {
+     panel.statuses().iter().any(|status| status.contains(text))
+@@ -90,7 +95,8 @@ fn the_extended_options_show_only_with_the_preference_on() {
+     for name in EXTENDED {
+         assert!(!off.shows(name), "{name} is hidden with the preference off");
+     }
+-    assert_eq!(example(&off), None);
++    assert_eq!(example(&off), None, "no extended example line with the preference off");
++    assert_eq!(preview(&off).as_deref(), Some("\u{2192} 1x/Artboard-1.png"), "the resolved filename still shows");
+     assert!(off.shows("Filename Pattern"), "the standard controls stay");
+     assert!(off.shows("Create Sub-folders"));
+ 
+@@ -101,6 +107,25 @@ fn the_extended_options_show_only_with_the_preference_on() {
+     assert!(on.shows("Filename Pattern"), "the filename pattern stays beside the extended options");
+     assert!(!on.shows("Create Sub-folders"), "Folders takes the place of Create Sub-folders, so one control says where files go");
+     assert_eq!(example(&on).as_deref(), Some("Example: 1x/Artboard-1.png"));
++    assert_eq!(preview(&on), None, "the preview does not duplicate the extended example");
++}
++
++/// Turning the preference off while the dialog is open keeps the filename preview, and it
++/// follows the settings instead of freezing at the last extended example.
++#[test]
++fn the_filename_preview_survives_turning_the_preference_off() {
++    let mut panel = panel(true);
++    assert_eq!(example(&panel).as_deref(), Some("Example: 1x/Artboard-1.png"));
++    panel.app().run("prefs.set", json!({"key": "exportForScreensExtended", "value": false})).unwrap();
++    panel.frame();
++    panel.frame();
++    assert_eq!(example(&panel), None);
++    assert_eq!(preview(&panel).as_deref(), Some("\u{2192} 1x/Artboard-1.png"));
++    set(&panel, "prefix", json!("Proof-"));
++    panel.frame();
++    panel.frame();
++    let after = preview(&panel).unwrap_or_default();
++    assert!(after.contains("Proof-") && after.contains("Artboard-1.png"), "not stale: {after}");
+ }
+ 
+ /// Turning the preference on while the dialog is open shows the extended options from the next frame.
