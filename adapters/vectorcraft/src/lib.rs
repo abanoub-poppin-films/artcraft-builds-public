@@ -1694,7 +1694,7 @@ fn android_main(android_app: AndroidApp) {
                 // Load the saved settings *first*, so the device's default UI scale below is not
                 // overwritten by `prefs_dialog::restore` (which rebuilds the prefs from the saved
                 // state, or from the defaults when there is none).
-                let recovery_dir = app_bridge.app.internal_data_path().map(|d| d.join("Data Recovery")); persist_load(&mut app, dir, recovery_dir);                persist_load(&mut app, dir, recovery_dir);
+                let recovery_dir = app_bridge.app.internal_data_path().map(|d| d.join("Data Recovery")); persist_load(&mut app, dir, recovery_dir);
                 // A phone gets the interface at its own size (100 %), not shrunk: the theme's type
                 // scale and its 48-point touch targets are what the layout is built for, and at 75 %
                 // a 48-point row lands at 36 points, below the 44-point minimum a finger needs.
