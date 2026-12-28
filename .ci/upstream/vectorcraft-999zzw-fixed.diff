@@ -1,0 +1,59 @@
+diff --git a/crates/ui-egui/src/panel_docking.rs b/crates/ui-egui/src/panel_docking.rs
+index 092b3d6..d4a06b2 100644
+--- a/crates/ui-egui/src/panel_docking.rs
++++ b/crates/ui-egui/src/panel_docking.rs
+@@ -439,6 +439,11 @@ pub(crate) fn visible(app: &VectorcraftApp, panel: &str) -> bool {
+     panels_shown(app) && showing(&app.ui, panel)
+ }
+ 
++/// Whether the saved layout holds this panel in a floating window.
++pub(crate) fn floats_panel(app: &VectorcraftApp, panel: &str) -> bool {
++    matches!(layout_of(&app.ui).place(&panel.to_owned()), Some(PanelPlace::Floating { .. }))
++}
++
+ /// Whether the dock draws the body of a panel, including during a temporary edge reveal.
+ pub(crate) fn panel_body_shown(app: &VectorcraftApp, panel: &str) -> bool {
+     let layout = layout_of(&app.ui);
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index c2a1ffe..05cfdd1 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -926,7 +926,8 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             }
+         });
+ 
+-    if !land {
++    // With no document the landscape column is only the rail, so the sheet is used there too.
++    if !land || NO_DOC.load(std::sync::atomic::Ordering::Relaxed) {
+         if let Some(panel) = sheet_open() {
+             panel_sheet(&ctx, app, panel);
+         }
+@@ -1205,7 +1206,27 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+     }
+     if let Some((command, params)) = chosen {
+         MENU_OPEN.store(false, Ordering::Relaxed);
+-        crate::menus::invoke(app, &command, params);
++        // A Window-menu panel must open as the phone sheet, not as a desktop
++        // floating window: the rails and bands are Foreground and cover its
++        // left edge and title (Build #39 Separations Preview screenshot).
++        let panel = (command == "window.panel")
++            .then(|| params.get("panel").and_then(serde_json::Value::as_str))
++            .flatten()
++            .and_then(|id| registry::panels().into_iter().find(|(panel, _)| *panel == id).map(|(panel, _)| panel));
++        if let Some(panel) = panel {
++            // Close any floating window an earlier build left covered. A docked
++            // panel stays: closing it would drop it from the saved layout.
++            if crate::panel_docking::floats_panel(app, panel) {
++                let _ = app.run("window.panel.close", json!({ "panel": panel }));
++            }
++            if sheet_open() == Some(panel) {
++                close_sheet();
++            } else {
++                open_sheet(panel);
++            }
++        } else {
++            crate::menus::invoke(app, &command, params);
++        }
+     }
+     if search {
+         MENU_OPEN.store(false, Ordering::Relaxed);
