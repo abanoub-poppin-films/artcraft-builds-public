@@ -850,15 +850,15 @@ fn decode_saved_prefs(bytes: &[u8]) -> Option<vectorcraft_ui_egui::UiState> {
 }
 
 /// Load the saved UI state and engine preferences, as the desktop app does at startup.
-fn persist_load(app: &mut VectorcraftApp, dir: &Path) {
+fn persist_load(app: &mut VectorcraftApp, dir: &Path, recovery_dir: Option<std::path::PathBuf>) {
     if let Some(bytes) = persist_read(dir, "ui.json")
         && let Some(ui) = decode_saved_prefs(&bytes)
     {
         app.ui = ui.sanitized();
     }
     vectorcraft_ui_egui::prefs_dialog::restore(app);
-    let recovery = dir.join("Data Recovery").to_string_lossy().to_string();
-    app.session.recovery.set_default_folder(Some(recovery));
+    let recovery = recovery_dir.unwrap_or_else(|| dir.join("Data Recovery"));
+    app.session.recovery.set_default_folder(Some(recovery.to_string_lossy().into_owned()));
 }
 
 /// Save the UI state and engine preferences, as the desktop app does on exit.
@@ -1155,7 +1155,7 @@ fn something_open(ctx: &egui::Context) -> bool {
     if ctx.cumulative_pass_nr() == 0 {
         return false;
     }
-    if ctx.any_popup_open() || ctx.egui_wants_keyboard_input() {
+    if ctx.any_popup_open() || ctx.egui_wants_keyboard_input() || vectorcraft_ui_egui::phone_shell::overlay_open() {
         return true;
     }
     craft::ui::shell::WindowDialogs::of(ctx, &craft::ui::runtime::env::WindowKey::main())
@@ -1694,7 +1694,7 @@ fn android_main(android_app: AndroidApp) {
                 // Load the saved settings *first*, so the device's default UI scale below is not
                 // overwritten by `prefs_dialog::restore` (which rebuilds the prefs from the saved
                 // state, or from the defaults when there is none).
-                persist_load(&mut app, dir);
+                let recovery_dir = app_bridge.app.internal_data_path().map(|d| d.join("Data Recovery")); persist_load(&mut app, dir, recovery_dir);                persist_load(&mut app, dir, recovery_dir);
                 // A phone gets the interface at its own size (100 %), not shrunk: the theme's type
                 // scale and its 48-point touch targets are what the layout is built for, and at 75 %
                 // a 48-point row lands at 36 points, below the 44-point minimum a finger needs.
