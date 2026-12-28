@@ -1,0 +1,57 @@
+diff --git a/crates/engine/src/cmd/fileio/pdfimport.rs b/crates/engine/src/cmd/fileio/pdfimport.rs
+index 1ff6e86..cf7159c 100644
+--- a/crates/engine/src/cmd/fileio/pdfimport.rs
++++ b/crates/engine/src/cmd/fileio/pdfimport.rs
+@@ -262,11 +262,12 @@ impl LoadOptions {
+     /// The page box used for these import options. `editor_document` identifies a PDF-compatible
+     /// AI document. The Import PDF dialog uses the default options to pick its initial box.
+     pub fn page_crop(&self, opened: &vectorcraft_pdf::Opened, editor_document: bool) -> CropTo {
+-        if !self.explicit_crop_box
+-            && self.crop == CropTo::Crop
+-            && opened.has_illustrator_data()
+-            && (editor_document || !opened.has_editing_file() || opened.has_ai_private_data())
+-        {
++        // A print PDF that states a TrimBox inside its CropBox opens on the trim
++        // box too: on the crop box the artboard grows by the bleed and the
++        // document bleed is lost, so a PDF/X export writes TrimBox = BleedBox.
++        let editor_trim = opened.has_illustrator_data()
++            && (editor_document || !opened.has_editing_file() || opened.has_ai_private_data());
++        if !self.explicit_crop_box && self.crop == CropTo::Crop && (editor_trim || opened.has_trim_box()) {
+             CropTo::Trim
+         } else {
+             self.crop
+diff --git a/crates/engine/src/cmd/fileio/tests_pdfimport.rs b/crates/engine/src/cmd/fileio/tests_pdfimport.rs
+index a3001d3..df7a94f 100644
+--- a/crates/engine/src/cmd/fileio/tests_pdfimport.rs
++++ b/crates/engine/src/cmd/fileio/tests_pdfimport.rs
+@@ -36,7 +36,9 @@ fn document_open_imports_the_pages_named() {
+     let bytes = three_pages();
+     let mut s = Session::new();
+     open(&mut s, &bytes, json!({"pages": "2-3"})).unwrap();
+-    assert_eq!(sizes(&s), [(180.0, 380.0), (300.0, 100.0)]);
++    // Page 2 states a TrimBox inside its CropBox, so it opens on the trim box
++    // with the bleed around it, not on the crop box.
++    assert_eq!(sizes(&s), [(170.0, 370.0), (300.0, 100.0)]);
+     let layers: Vec<String> = s.active().unwrap().doc.layers.iter().map(|l| l.name.clone().unwrap_or_default()).collect();
+     assert_eq!(layers, ["Page 2", "Page 3"]);
+     open(&mut s, &bytes, json!({"page": 1})).unwrap();
+diff --git a/crates/pdf/src/pages.rs b/crates/pdf/src/pages.rs
+index 32e7550..308a4bc 100644
+--- a/crates/pdf/src/pages.rs
++++ b/crates/pdf/src/pages.rs
+@@ -302,6 +302,15 @@ impl Opened {
+         self.pdf.pages().first().is_some_and(has_private_data)
+     }
+ 
++    /// Does any page state a trim box that differs from its crop box: a print file
++    /// whose finished size and bleed an import on the crop box would discard?
++    pub fn has_trim_box(&self) -> bool {
++        self.pdf.pages().iter().any(|page| {
++            page.raw().get::<[f32; 4]>(b"TrimBox").is_some()
++                && page_box(page, CropTo::Trim) != page_box(page, CropTo::Crop)
++        })
++    }
++
+     /// The File Info, as [`crate::file_info`] reads it.
+     pub fn file_info(&self) -> crate::FileInfo {
+         crate::file_info::file_info_in(&self.pdf)

@@ -1,0 +1,76 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index bc03f69..dd24cce 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -454,6 +454,11 @@ fn wide_button(ui: &mut Ui, rect: Rect, id: (&str, usize), label: &str, enabled:
+ }
+ 
+ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
++    // A modal dialog owns the screen: the Foreground bands/rails paint and
++    // sense over its title row and footer (X, Close, Create dead by touch).
++    if app.any_dialog_open() {
++        return;
++    }
+     note_band_draw(ui, "title");
+     NO_DOC.store(app.session.active().is_none(), std::sync::atomic::Ordering::Relaxed);
+     TITLE_BOTTOM.store(ui.max_rect().bottom().to_bits(), std::sync::atomic::Ordering::Relaxed);
+@@ -561,6 +566,9 @@ pub fn title_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+ /// Tools connect in later patches; rail taps already select the real tool,
+ /// panel taps open the real panel body as a sheet.
+ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
++    if app.any_dialog_open() {
++        return;
++    }
+     note_band_draw(ui, "action");
+     let ctx = ui.ctx().clone();
+     let frame = ctx.viewport_rect();
+@@ -923,8 +931,12 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+         });
+ 
+     status_toast(&ctx, app);
+-    // With no document the landscape column is only the rail, so the sheet is used there too.
+-    if !land || NO_DOC.load(std::sync::atomic::Ordering::Relaxed) {
++    // Android Back arrives as Escape: it dismisses the open sheet first,
++    // instead of falling through to closing the document.
++    if sheet_open().is_some() && ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
++        close_sheet();
++    } else if !land || NO_DOC.load(std::sync::atomic::Ordering::Relaxed) {
++        // With no document the landscape column is only the rail, so the sheet is used there too.
+         if let Some(panel) = sheet_open() {
+             panel_sheet(&ctx, app, panel);
+         }
+@@ -948,6 +960,13 @@ fn sheet_open() -> Option<&'static str> {
+     SHEET_PANEL.lock().ok().and_then(|slot| *slot)
+ }
+ 
++/// Whether a phone overlay (panel sheet, menu sheet, More sheet) is open, so
++/// Android Back dismisses it instead of leaving the app.
++pub fn overlay_open() -> bool {
++    use std::sync::atomic::Ordering;
++    sheet_open().is_some() || MENU_OPEN.load(Ordering::Relaxed) || SHEET_OPEN.load(Ordering::Relaxed)
++}
++
+ fn close_sheet() {
+     if let Ok(mut slot) = SHEET_PANEL.lock() {
+         *slot = None;
+@@ -1125,7 +1144,7 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+ 
+     let mut window_open = true;
+     // Escape closes it too, so a stray key does not leave the menu sitting over the canvas.
+-    if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
++    if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
+         MENU_OPEN.store(false, Ordering::Relaxed);
+         return;
+     }
+@@ -1277,6 +1296,11 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize) {
+     use std::sync::atomic::Ordering;
+ 
++    if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape)) {
++        SHEET_OPEN.store(false, Ordering::Relaxed);
++        return;
++    }
++
+     let viewport = ctx.viewport_rect();
+     let avail = content_rect(ctx, viewport);
+     let row = (band - 2.0 * KEY).min(avail.width() - 4.0 * INSET).max(160.0);
