@@ -1,0 +1,171 @@
+diff --git a/crates/ui-egui/src/phone_shell.rs b/crates/ui-egui/src/phone_shell.rs
+index 7de1757..c2a1ffe 100644
+--- a/crates/ui-egui/src/phone_shell.rs
++++ b/crates/ui-egui/src/phone_shell.rs
+@@ -807,7 +807,10 @@ pub fn action_bar(ui: &mut Ui, _cx: &mut BodyCx<'_>, app: &mut VectorcraftApp) {
+             egui::pos2(frame.right() - INSET, status_top - 4.0),
+         );
+         let mut act: Option<&'static str> = None;
+-        if !no_doc {
++        let covered = sheet_open().is_some()
++            || MENU_OPEN.load(std::sync::atomic::Ordering::Relaxed)
++            || SHEET_OPEN.load(std::sync::atomic::Ordering::Relaxed);
++        if !no_doc && !covered {
+         egui::Area::new(egui::Id::new("vc-phone-context-sheet"))
+             .order(egui::Order::Foreground)
+             .interactable(true)
+@@ -957,7 +960,8 @@ fn close_sheet() {
+ fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
+     let screen = ctx.content_rect();
+     let backdrop = egui::Area::new(egui::Id::unique("vectorcraft_phone_sheet_backdrop"))
+-        .order(egui::Order::Foreground)
++        // Same layer as the sheet: a Foreground backdrop dims it and takes its taps.
++        .order(egui::Order::Middle)
+         .fixed_pos(screen.min)
+         .show(ctx, |ui| {
+             let (rect, response) = ui.allocate_exact_size(screen.size(), egui::Sense::click());
+@@ -968,18 +972,20 @@ fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
+         close_sheet();
+         return;
+     }
+-    let width = (screen.width() - 2.0 * INSET).max(240.0);
++    // Between the rails: they are Foreground and hide whatever is under them.
++    let avail = content_rect(ctx, screen);
++    let width = (avail.width() - 2.0 * INSET).max(240.0);
+     // The sheet ends at the strip, not at the screen's foot: the dock's keys stay on the screen, so a
+     // tap on them is the tap outside that closes the sheet.
+     let bands = band_heights(ctx);
+     let height = (screen.height() - bands.title - bands.actions).max(200.0);
+-    egui::Window::new("sheet")
++    let shown = egui::Window::new("sheet")
+         .id(egui::Id::unique("vectorcraft_phone_sheet"))
+         .title_bar(false)
+         .resizable(false)
+         .collapsible(false)
+         .fixed_rect(egui::Rect::from_min_size(
+-            egui::pos2(screen.left() + INSET, screen.top() + bands.title),
++            egui::pos2(avail.left() + INSET, screen.top() + bands.title),
+             egui::vec2(width, height),
+         ))
+         .show(ctx, |ui| {
+@@ -992,6 +998,12 @@ fn panel_sheet(ctx: &Context, app: &mut VectorcraftApp, panel: &str) {
+                 });
+             }
+         });
++    // A press on the backdrop raises it; a drag that is not a click must not leave it over the sheet.
++    if backdrop.inner.is_pointer_button_down_on()
++        && let Some(shown) = shown
++    {
++        ctx.move_to_top(shown.response.layer_id);
++    }
+ }
+ 
+ /// The tool picker the tool key's sheet holds. The app has a tool catalogue but no picker panel:
+@@ -1088,11 +1100,17 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+     }
+     // A phone shows the menus as a sheet from the bottom of the screen, one 48 dp row per item:
+     // the desktop menu bar in a 337 dp window was a strip of tiny words at the top of the canvas.
+-    // Fixed to the viewport: the desktop menu content is wider than a phone,
+-    // and an auto-sized window let it push every row off the left edge
+-    // (Build #37 screenshots: empty grey rows, only `..` visible).
+-    let viewport_width = ctx.viewport_rect().width().max(1.0);
+-    let sheet_width = (viewport_width - 2.0 * INSET).clamp(1.0, viewport_width);
++    // The sheet sits between the rails and between the title and status bars.
++    // All of those are Foreground areas, so anything under them is hidden.
++    let viewport = ctx.viewport_rect();
++    let avail = content_rect(ctx, viewport);
++    let bands = band_heights(ctx);
++    let bottom = viewport.bottom() - bands.actions;
++    let drawn_bottom = f32::from_bits(TITLE_BOTTOM.load(Ordering::Relaxed));
++    let room = (bottom - (viewport.top() + bands.title).max(drawn_bottom)).max(96.0);
++    let sheet_width = (avail.width() - 2.0 * INSET).max(1.0);
++    // Landscape is too short for a partial sheet: use all the room there.
++    let sheet_height = if landscape(ctx) { room } else { room.min(viewport.height() * 0.72) };
+     // Each menu key opens its own menu; Commands (no pick) shows them all.
+     // Phone-native rows from the same flattened entries the control channel
+     // lists: exact labels and order, submenu path kept as a heading.
+@@ -1111,18 +1129,23 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+         None => "Search Commands\u{2026}".to_string(),
+     };
+     let mut search = false;
+-    egui::Window::new(heading)
+-        .id(egui::Id::unique("vectorcraft_phone_menus"))
++    let shown = egui::Window::new(heading)
++        // New id: the old window's stored size came from the desktop menu
++        // expansion (Build #37) and must not be inherited.
++        .id(egui::Id::unique("vectorcraft_phone_menus_v2"))
+         .open(&mut window_open)
+         .collapsible(false)
+         .resizable(false)
+-        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(INSET, 0.0))
+-        .min_width(sheet_width)
+-        .max_width(sheet_width)
+-        .max_height(ctx.viewport_rect().height() * 0.72)
++        .order(egui::Order::Foreground)
++        .fixed_rect(egui::Rect::from_min_size(
++            egui::pos2(avail.left() + INSET, bottom - sheet_height),
++            egui::vec2(sheet_width, sheet_height),
++        ))
+         .show(ctx, |ui| {
+             ui.spacing_mut().interact_size.y = 48.0;
+             ui.spacing_mut().button_padding = egui::vec2(12.0, 12.0);
++            // One scroll area for every row: the fixed rows alone are taller than a landscape sheet.
++            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+             if ui
+                 .add(egui::Button::new(search_label.as_str()).min_size(egui::vec2(ui.available_width(), 48.0)))
+                 .clicked()
+@@ -1152,10 +1175,6 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+                 MENU_OPEN.store(false, Ordering::Relaxed);
+             }
+             ui.separator();
+-            // The search and file rows and their separators take their height from
+-            // the scroll area, so the sheet still ends inside its 0.72 window height.
+-            let scroll_h = (ctx.viewport_rect().height() * 0.68 - 264.0).max(96.0);
+-            egui::ScrollArea::both().max_height(scroll_h).show(ui, |ui| {
+                 ui.set_max_width(ui.available_width());
+                 let mut last_path: Vec<String> = Vec::new();
+                 for entry in &entries {
+@@ -1180,6 +1199,10 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+                 }
+             });
+         });
++    // The portrait context sheet is Foreground too and is shown later.
++    if let Some(shown) = shown {
++        ctx.move_to_top(shown.response.layer_id);
++    }
+     if let Some((command, params)) = chosen {
+         MENU_OPEN.store(false, Ordering::Relaxed);
+         crate::menus::invoke(app, &command, params);
+@@ -1201,7 +1224,10 @@ fn menu_window(ctx: &Context, app: &mut VectorcraftApp) {
+ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize) {
+     use std::sync::atomic::Ordering;
+ 
+-    let row = (band - 2.0 * KEY).max(160.0);
++    let viewport = ctx.viewport_rect();
++    let avail = content_rect(ctx, viewport);
++    let row = (band - 2.0 * KEY).min(avail.width() - 4.0 * INSET).max(160.0);
++    let lift = band_heights(ctx).actions;
+     let mut open = true;
+     let mut ran = false;
+     egui::Window::new("More")
+@@ -1209,8 +1235,9 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+         .open(&mut open)
+         .collapsible(false)
+         .resizable(false)
+-        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(0.0, 0.0))
+-        .default_width(band)
++        .order(egui::Order::Foreground)
++        .anchor(egui::Align2::LEFT_BOTTOM, egui::vec2(avail.left() - viewport.left() + INSET, -lift))
++        .default_width(row)
+         .show(ctx, |ui| {
+             let row_h = 48.0;
+             for (label, command) in registry::EDIT_COMMANDS {
+@@ -1255,7 +1282,7 @@ fn more_sheet(ctx: &Context, app: &mut VectorcraftApp, band: f32, _shown: usize)
+             // Every panel direct, not Window-menu only: all 61 from the app's own
+             // catalogue, deduped by id, one 48 dp row each, scrolling in both
+             // orientations. Tapping a row opens that panel's sheet.
+-            let max_h = (ctx.viewport_rect().height() * 0.5).max(row_h * 3.0);
++            let max_h = (ctx.viewport_rect().height() - 400.0).max(row_h * 2.0).min(ctx.viewport_rect().height() * 0.5);
+             let mut picked: Option<&'static str> = None;
+             egui::ScrollArea::vertical().max_height(max_h).show(ui, |ui| {
+                 for (id, label) in registry::panels() {
